@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>割合計算ツール｜SMART TOOLS - 無料オンライン便利ツール</title>
   <meta name="description" content="割合・割引・増減率をすぐに計算できる無料オンラインツール。登録不要、入力データは保存されません。スマートフォンにも対応。">
-  <meta name="keywords" content="割合計算,割引計算,増減率,パーセント計算,文字数カウント,文字数,単語数,percentage calculator,discount calculator,percent change,character counter,word counter">
+  <meta name="keywords" content="割合計算,割引計算,増減率,パーセント計算,文字数カウント,文字数,単語数,日数計算,日付計算,営業日計算,何日後,何日前,percentage calculator,discount calculator,percent change,character counter,word counter">
   <meta name="theme-color" content="#070b1f">
   <meta name="color-scheme" content="dark">
   <meta name="robots" content="index,follow">
@@ -33,8 +33,8 @@
     "operatingSystem": "Any",
     "inLanguage": ["ja", "en"],
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
-    "featureList": ["割合計算 / Percentage calculator", "割引計算 / Discount calculator", "増減率計算 / Percent change", "文字数カウント / Character & word counter"],
-    "description": "割合・割引・増減率の計算や文字数カウントができる無料オンラインツール集。"
+    "featureList": ["割合計算 / Percentage calculator", "割引計算 / Discount calculator", "増減率計算 / Percent change", "文字数カウント / Character & word counter", "日数計算・営業日計算 / Date & business day calculator"],
+    "description": "割合・割引・増減率の計算、文字数カウント、日数計算ができる無料オンラインツール集。"
   }
   </script>
 </head>
@@ -89,6 +89,10 @@
       <a class="tool-link" href="#text-counter" data-tool-link="text-counter">
         <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
         <span data-i18n="nav.text">文字数カウント</span>
+      </a>
+      <a class="tool-link" href="#days" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">日数計算</span>
       </a>
     </nav>
 
@@ -273,7 +277,204 @@
       <p class="text-status" role="status" aria-live="polite" data-text-status></p>
     </section>
 
+    <!-- 日数計算 -->
+    <section class="panel tool" id="tool-days" data-tool-panel="days" aria-labelledby="days-tool-title" hidden>
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--days" aria-hidden="true">31</div>
+        <div>
+          <h2 id="days-tool-title" class="tool-title" data-i18n="days.title">日数計算</h2>
+          <p class="tool-desc" data-i18n="days.desc">期間の日数・残り日数・経過日数・営業日数を計算します。</p>
+        </div>
+      </div>
+
+      <div class="tabs tabs--4" role="tablist" aria-label="日数計算の種類" data-i18n-aria="days.tabs" data-days-tablist>
+        <button type="button" class="tab" role="tab" id="days-tab-between" aria-controls="days-panel-between" aria-selected="true" data-i18n="days.tab.between">期間</button>
+        <button type="button" class="tab" role="tab" id="days-tab-until" aria-controls="days-panel-until" aria-selected="false" tabindex="-1" data-i18n="days.tab.until">あと何日</button>
+        <button type="button" class="tab" role="tab" id="days-tab-since" aria-controls="days-panel-since" aria-selected="false" tabindex="-1" data-i18n="days.tab.since">経過日数</button>
+        <button type="button" class="tab" role="tab" id="days-tab-business" aria-controls="days-panel-business" aria-selected="false" tabindex="-1" data-i18n="days.tab.business">営業日</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="days-panel-between" aria-labelledby="days-tab-between">
+        <form class="calc-form" data-days="between" novalidate autocomplete="off">
+          <h3 class="form-heading" data-i18n="days.between.heading">2つの日付の間の日数</h3>
+          <p class="form-help" data-i18n="days.between.help">開始日と終了日を選ぶと、その間の日数を計算します。</p>
+
+          <div class="fields">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-between-start" id="days-between-start-label" data-i18n="days.field.start">開始日</label>
+                <button type="button" class="date-today-btn" data-set-today="start" aria-describedby="days-between-start-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-between-start" name="start" type="date" aria-describedby="days-between-start-err">
+              </div>
+              <p class="field-error" id="days-between-start-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="days-between-end" id="days-between-end-label" data-i18n="days.field.end">終了日</label>
+                <button type="button" class="date-today-btn" data-set-today="end" aria-describedby="days-between-end-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-between-end" name="end" type="date" aria-describedby="days-between-end-err">
+              </div>
+              <p class="field-error" id="days-between-end-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label">計算結果</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula">日付を選ぶと自動で計算されます</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-until" aria-labelledby="days-tab-until" hidden>
+        <form class="calc-form" data-days="until" novalidate autocomplete="off">
+          <h3 class="form-heading" data-i18n="days.until.heading">指定日まであと何日？</h3>
+          <p class="form-help" data-i18n="days.until.help">目標日を選ぶと、今日から目標日までの残り日数を計算します。</p>
+
+          <div class="fields fields--single">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-until-target" id="days-until-target-label" data-i18n="days.field.target">目標日</label>
+                <button type="button" class="date-today-btn" data-set-today="target" aria-describedby="days-until-target-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-until-target" name="target" type="date" aria-describedby="days-until-target-err">
+              </div>
+              <p class="field-error" id="days-until-target-err" role="alert"></p>
+            </div>
+          </div>
+          <p class="days-today"><span data-i18n="days.today">今日</span>: <time data-days-today></time></p>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label">計算結果</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula">日付を選ぶと自動で計算されます</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-since" aria-labelledby="days-tab-since" hidden>
+        <form class="calc-form" data-days="since" novalidate autocomplete="off">
+          <h3 class="form-heading" data-i18n="days.since.heading">指定日から何日経過した？</h3>
+          <p class="form-help" data-i18n="days.since.help">基準日を選ぶと、基準日から今日までの経過日数を計算します。</p>
+
+          <div class="fields fields--single">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-since-base" id="days-since-base-label" data-i18n="days.field.base">基準日</label>
+                <button type="button" class="date-today-btn" data-set-today="base" aria-describedby="days-since-base-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-since-base" name="base" type="date" aria-describedby="days-since-base-err">
+              </div>
+              <p class="field-error" id="days-since-base-err" role="alert"></p>
+            </div>
+          </div>
+          <p class="days-today"><span data-i18n="days.today">今日</span>: <time data-days-today></time></p>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label">計算結果</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula">日付を選ぶと自動で計算されます</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-business" aria-labelledby="days-tab-business" hidden>
+        <form class="calc-form" data-days="business" novalidate autocomplete="off">
+          <h3 class="form-heading" data-i18n="days.business.heading">営業日数</h3>
+          <p class="form-help" data-i18n="days.business.help">開始日から終了日まで（両日を含む）の、土曜・日曜を除いた日数を計算します。</p>
+
+          <div class="fields">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-business-start" id="days-business-start-label" data-i18n="days.field.start">開始日</label>
+                <button type="button" class="date-today-btn" data-set-today="start" aria-describedby="days-business-start-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-business-start" name="start" type="date" aria-describedby="days-business-start-err">
+              </div>
+              <p class="field-error" id="days-business-start-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="days-business-end" id="days-business-end-label" data-i18n="days.field.end">終了日</label>
+                <button type="button" class="date-today-btn" data-set-today="end" aria-describedby="days-business-end-label" data-i18n="days.setToday">今日</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-business-end" name="end" type="date" aria-describedby="days-business-end-err">
+              </div>
+              <p class="field-error" id="days-business-end-err" role="alert"></p>
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="check">
+              <input type="checkbox" name="holidays" checked aria-describedby="days-business-holiday-help">
+              <span data-i18n="days.business.option">日本の祝日も除外する</span>
+            </label>
+            <p class="option-help" id="days-business-holiday-help">
+              <span data-i18n="days.business.source">祝日データ: 内閣府公表の「国民の祝日」（振替休日・国民の休日を含む）</span>
+              <span class="nowrap">（<span data-i18n="days.business.range">収録</span> <span data-holiday-range>1970–2027</span>）</span>
+            </p>
+          </div>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label">計算結果</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula">日付を選ぶと自動で計算されます</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <section class="info-grid">
+      <div class="panel info" data-tool-info="days" hidden>
+        <h2 class="info-title" data-i18n="about.title">使い方</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.days.between"><strong>期間：</strong>1月1日〜1月31日は「差 30日」、開始日・終了日を両方含むと「31日」です。</li>
+          <li data-i18n-html="about.days.relative"><strong>あと何日・経過日数：</strong>今日を含めずに数えます（明日なら「あと1日」）。</li>
+          <li data-i18n-html="about.days.business"><strong>営業日：</strong>開始日と終了日を含み、土日（と祝日）を除いた日数です。</li>
+        </ul>
+        <p class="info-note" data-i18n="about.days.note">日付は年月日のみで計算するため、時差や夏時間によるずれはありません。「今日」はお使いの端末の日付です。</p>
+      </div>
       <div class="panel info" data-tool-info="text-counter" hidden>
         <h2 class="info-title" data-i18n="about.title">使い方</h2>
         <ul class="info-list">
@@ -297,7 +498,7 @@
           <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span data-i18n="privacy.title">入力データは保存されません</span>
         </h2>
-        <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値や文章をサーバーへ送信したり、端末に保存したりすることはありません。</p>
+        <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値・文章・日付をサーバーへ送信したり、端末に保存したりすることはありません。</p>
       </div>
     </section>
   </main>
@@ -317,6 +518,9 @@
   <script src="js/app.js" defer></script>
   <script src="js/text-count.js" defer></script>
   <script src="js/text-counter.js" defer></script>
+  <script src="js/holidays-jp.js" defer></script>
+  <script src="js/date-calc.js" defer></script>
+  <script src="js/date-counter.js" defer></script>
   <script src="js/tools-nav.js" defer></script>
 </body>
 </html>
