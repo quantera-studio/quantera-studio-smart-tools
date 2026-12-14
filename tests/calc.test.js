@@ -64,7 +64,7 @@ test('境界値: 小数と浮動小数点誤差', () => {
   assert.equal(C.discount(1980, 15).result, 1683);
   assert.equal(C.discount(99.99, 10).result, 89.991);
   assert.equal(C.changeRate(0.1, 0.3).result, 200);
-  assert.equal(C.changeRate(3, 1).result, -66.6666666667);
+  assert.equal(C.changeRate(3, 1).result, -66.6666666666667);
 });
 
 test('入力パース: 未入力・不正値', () => {
@@ -99,4 +99,34 @@ test('表示フォーマット', () => {
   assert.equal(C.format(-20, 'en-US', { signed: true }), '-20');
   assert.equal(C.format(0, 'en-US', { signed: true }), '0');
   assert.equal(C.format(1 / 3, 'en-US'), '0.333333');
+});
+
+test('大きな数値の桁を失わない（15 桁精度）', () => {
+  assert.equal(C.percentOf(123456789012345, 1).result, 1234567890123.45);
+  assert.equal(C.format(C.percentOf(123456789012345, 1).result, 'ja-JP'), '1,234,567,890,123.45');
+  assert.equal(C.percentOf(999999999999999, 100).result, 999999999999999);
+  assert.equal(C.discount(123456789012, 12.5).result, 108024690385.5);
+  assert.equal(C.percentOf(1e15, 1e15).result, 1e28);
+  // 浮動小数点の誤差は引き続き丸める
+  assert.equal(C.clean(0.1 + 0.2), 0.3);
+  assert.equal(C.clean(1.1 * 3), 3.3);
+});
+
+test('非常に小さな値を 0 や誤った値に丸めて表示しない', () => {
+  assert.equal(C.format(C.percentOf(1, 0.0000001).result, 'ja-JP'), '0.000000001');
+  assert.equal(C.format(C.percentOf(0.000001, 50).result, 'ja-JP'), '0.0000005');
+  assert.equal(C.format(0.0000001, 'en-US', { signed: true }), '+0.0000001');
+  assert.equal(C.format(-0.00012345678, 'ja-JP'), '-0.000123457');
+  assert.equal(C.format(1e-25, 'en-US'), '1E-25');
+  assert.equal(C.format(0.0200000001, 'ja-JP'), '0.02');
+  assert.equal(C.format(1 / 3, 'en-US'), '0.333333');
+  assert.equal(C.format(0, 'en-US'), '0');
+});
+
+test('境界値: 上限ちょうどと超過', () => {
+  assert.deepEqual(C.parseNumber('1000000000000000'), { ok: true, value: 1e15 });
+  assert.deepEqual(C.parseNumber('-1000000000000000'), { ok: true, value: -1e15 });
+  assert.equal(C.parseNumber('1000000000000000.1').error, 'tooLarge');
+  assert.equal(C.parseNumber('0.0000000000000000000001').ok, true);
+  ['1..2', '1.2.3', '..', '1.', '.'].forEach((s) => assert.equal(C.parseNumber(s).ok, s === '1.', s));
 });

@@ -1,0 +1,13 @@
+{
+  "name": "smart-tools",
+  "private": true,
+  "description": "SMART TOOLS - free online everyday tools (static site for GitHub Pages)",
+  "scripts": {
+    "test": "node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js",
+    "test:e2e": "node tests/e2e/run.js",
+    "test:e2e:live": "node tests/e2e/run.js --live"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

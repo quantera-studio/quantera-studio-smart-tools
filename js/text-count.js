@@ -43,8 +43,15 @@
     return Array.from(text);
   }
 
+  /**
+   * URL とメールアドレスは 1 語として数える（記号で細かく分割されるのを防ぐ）。
+   * URL に使える ASCII 文字だけを対象にするので、直後の日本語（「〜です」など）は含まない。
+   */
+  var URL_OR_EMAIL = /(?:https?:\/\/|www\.)[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+|[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g;
+
   /** 単語数（日本語・中国語などの空白で区切らない言語にも対応） */
-  function countWords(text, locale) {
+  function countWords(input, locale) {
+    var text = input.replace(URL_OR_EMAIL, ' w ');
     if (hasSegmenter) {
       var key = locale || 'und';
       if (!wordSegmenters[key]) wordSegmenters[key] = new Intl.Segmenter(locale || undefined, { granularity: 'word' });
