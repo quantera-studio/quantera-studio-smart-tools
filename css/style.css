@@ -504,6 +504,135 @@ main:focus { outline: none; }
 }
 .btn-copy:hover { background: rgba(34, 211, 238, 0.16); }
 
+/* ---------- ツール切り替え ---------- */
+.tool-nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.tool-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: var(--text-muted);
+  font-weight: 700;
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+  transition: color 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.25s;
+}
+.tool-link:hover { color: var(--text); border-color: rgba(148, 170, 255, 0.38); }
+.tool-link[aria-current="page"] {
+  color: #fff;
+  border-color: rgba(34, 211, 238, 0.5);
+  background: linear-gradient(120deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.16) 50%, rgba(168, 85, 247, 0.2));
+  box-shadow: 0 10px 30px -12px rgba(59, 130, 246, 0.8);
+}
+.tool-link-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.25s;
+}
+.tool-link[aria-current="page"] .tool-link-icon { background: var(--grad); }
+
+/* ---------- 文字数カウント ---------- */
+.tool-icon--text {
+  font-size: 1.25rem;
+  background: linear-gradient(120deg, var(--blue), var(--purple));
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse; /* 数値を上、ラベルを下に表示（読み上げ順は dt → dd） */
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 8, 22, 0.55);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+.stat dt {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+.stat-note {
+  display: block;
+  font-size: 0.9em;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+.stat dd {
+  font-family: var(--font-num);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  word-break: break-all;
+}
+.stat--primary { border-color: rgba(34, 211, 238, 0.4); }
+.stat--primary dd {
+  background: var(--grad);
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+}
+.text-field { margin-bottom: 12px; }
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(148, 170, 255, 0.22);
+  background: rgba(5, 8, 22, 0.6);
+  font-size: 1rem;
+  line-height: 1.75;
+  resize: vertical;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.textarea::placeholder { color: rgba(163, 172, 208, 0.45); }
+.textarea:hover { border-color: rgba(148, 170, 255, 0.38); }
+.textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+  background: rgba(5, 8, 22, 0.8);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), 0 0 24px -4px rgba(34, 211, 238, 0.45);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+.text-status {
+  min-height: 1.6em;
+  margin-top: 10px;
+  font-size: 0.88rem;
+  color: var(--cyan);
+}
+
 /* ---------- 情報セクション ---------- */
 .info-grid {
   display: grid;
@@ -573,6 +702,11 @@ main:focus { outline: none; }
   .btn { padding: 0 18px; }
   .result { padding: 20px 14px; }
   .info-grid { grid-template-columns: 1fr; }
+  .tool-nav { gap: 8px; }
+  .tool-link { flex-direction: column; gap: 4px; min-height: 72px; font-size: 0.85rem; text-align: center; }
+  .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat { padding: 12px 8px; }
+  .textarea { min-height: 180px; }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションを無効化 */
@@ -592,4 +726,6 @@ main:focus { outline: none; }
   .hero-title,
   .brand-accent { color: CanvasText; background: none; }
   .tab[aria-selected="true"] { outline: 2px solid Highlight; }
+  .tool-link[aria-current="page"] { outline: 2px solid Highlight; }
+  .stat--primary dd { color: CanvasText; background: none; }
 }
