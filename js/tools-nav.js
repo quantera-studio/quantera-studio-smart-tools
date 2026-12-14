@@ -58,6 +58,8 @@
 
   links.forEach(function (link) {
     link.addEventListener('click', function (e) {
+      // Ctrl / ⌘ / Shift / 中クリックは「新しいタブで開く」などブラウザ標準の動作に任せる
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       var id = link.getAttribute('data-tool-link');
       e.preventDefault(); // アンカーへのスクロールを防ぐ
       if (id !== currentTool()) {

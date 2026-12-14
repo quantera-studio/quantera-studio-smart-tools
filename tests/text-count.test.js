@@ -93,3 +93,21 @@ test('Intl.Segmenter が無い古いブラウザでの代替処理', () => {
   const out = JSON.parse(execFileSync(process.execPath, ['-e', code]).toString());
   assert.deepEqual(out, [false, 17, 14, 4, 1]);
 });
+
+test('URL・メールアドレスは 1 語として数える', () => {
+  assert.equal(TC.count('Visit https://example.com/path?q=1&r=2 now.', 'en').words, 3);
+  assert.equal(TC.count('URLはhttps://example.comです', 'ja').words, 4); // URL / は / (URL) / です
+  assert.equal(TC.count('mail me at a.b+c@example.co.jp please', 'en').words, 5);
+  assert.equal(TC.count('www.example.com', 'en').words, 1);
+  // 文字数は URL 置換の影響を受けない
+  const url = 'https://example.com/a?b=1';
+  assert.equal(TC.count(url).chars, url.length);
+});
+
+test('タブ・連続改行・混在テキスト', () => {
+  assert.deepEqual(pick(TC.count('a\tb\t\tc', 'en')), { chars: 6, charsNoSpace: 3, words: 3, newlines: 0 });
+  assert.deepEqual(pick(TC.count('\n\n\nabc\n\n', 'en')), { chars: 8, charsNoSpace: 3, words: 1, newlines: 5 });
+  const mixed = TC.count('今日は Hello 世界！ 2026年', 'ja');
+  assert.equal(mixed.chars, 19);
+  assert.equal(mixed.charsNoSpace, 16);
+});

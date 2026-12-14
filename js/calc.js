@@ -50,9 +50,12 @@
     return { ok: true, value: n === 0 ? 0 : n }; // -0 を 0 に正規化
   }
 
-  /** 浮動小数点の誤差（0.1 + 0.2 = 0.30000000000000004 など）を丸める */
+  /**
+   * 浮動小数点の誤差（0.1 + 0.2 = 0.30000000000000004 など）を丸める。
+   * 倍精度で信頼できる 15 桁に丸めるため、大きな数（1,234,567,890,123.45 など）の桁も失わない。
+   */
   function clean(n) {
-    var r = Number(n.toPrecision(12));
+    var r = Number(n.toPrecision(15));
     return r === 0 ? 0 : r;
   }
 
@@ -84,9 +87,24 @@
     return { ok: true, result: rate, diff: diff, direction: direction };
   }
 
-  /** 表示用の数値フォーマット（ロケール別の桁区切り、小数は最大6桁） */
+  /**
+   * 表示用の数値フォーマット（ロケール別の桁区切り）。
+   * 小数は通常最大 6 桁。1 未満の値は有効数字 6 桁が見えるよう桁数を増やす
+   * （0.0000005 が 0.000001 や 0 に丸められて見えるのを防ぐ）。1e-15 未満は指数表記。
+   */
   function format(n, locale, opts) {
-    var options = { maximumFractionDigits: 6 };
+    var digits = 6;
+    var abs = Math.abs(n);
+    if (abs > 0 && abs < 1e-15) {
+      // 極端に小さい値は指数表記（例: 1.5E-20）
+      var sci = { notation: 'scientific', maximumSignificantDigits: 6 };
+      if (opts && opts.signed) sci.signDisplay = 'exceptZero';
+      return new Intl.NumberFormat(locale, sci).format(n);
+    }
+    if (abs > 0 && abs < 1) {
+      digits = Math.min(20, Math.max(6, Math.ceil(-Math.log10(abs)) + 5));
+    }
+    var options = { maximumFractionDigits: digits };
     if (opts && opts.signed) options.signDisplay = 'exceptZero';
     return new Intl.NumberFormat(locale, options).format(n);
   }

@@ -79,6 +79,8 @@ smart-tools/
 ├── tests/text-count.test.js … 文字数カウントのテスト
 ├── tests/date-calc.test.js  … 日数計算・祝日データのテスト
 ├── tests/jp-holiday-rules.js … テスト用：祝日法の規則から祝日を算出（照合用）
+├── tests/e2e/          … 実ブラウザ（Playwright）による画面操作テスト
+├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
 ├── robots.txt          … 検索エンジン向け設定
 └── .nojekyll           … GitHub Pages にファイルをそのまま公開させるための空ファイル
 ```
@@ -90,8 +92,31 @@ smart-tools/
 テストを実行する場合は [Node.js](https://nodejs.org/)（18 以上）をインストールして、このフォルダで次を実行します。
 
 ```bash
-node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js
+npm test
 ```
+
+（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js` と同じです。）
+
+### 画面操作テスト（E2E）
+
+実際のブラウザ（Chromium）で画面を操作して確認するテストです。初回のみ `npm install` で Playwright を入れてください（ブラウザ本体が無い場合は `npx playwright install chromium` も必要です）。
+
+```bash
+npm run test:e2e
+```
+
+- テスト用の簡易サーバー（`http://localhost:8765/`）を自動で起動し、`tests/e2e/` の 4 つのテストを順に実行します。
+  - `percent.e2e.js` / `text.e2e.js` / `days.e2e.js` … 各ツールの基本動作
+  - `qa.e2e.js` … 総合テスト（境界値・連続操作・機能の組み合わせ・画面幅/ズーム/スマホ・戻る/進む・キーボード操作・XSS・外部通信や保存が無いこと・コンソールエラーが無いこと）
+- 一部だけ実行: `node tests/e2e/run.js qa.e2e.js`
+- 公開中のサイトに対して実行（読み取りのみ・設定は変更しません）: `npm run test:e2e:live`
+- スクリーンショットは `tests/e2e/output/` に保存されます（Git には含めません）。
+- 日付は「2026年12月14日・東京」に固定して実行するので、いつ実行しても同じ結果になります。
+
+### 既知の制限
+
+- 割合計算は JavaScript の数値（倍精度）で計算するため、有効数字はおよそ 15 桁です。それを超える桁は丸められます。
+- 表示は小数第 6 位までを基本とし、1 未満の小さな値は桁数を自動で増やして 0 にならないよう表示します（1e-15 未満は指数表記）。
 
 ---
 

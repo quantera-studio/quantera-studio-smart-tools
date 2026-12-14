@@ -143,8 +143,17 @@
       status: 'idle',   // idle | ok
       values: null,
       result: null,
+      stale: false,     // 計算後に入力が変更された（結果が入力と一致しない）
       errors: {}        // { fieldName: errorCode }
     };
+
+    // 「入力が変更されました」の注記（結果欄に 1 つ追加）
+    var resultBox = formEl.querySelector('.result');
+    var staleNote = document.createElement('p');
+    staleNote.className = 'result-stale';
+    staleNote.setAttribute('data-out', 'stale');
+    staleNote.hidden = true;
+    resultBox.insertBefore(staleNote, resultBox.querySelector('[data-copy]'));
 
     formEl.addEventListener('submit', function (e) {
       e.preventDefault(); // ページ遷移・送信を防ぐ（Enter キーでもここに来る）
@@ -155,6 +164,7 @@
       state.status = 'idle';
       state.values = null;
       state.result = null;
+      state.stale = false;
       state.errors = {};
       // reset イベント後に入力欄がクリアされるので次のタイミングで描画
       setTimeout(function () {
@@ -169,6 +179,11 @@
       if (name && state.errors[name]) {
         delete state.errors[name];
         renderErrors(state);
+      }
+      // 計算済みの結果があれば「入力が変更された」状態にする
+      if (state.status === 'ok' && !state.stale) {
+        state.stale = true;
+        renderForm(state, true);
       }
     });
 
@@ -209,6 +224,7 @@
     state.status = 'ok';
     state.values = values;
     state.result = result;
+    state.stale = false;
     renderForm(state);
   }
 
@@ -227,16 +243,18 @@
     });
   }
 
-  function renderForm(state) {
+  function renderForm(state, quiet) {
     var el = state.el;
     var box = el.querySelector('.result');
     var mainEl = box.querySelector('[data-out="main"]');
     var formulaEl = box.querySelector('[data-out="formula"]');
     var subEl = box.querySelector('[data-out="sub"]');
     var copyBtn = box.querySelector('[data-copy]');
+    var staleEl = box.querySelector('[data-out="stale"]');
 
     renderErrors(state);
-    box.classList.remove('is-ok', 'tone-up', 'tone-down', 'tone-flat');
+    box.classList.remove('is-ok', 'is-stale', 'tone-up', 'tone-down', 'tone-flat');
+    staleEl.hidden = true;
 
     if (state.status !== 'ok') {
       mainEl.textContent = '—';
@@ -262,6 +280,15 @@
     copyBtn.hidden = false;
     copyBtn.textContent = t('btn.copy');
 
+    if (state.stale) {
+      // 古い結果をそのままコピーしないよう、コピーボタンを隠して注記を表示
+      box.classList.add('is-stale');
+      staleEl.textContent = t('result.stale');
+      staleEl.hidden = false;
+      copyBtn.hidden = true;
+    }
+    if (quiet) return;
+
     // 結果更新のアニメーション
     mainEl.classList.remove('pop');
     void mainEl.offsetWidth;
@@ -271,12 +298,15 @@
   function copyResult(state, btn) {
     if (state.status !== 'ok') return;
     var text = state.def.view(state.values, state.result).main;
-    var done = function () {
-      btn.textContent = t('copied');
-      setTimeout(function () { btn.textContent = t('btn.copy'); }, 1500);
+    var done = function (ok) {
+      btn.textContent = t(ok ? 'copied' : 'copyFailed');
+      clearTimeout(btn._smartTimer);
+      btn._smartTimer = setTimeout(function () { btn.textContent = t('btn.copy'); }, 1500);
     };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done, function () {});
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
     }
   }
 

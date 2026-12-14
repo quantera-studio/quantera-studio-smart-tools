@@ -489,6 +489,14 @@ main:focus { outline: none; }
 .result-sub dt { color: var(--text-dim); }
 .result-sub dd { font-family: var(--font-num); font-weight: 700; }
 
+.result.is-stale .result-value,
+.result.is-stale .result-formula,
+.result.is-stale .result-sub { opacity: 0.45; }
+.result-stale {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: #fcd34d;
+}
 .btn-copy {
   margin-top: 16px;
   min-height: 36px;
