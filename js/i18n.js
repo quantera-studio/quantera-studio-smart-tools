@@ -11,11 +11,38 @@
       'meta.title': '割合計算ツール｜SMART TOOLS - 無料オンライン便利ツール',
       'meta.description': '割合・割引・増減率をすぐに計算できる無料オンラインツール。登録不要、入力データは保存されません。スマートフォンにも対応。',
 
+      'meta.title.text': '文字数カウント｜SMART TOOLS - 無料オンライン便利ツール',
+      'meta.description.text': '文章の文字数（空白・改行あり/なし）、単語数、改行数をリアルタイムで数える無料ツール。絵文字にも対応。入力した文章は保存・送信されません。',
+
       'skip': 'メインコンテンツへ移動',
       'nav.lang': '言語',
       'hero.eyebrow': '無料オンライン便利ツール集',
       'hero.title': '毎日の小さな作業を、<br class="br-sp">もっと簡単に。',
       'hero.lead': 'インストール不要・登録不要。ブラウザだけで使えるシンプルなツールを集めました。',
+
+      'nav.tools': 'ツール',
+      'nav.percent': '割合計算',
+      'nav.text': '文字数カウント',
+
+      'text.title': '文字数カウント',
+      'text.desc': '文章を入力・貼り付けると、文字数や単語数をリアルタイムで数えます。',
+      'text.chars': '文字数<span class="stat-note">（空白・改行を含む）</span>',
+      'text.charsNoSpace': '文字数<span class="stat-note">（空白・改行を除く）</span>',
+      'text.words': '単語数',
+      'text.newlines': '改行数',
+      'text.label': 'テキスト',
+      'text.placeholder': 'ここに文章を入力または貼り付けてください',
+      'text.hint': '入力した文章はこのブラウザ内だけで集計され、保存・送信されません。',
+      'text.copy': 'テキストをコピー',
+      'text.clear': '全消去',
+      'text.copied': 'テキストをコピーしました',
+      'text.copyFailed': 'コピーできませんでした。テキストを選択して手動でコピーしてください。',
+      'text.cleared': '入力内容を消去しました',
+
+      'about.text.chars': '<strong>文字数：</strong>絵文字（👨‍👩‍👧‍👦 🇯🇵 など）も見た目どおり 1 文字として数えます。',
+      'about.text.space': '<strong>空白を除く：</strong>半角・全角スペース、タブ、改行を除いた文字数です。',
+      'about.text.words': '<strong>単語数：</strong>英語は空白・記号区切り、日本語は「今日 / は / 良い / 天気」のように語単位で数えます。',
+      'about.text.note': '日本語の単語数はブラウザの辞書による目安で、ブラウザによって多少異なる場合があります。',
 
       'tool.title': '割合計算ツール',
       'tool.desc': '割合・割引・増減率の3つの計算ができます。',
@@ -62,7 +89,7 @@
       'err.zeroBase': '変更前が 0 の場合、増減率は計算できません。',
 
       'privacy.title': '入力データは保存されません',
-      'privacy.body': '計算はすべてお使いのブラウザ内で行われます。入力した数値をサーバーへ送信したり、端末に保存したりすることはありません。',
+      'privacy.body': '計算・集計はすべてお使いのブラウザ内で行われます。入力した数値や文章をサーバーへ送信したり、端末に保存したりすることはありません。',
 
       'about.title': '使い方',
       'about.percent': '<strong>割合：</strong>1000 の 20% → 200',
@@ -78,11 +105,38 @@
       'meta.title': 'Percentage Calculator | SMART TOOLS - Free Online Tools',
       'meta.description': 'Free online calculator for percentages, discounts and percent change. No sign-up, and your input is never stored. Works on mobile.',
 
+      'meta.title.text': 'Character Counter | SMART TOOLS - Free Online Tools',
+      'meta.description.text': 'Free real-time counter for characters (with and without spaces), words and line breaks. Emoji-aware. Your text is never stored or sent anywhere.',
+
       'skip': 'Skip to main content',
       'nav.lang': 'Language',
       'hero.eyebrow': 'Free online everyday tools',
       'hero.title': 'Make everyday tasks<br class="br-sp"> a little easier.',
       'hero.lead': 'No install, no sign-up. Simple tools that run right in your browser.',
+
+      'nav.tools': 'Tools',
+      'nav.percent': 'Percentage',
+      'nav.text': 'Character Counter',
+
+      'text.title': 'Character Counter',
+      'text.desc': 'Type or paste text to count characters and words in real time.',
+      'text.chars': 'Characters <span class="stat-note">(with spaces)</span>',
+      'text.charsNoSpace': 'Characters <span class="stat-note">(no spaces)</span>',
+      'text.words': 'Words',
+      'text.newlines': 'Line breaks',
+      'text.label': 'Text',
+      'text.placeholder': 'Type or paste your text here',
+      'text.hint': 'Your text is counted only in this browser and is never stored or sent.',
+      'text.copy': 'Copy text',
+      'text.clear': 'Clear all',
+      'text.copied': 'Text copied',
+      'text.copyFailed': 'Could not copy. Please select the text and copy it manually.',
+      'text.cleared': 'Text cleared',
+
+      'about.text.chars': '<strong>Characters:</strong> Emoji (👨‍👩‍👧‍👦, 🇯🇵, etc.) count as 1 character, just as they appear.',
+      'about.text.space': '<strong>No spaces:</strong> Excludes spaces (incl. full-width), tabs and line breaks.',
+      'about.text.words': '<strong>Words:</strong> Split by spaces and punctuation; Japanese is split into words such as “今日 / は / 良い / 天気”.',
+      'about.text.note': 'Word counts for Japanese are estimates based on the browser’s dictionary and may vary slightly between browsers.',
 
       'tool.title': 'Percentage Calculator',
       'tool.desc': 'Calculate percentages, discounts and percent change.',
@@ -129,7 +183,7 @@
       'err.zeroBase': 'Percent change cannot be calculated when “Before” is 0.',
 
       'privacy.title': 'Your input is never stored',
-      'privacy.body': 'All calculations run entirely in your browser. Nothing you enter is sent to a server or saved on your device.',
+      'privacy.body': 'All calculations and counts run entirely in your browser. Nothing you enter is sent to a server or saved on your device.',
 
       'about.title': 'How to use',
       'about.percent': '<strong>Percent:</strong> 20% of 1000 → 200',

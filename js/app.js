@@ -74,6 +74,9 @@
     }
 
     forms.forEach(renderForm);
+
+    // 他のツール（文字数カウント等）に言語変更を通知
+    document.dispatchEvent(new CustomEvent('smart:langchange', { detail: { lang: lang } }));
   }
 
   /* ------------------------------------------------------------------
