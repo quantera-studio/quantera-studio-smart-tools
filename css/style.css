@@ -507,7 +507,7 @@ main:focus { outline: none; }
 /* ---------- ツール切り替え ---------- */
 .tool-nav {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -633,6 +633,142 @@ main:focus { outline: none; }
   color: var(--cyan);
 }
 
+/* ---------- 日数計算 ---------- */
+.tool-icon--days,
+.tool-link[aria-current="page"] .tool-link-icon--days {
+  background: linear-gradient(120deg, var(--cyan), var(--purple));
+}
+.tool-icon--days { font-family: var(--font-num); font-size: 1.2rem; }
+.tool-link-icon--days { font-family: var(--font-num); font-size: 0.8rem; }
+
+/* 4 つのサブタブ */
+.tabs--4 { grid-template-columns: repeat(4, 1fr); }
+.tabs--4 .tab-indicator { width: calc((100% - 10px) / 4); }
+
+.fields--single { grid-template-columns: 1fr; max-width: calc(50% - 8px); }
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.label-row label { margin-bottom: 0; }
+.date-today-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: rgba(34, 211, 238, 0.08);
+  color: var(--cyan);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.date-today-btn:hover { background: rgba(34, 211, 238, 0.16); }
+
+.input-wrap input[type="date"] {
+  -webkit-appearance: none;
+          appearance: none;
+  display: block;
+  min-height: 54px;
+  text-align: left;
+  cursor: pointer;
+}
+.input-wrap input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.input-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.input-wrap input[type="date"]::-webkit-calendar-picker-indicator:hover { background: rgba(255, 255, 255, 0.08); }
+
+.actions--end { justify-content: flex-end; }
+
+.days-today {
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.days-today time { color: var(--text); font-weight: 600; }
+
+/* 祝日オプション */
+.option-row {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(5, 8, 22, 0.45);
+  border: 1px solid var(--glass-border);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.option-help { margin-top: 4px; font-size: 0.78rem; color: var(--text-dim); }
+.nowrap { white-space: nowrap; }
+
+/* 結果の補足 */
+.result-sub--rows {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.result-warn,
+.result-notes {
+  max-width: 560px;
+  margin: 12px auto 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.result-notes { color: var(--text-dim); }
+.result-warn p {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+}
+.result-warn p + p { margin-top: 6px; }
+.result-warn p::before { content: "⚠ "; }
+.result-holidays { margin-top: 12px; text-align: left; }
+.result-holidays details {
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+}
+.result-holidays summary {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.result-holidays ul {
+  margin: 0;
+  padding: 0 12px 10px 28px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.result-holidays li.more { list-style: none; color: var(--text-dim); }
+
 /* ---------- 情報セクション ---------- */
 .info-grid {
   display: grid;
@@ -703,10 +839,13 @@ main:focus { outline: none; }
   .result { padding: 20px 14px; }
   .info-grid { grid-template-columns: 1fr; }
   .tool-nav { gap: 8px; }
-  .tool-link { flex-direction: column; gap: 4px; min-height: 72px; font-size: 0.85rem; text-align: center; }
+  .tool-link { flex-direction: column; gap: 4px; min-height: 72px; padding: 8px 4px; font-size: 0.8rem; line-height: 1.35; text-align: center; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .stat { padding: 12px 8px; }
   .textarea { min-height: 180px; }
+  .fields--single { max-width: none; }
+  .tabs--4 .tab { font-size: 0.82rem; padding: 0 2px; }
+  .result-sub--rows > div { flex-wrap: wrap; justify-content: center; }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションを無効化 */

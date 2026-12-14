@@ -1,7 +1,7 @@
 /**
  * SMART TOOLS - ツールの切り替え
  *
- * URL のハッシュ（#percent / #text-counter）で表示するツールを決めます。
+ * URL のハッシュ（#percent / #text-counter / #days）で表示するツールを決めます。
  * ページ遷移なしで切り替わり、ブラウザの「戻る」や URL 共有にも対応します。
  * 新しいツールを追加するときは TOOLS に1行追加し、HTML に
  *   data-tool-panel / data-tool-link / data-tool-info を付けた要素を追加してください。
@@ -13,7 +13,8 @@
 
   var TOOLS = {
     'percent': { title: 'meta.title', description: 'meta.description' },
-    'text-counter': { title: 'meta.title.text', description: 'meta.description.text' }
+    'text-counter': { title: 'meta.title.text', description: 'meta.description.text' },
+    'days': { title: 'meta.title.days', description: 'meta.description.days' }
   };
   var DEFAULT_TOOL = 'percent';
 
