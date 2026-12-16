@@ -1,7 +1,7 @@
 /**
  * E2E テストの一括実行
  *   npm run test:e2e        … このフォルダのファイルをローカルサーバー（http://localhost:8765/）で配信してテスト
- *   npm run test:e2e:live   … 公開サイト（GitHub Pages）をテスト（読み取りのみ。公開設定は変更しない）
+ *   npm run test:e2e:live   … 公開サイト（GitHub Pages・https://tools.quanteraonline.com/）をテスト（読み取りのみ。公開設定は変更しない）
  *   BASE_URL=... node tests/e2e/run.js  … 任意の URL をテスト
  *
  * 前提: Playwright と Chromium（npm install 後に npx playwright install chromium）
@@ -12,10 +12,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const LIVE_URL = 'https://quantera-studio.github.io/quantera-studio-smart-tools/';
+const LIVE_URL = 'https://tools.quanteraonline.com/'; // 独自ドメイン（CNAME）。github.io の URL はここへ転送される
 const ROOT = path.join(__dirname, '..', '..');
-const SUITES = ['percent.e2e.js', 'text.e2e.js', 'days.e2e.js', 'qa.e2e.js'];
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json' };
+const SUITES = ['percent.e2e.js', 'text.e2e.js', 'days.e2e.js', 'qa.e2e.js', 'seo.e2e.js'];
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.xml': 'application/xml' };
 
 function startServer(port) {
   const server = http.createServer((req, res) => {
