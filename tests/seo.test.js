@@ -49,3 +49,15 @@ test('sitemap.xml / robots.txt は公開ルートにあり、Jekyll に除外さ
   assert.ok(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll によりファイルがそのまま公開される');
   for (const f of ['sitemap.xml', 'robots.txt']) assert.ok(fs.statSync(path.join(root, f)).isFile());
 });
+
+test('title / meta description: HTML と JavaScript（i18n.js の日本語）が同じ文言', () => {
+  const html = read('index.html');
+  const I18N = (() => { const g = {}; new Function('self', read('js/i18n.js')).call(g, g); return g.SmartI18n; })();
+  const title = html.match(/<title>([^<]*)<\/title>/)[1];
+  const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+  assert.equal(title, '無料オンラインツール｜パーセント計算・文字数カウント・日付計算');
+  assert.equal(desc, 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。');
+  // ページ表示時に JavaScript が上書きする文言も同じであること（ずれると検索結果に古い文言が出る）
+  assert.equal(I18N.ja['meta.title'], title);
+  assert.equal(I18N.ja['meta.description'], desc);
+});

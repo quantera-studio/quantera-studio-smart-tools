@@ -438,7 +438,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     }
     check('X 30 switches: exactly one panel visible', ok);
     const lang = await page.getAttribute('html', 'lang');
-    const expectedTitle = { ja: '割合計算ツール', en: 'Percentage Calculator' }[lang];
+    const expectedTitle = { ja: '無料オンラインツール｜パーセント計算', en: 'Percentage Calculator' }[lang];
     check('X title follows tool & language', (await page.title()).startsWith(expectedTitle), [lang, await page.title()]);
     check('X values intact after switching', (await page.inputValue('#percent-value')) === '1000' && (await page.textContent('[data-count=newlines]')) === '3,000' && (await page.inputValue('#days-between-end')) === '2026-12-31');
     check('X results re-rendered in current language', (await page.textContent('#panel-discount [data-out=main]')) === '3,500');

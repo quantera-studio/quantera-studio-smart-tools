@@ -137,7 +137,7 @@ const check = C.check;
   await page.goBack();
   await page.waitForTimeout(100);
   check('back -> percent', await page.isVisible('#tool-percent') && !(await page.isVisible('#tool-text-counter')));
-  check('title back to percent', (await page.title()).startsWith('割合計算ツール'), await page.title());
+  check('title back to percent', (await page.title()) === '無料オンラインツール｜パーセント計算・文字数カウント・日付計算', await page.title());
   await page.fill('#percent-value', '1000');
   await page.fill('#percent-rate', '20');
   await page.press('#percent-rate', 'Enter');
