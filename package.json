@@ -3,7 +3,7 @@
   "private": true,
   "description": "SMART TOOLS - free online everyday tools (static site for GitHub Pages)",
   "scripts": {
-    "test": "node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js",
+    "test": "node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js",
     "test:e2e": "node tests/e2e/run.js",
     "test:e2e:live": "node tests/e2e/run.js --live"
   },
