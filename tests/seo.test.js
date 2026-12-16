@@ -1,0 +1,51 @@
+/**
+ * sitemap.xml / robots.txt のテスト
+ * 実行: node --test tests/seo.test.js
+ * （XML スキーマでの厳密な検証は tests/e2e/seo.e2e.js でブラウザの XML パーサーを使って行います）
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const domain = read('CNAME').trim();          // 独自ドメイン（GitHub Pages の CNAME）
+const SITE = 'https://' + domain + '/';
+
+test('CNAME は独自ドメイン 1 行だけ', () => {
+  assert.equal(domain, 'tools.quanteraonline.com');
+  assert.match(read('CNAME'), /^[a-z0-9.-]+\s*$/);
+});
+
+test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
+  const xml = read('sitemap.xml');
+  assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'XML 宣言が先頭にある');
+  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.ok(Buffer.byteLength(xml) < 50 * 1024 * 1024, '50MB 未満');
+  assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
+});
+
+test('sitemap.xml: 公開中の 1 ページだけを絶対 URL で登録し、根拠のない lastmod 等は無い', () => {
+  const xml = read('sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(locs, [SITE]);
+  assert.equal((xml.match(/<url>/g) || []).length, 1);
+  assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
+  const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>/g, '');
+  assert.doesNotMatch(rest, /[<>&]/, '想定外の要素や未エスケープ文字が無い');
+  // 登録 URL は実在する公開ファイル（ルートの index.html）を指す
+  assert.ok(fs.existsSync(path.join(root, 'index.html')));
+});
+
+test('robots.txt: 指定どおりの内容で、サイトマップは同じ独自ドメインの絶対 URL', () => {
+  const lines = read('robots.txt').split('\n').filter((l) => l.trim() !== '');
+  assert.deepEqual(lines, ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE + 'sitemap.xml']);
+  assert.doesNotMatch(read('robots.txt'), /Disallow/);
+});
+
+test('sitemap.xml / robots.txt は公開ルートにあり、Jekyll に除外されない', () => {
+  assert.ok(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll によりファイルがそのまま公開される');
+  for (const f of ['sitemap.xml', 'robots.txt']) assert.ok(fs.statSync(path.join(root, f)).isFile());
+});

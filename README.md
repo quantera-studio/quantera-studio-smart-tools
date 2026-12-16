@@ -81,7 +81,9 @@ smart-tools/
 ├── tests/jp-holiday-rules.js … テスト用：祝日法の規則から祝日を算出（照合用）
 ├── tests/e2e/          … 実ブラウザ（Playwright）による画面操作テスト
 ├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
-├── robots.txt          … 検索エンジン向け設定
+├── robots.txt          … 検索エンジン向け設定（サイトマップの場所も記載）
+├── sitemap.xml         … XML サイトマップ（Google Search Console に送信する）
+├── CNAME               … 独自ドメイン（tools.quanteraonline.com）の設定。削除・変更しないこと
 └── .nojekyll           … GitHub Pages にファイルをそのまま公開させるための空ファイル
 ```
 
@@ -95,7 +97,7 @@ smart-tools/
 npm test
 ```
 
-（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js` と同じです。）
+（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js` と同じです。）
 
 ### 画面操作テスト（E2E）
 
@@ -107,9 +109,10 @@ npm run test:e2e
 
 - テスト用の簡易サーバー（`http://localhost:8765/`）を自動で起動し、`tests/e2e/` の 4 つのテストを順に実行します。
   - `percent.e2e.js` / `text.e2e.js` / `days.e2e.js` … 各ツールの基本動作
+  - `seo.e2e.js` … `sitemap.xml`・`robots.txt` が公開ルートに置かれ、内容が正しいこと
   - `qa.e2e.js` … 総合テスト（境界値・連続操作・機能の組み合わせ・画面幅/ズーム/スマホ・戻る/進む・キーボード操作・XSS・外部通信や保存が無いこと・コンソールエラーが無いこと）
 - 一部だけ実行: `node tests/e2e/run.js qa.e2e.js`
-- 公開中のサイトに対して実行（読み取りのみ・設定は変更しません）: `npm run test:e2e:live`
+- 公開中のサイト（https://tools.quanteraonline.com/）に対して実行（読み取りのみ・設定は変更しません）: `npm run test:e2e:live`
 - スクリーンショットは `tests/e2e/output/` に保存されます（Git には含めません）。
 - 日付は「2026年12月14日・東京」に固定して実行するので、いつ実行しても同じ結果になります。
 
@@ -194,6 +197,12 @@ git push -u origin main
 さらに [Google Search Console](https://search.google.com/search-console) にサイトを登録すると、検索結果に表示されやすくなります。
 
 ---
+
+## サイトマップと Google Search Console
+
+- `sitemap.xml` には公開中のページ（現在は https://tools.quanteraonline.com/ の 1 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
+- `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
+- Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 
 ## 新しいツールを追加するには（開発者向け）
 
