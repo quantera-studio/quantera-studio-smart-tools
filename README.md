@@ -97,7 +97,7 @@ smart-tools/
 npm test
 ```
 
-（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js` と同じです。）
+（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js` と同じです。）
 
 ### 画面操作テスト（E2E）
 
@@ -110,6 +110,7 @@ npm run test:e2e
 - テスト用の簡易サーバー（`http://localhost:8765/`）を自動で起動し、`tests/e2e/` の 4 つのテストを順に実行します。
   - `percent.e2e.js` / `text.e2e.js` / `days.e2e.js` … 各ツールの基本動作
   - `seo.e2e.js` … `sitemap.xml`・`robots.txt` が公開ルートに置かれ、内容が正しいこと
+  - `content.e2e.js` … 使い方ガイド・FAQ の見出し構造、JavaScript 無しでの表示、日英切り替え、画面幅、長文入力時の速度
   - `qa.e2e.js` … 総合テスト（境界値・連続操作・機能の組み合わせ・画面幅/ズーム/スマホ・戻る/進む・キーボード操作・XSS・外部通信や保存が無いこと・コンソールエラーが無いこと）
 - 一部だけ実行: `node tests/e2e/run.js qa.e2e.js`
 - 公開中のサイト（https://tools.quanteraonline.com/）に対して実行（読み取りのみ・設定は変更しません）: `npm run test:e2e:live`
@@ -197,6 +198,12 @@ git push -u origin main
 さらに [Google Search Console](https://search.google.com/search-console) にサイトを登録すると、検索結果に表示されやすくなります。
 
 ---
+
+## 使い方ガイド・FAQ（SEO コンテンツ）
+
+- ツールの下にある「使い方・計算例・よくある質問」は、`index.html`（日本語。JavaScript 無しでも表示される本文）と `js/i18n.js` の `guide.*`（日本語・英語）に同じ文章があります。文章を直すときは両方を同じ内容にしてください（`tests/content.test.js` が一致を確認します）。
+- 計算例や FAQ に書いた数値は、`tests/content.test.js` が実際の計算ロジックで再計算して照合します。仕様を変えたら文章も更新してください。
+- FAQ は開閉式（`<details>`）にせず、常に表示しています。閉じた `<details>` があると、長文を入力したときの全選択・削除が極端に遅くなることを確認したためです。
 
 ## サイトマップと Google Search Console
 

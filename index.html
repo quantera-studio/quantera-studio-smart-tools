@@ -470,7 +470,7 @@
 
     <section class="info-grid">
       <div class="panel info" data-tool-info="days" hidden>
-        <h2 class="info-title" data-i18n="about.title">使い方</h2>
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
         <ul class="info-list">
           <li data-i18n-html="about.days.between"><strong>期間：</strong>1月1日〜1月31日は「差 30日」、開始日・終了日を両方含むと「31日」です。</li>
           <li data-i18n-html="about.days.relative"><strong>あと何日・経過日数：</strong>今日を含めずに数えます（明日なら「あと1日」）。</li>
@@ -479,7 +479,7 @@
         <p class="info-note" data-i18n="about.days.note">日付は年月日のみで計算するため、時差や夏時間によるずれはありません。「今日」はお使いの端末の日付です。</p>
       </div>
       <div class="panel info" data-tool-info="text-counter" hidden>
-        <h2 class="info-title" data-i18n="about.title">使い方</h2>
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
         <ul class="info-list">
           <li data-i18n-html="about.text.chars"><strong>文字数：</strong>絵文字（👨‍👩‍👧‍👦 🇯🇵 など）も見た目どおり 1 文字として数えます。</li>
           <li data-i18n-html="about.text.space"><strong>空白を除く：</strong>半角・全角スペース、タブ、改行を除いた文字数です。</li>
@@ -488,7 +488,7 @@
         <p class="info-note" data-i18n="about.text.note">日本語の単語数はブラウザの辞書による目安で、ブラウザによって多少異なる場合があります。</p>
       </div>
       <div class="panel info" data-tool-info="percent">
-        <h2 class="info-title" data-i18n="about.title">使い方</h2>
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
         <ul class="info-list">
           <li data-i18n-html="about.percent"><strong>割合：</strong>1000 の 20% → 200</li>
           <li data-i18n-html="about.discount"><strong>割引：</strong>5000 円の 30% 引き → 3500 円</li>
@@ -504,6 +504,204 @@
         <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値・文章・日付をサーバーへ送信したり、端末に保存したりすることはありません。</p>
       </div>
     </section>
+    <!-- guide:start 使い方ガイド（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-percent" aria-labelledby="guide-percent-title">
+        <h2 class="guide-title" id="guide-percent-title" data-i18n="guide.percent.0">パーセント（割合）計算の使い方と計算例</h2>
+        <p class="guide-lead" data-i18n="guide.percent.1">「◯◯の◯%はいくつ？」「◯%引きでいくらになる？」「前の月より何%増えた？」——買い物や仕事でよく出てくる3種類のパーセント計算が、数値を入れるだけでできます。</p>
+        <h3 class="guide-heading" data-i18n="guide.percent.2">使い方</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.percent.3.0">上のタブで「割合」「割引」「増減率」から、計算したい種類を選びます。</li>
+          <li data-i18n="guide.percent.3.1">数値を入力します。「1,000」のようなカンマ区切りや全角数字、12.5 のような小数もそのまま入力できます。</li>
+          <li data-i18n="guide.percent.3.2">「計算する」ボタンを押すか Enter キーを押すと、結果が表示されます。</li>
+          <li data-i18n="guide.percent.3.3">「結果をコピー」で結果をコピーできます。入力を変えたときは、もう一度「計算する」を押すと結果が更新されます。</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.percent.4">計算例</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.0.q">1,000 の 20% は？</dt>
+            <dd data-i18n-html="guide.percent.5.0.a"><strong>200</strong>（1,000 × 20 ÷ 100）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.1.q">3,980 円の 15% は？</dt>
+            <dd data-i18n-html="guide.percent.5.1.a"><strong>597 円</strong>（3,980 × 0.15）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.2.q">2,980 円の 30% 引きは？</dt>
+            <dd data-i18n-html="guide.percent.5.2.a"><strong>2,086 円</strong>（割引額は 894 円。2,980 × 0.7）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.3.q">税抜 1,000 円の税込価格（消費税 10%）は？</dt>
+            <dd data-i18n-html="guide.percent.5.3.a"><strong>1,100 円</strong>（「割合」タブで 1,000 の 110% を計算）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.4.q">800 → 1,000 は何% 増えた？</dt>
+            <dd data-i18n-html="guide.percent.5.4.a"><strong>+25%</strong>（差分 +200。200 ÷ 800 × 100）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.5.q">1,000 → 800 は何% 減った？</dt>
+            <dd data-i18n-html="guide.percent.5.5.a"><strong>−20%</strong>（差分 −200。−200 ÷ 1,000 × 100）</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.percent.6">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.0.q">◯%引きの値段は、どうやって計算しますか？</dt>
+            <dd data-i18n="guide.percent.7.0.a">「元の価格 ×（1 − 割引率 ÷ 100）」で求められます。たとえば 2,980 円の 30% 引きは 2,980 × 0.7 = 2,086 円です。「割引」タブなら、元の価格と割引率を入れるだけで、割引後の価格と割引額（この例では 894 円）を同時に表示します。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.1.q">「2割引」は何% 引きですか？</dt>
+            <dd data-i18n="guide.percent.7.1.a">1割は 10% なので、2割引は 20% 引きです。3割なら 30%、1割5分なら 15% です。割引率の欄には「20」のように % の数値で入力してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.2.q">20% 引きのあと、さらに 20% 引きすると 40% 引きになりますか？</dt>
+            <dd data-i18n="guide.percent.7.2.a">なりません。2回目の割引は、1回目の割引後の価格にかかるためです。10,000 円なら 1回目で 8,000 円、2回目で 6,400 円になり、元の価格からは 36% 引きです（「増減率」タブで 10,000 → 6,400 を計算すると −36%）。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.3.q">増減率と差分の違いは何ですか？</dt>
+            <dd data-i18n="guide.percent.7.3.a">差分は「どれだけ増えた（減った）か」という量、増減率は「変更前と比べて何% 変わったか」という割合です。800 → 1,000 なら差分は +200、増減率は +25% です。変更前が 0 のときは 0 で割ることになるため、増減率は計算できません。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.4.q">計算結果の端数（小数）はどう扱われますか？</dt>
+            <dd data-i18n="guide.percent.7.4.a">円単位への切り捨てや四捨五入はせず、小数を含めた値を表示します。たとえば 1,980 円の 33% 引きは 1,326.6 円と表示されます。小数は第6位までを目安に表示し、それより下の桁は四捨五入します（1 未満のごく小さな値は、0 にならないよう桁数を増やして表示します）。お店や会計の端数処理は場面によって異なるため、必要に応じて調整してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.5.q">マイナスの数や小数も計算できますか？</dt>
+            <dd data-i18n="guide.percent.7.5.a">できます。「割合」と「増減率」は負の数と小数に対応しています（例：−200 の 15% は −30）。「割引」では、元の価格は 0 以上、割引率は 0〜100% の範囲で入力してください。入力できる数値は、絶対値で 1,000兆までです。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.6.q">税込価格から税抜価格を出せますか？</dt>
+            <dd data-i18n="guide.percent.7.6.a">逆算する専用の機能はありません。税抜価格は「税込価格 ÷ 1.1」（軽減税率 8% なら ÷ 1.08）で求められます。反対に税抜価格から税込価格を出すときは、「割合」タブで 1,000 の 110% = 1,100 のように計算できます。</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="panel guide-section" id="guide-text" aria-labelledby="guide-text-title">
+        <h2 class="guide-title" id="guide-text-title" data-i18n="guide.text.0">文字数カウントの使い方と使用例</h2>
+        <p class="guide-lead" data-i18n="guide.text.1">レポートや応募書類の字数制限、SNS の投稿、ブログのタイトルや説明文など、文字数を確かめたい場面で使えます。文章を入力すると、その場で結果が更新されます。</p>
+        <h3 class="guide-heading" data-i18n="guide.text.2">使い方</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.text.3.0">入力欄に文章を入力するか、コピーした文章を貼り付けます。</li>
+          <li data-i18n="guide.text.3.1">「文字数（空白・改行を含む）」「文字数（空白・改行を除く）」「単語数」「改行数」がすぐに表示されます。</li>
+          <li data-i18n="guide.text.3.2">「テキストをコピー」で入力した文章をコピー、「全消去」で入力欄を空にできます。</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.text.4">使用例</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.0.q">「こんにちは、世界！」</dt>
+            <dd data-i18n-html="guide.text.5.0.a"><strong>9 文字</strong>（読点「、」や「！」も 1 文字として数えます）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.1.q">「Hello world」</dt>
+            <dd data-i18n-html="guide.text.5.1.a">空白を含む <strong>11 文字</strong>、空白を除く <strong>10 文字</strong>、<strong>2 単語</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.2.q">「1行目」「2行目」「3行目」と3行に分けた文章</dt>
+            <dd data-i18n-html="guide.text.5.2.a">改行数 <strong>2</strong>、空白・改行を含む文字数 <strong>11</strong>（改行も 1 文字）、除くと <strong>9</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.3.q">絵文字「👨‍👩‍👧‍👦」</dt>
+            <dd data-i18n-html="guide.text.5.3.a"><strong>1 文字</strong>（複数の記号を組み合わせた絵文字も、見た目どおり 1 文字）</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.text.6">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.0.q">スペースや改行は文字数に含まれますか？</dt>
+            <dd data-i18n="guide.text.7.0.a">「文字数（空白・改行を含む）」では、半角・全角のスペース、タブ、改行をそれぞれ 1 文字として数えます。「文字数（空白・改行を除く）」では、これらを数えません。字数制限の数え方は提出先によって異なるため、ルールに合うほうの数値を使ってください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.1.q">絵文字や記号は何文字として数えますか？</dt>
+            <dd data-i18n="guide.text.7.1.a">見た目の 1 文字を 1 文字として数えます。👨‍👩‍👧‍👦 や 🇯🇵 のように複数の文字を組み合わせた絵文字や、濁点などを組み合わせた文字も 1 文字です。句読点や記号も 1 文字として数えます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.2.q">400字詰め原稿用紙で何枚分か分かりますか？</dt>
+            <dd data-i18n="guide.text.7.2.a">枚数を計算する機能はありません。目安として「文字数（空白・改行を除く）」を 400 で割る方法がありますが、原稿用紙では段落の頭の1マスや改行後の空きマスも使うため、実際に必要な枚数はこれより多くなることがあります。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.3.q">X（旧Twitter）の文字数制限の確認にも使えますか？</dt>
+            <dd data-i18n="guide.text.7.3.a">目安としては使えます。ただし X では、全角文字と半角文字で数え方の重みが異なったり、URL を一定の長さとして数えたりするため、このツールの文字数とは一致しないことがあります。正確な残り文字数は、投稿画面で確認してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.4.q">単語数はどのように数えていますか？</dt>
+            <dd data-i18n="guide.text.7.4.a">英語などは、空白や記号で区切られた語を 1 単語として数えます。日本語は単語の区切りに空白を使わないため、ブラウザの辞書機能を使って「今日 / は / 晴れ」のように語に分けて数えます（ブラウザによって多少異なる目安です）。URL とメールアドレスは、それぞれ 1 単語として数えます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.5.q">入力した文章は保存・送信されますか？</dt>
+            <dd data-i18n="guide.text.7.5.a">されません。集計はすべてお使いのブラウザの中で行われ、文章をサーバーへ送信したり、端末に保存したりすることはありません。</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="panel guide-section" id="guide-days" aria-labelledby="guide-days-title">
+        <h2 class="guide-title" id="guide-days-title" data-i18n="guide.days.0">日数計算（日付計算）の使い方と計算例</h2>
+        <p class="guide-lead" data-i18n="guide.days.1">「2つの日付の間は何日？」「締め切りまであと何日？」「記念日から何日目？」「土日祝を除くと何営業日？」を、日付を選ぶだけで計算できます。</p>
+        <h3 class="guide-heading" data-i18n="guide.days.2">使い方</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.days.3.0">上のタブで「期間」「あと何日」「経過日数」「営業日」から、計算したい種類を選びます。</li>
+          <li data-i18n="guide.days.3.1">カレンダーから日付を選ぶか、直接入力します。「今日」ボタンを押すと今日の日付が入ります。</li>
+          <li data-i18n="guide.days.3.2">日付を選ぶと、自動で計算されます（計算ボタンを押す必要はありません）。</li>
+          <li data-i18n="guide.days.3.3">「営業日」では、「日本の祝日も除外する」のオン・オフを切り替えられます。</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.days.4">計算例</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.0.q">2026年1月1日〜2026年1月31日</dt>
+            <dd data-i18n-html="guide.days.5.0.a">日数の差 <strong>30日</strong>／開始日・終了日を両方含むと <strong>31日</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.1.q">2026年4月1日〜2027年3月31日（1年度）</dt>
+            <dd data-i18n-html="guide.days.5.1.a">日数の差 <strong>364日</strong>／両方含むと <strong>365日</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.2.q">2028年2月1日〜2028年3月1日（うるう年）</dt>
+            <dd data-i18n-html="guide.days.5.2.a">日数の差 <strong>29日</strong>（2月29日がある年なので、2026年の同じ期間の 28日より 1日多くなります）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.3.q">今日が12月1日、目標日が12月25日</dt>
+            <dd data-i18n-html="guide.days.5.3.a"><strong>あと24日</strong>（今日は数えません）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.4.q">基準日が4月1日、今日が4月10日</dt>
+            <dd data-i18n-html="guide.days.5.4.a"><strong>9日経過</strong>（基準日を1日目とすると、今日は10日目）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.5.q">2026年5月1日〜2026年5月31日の営業日（祝日も除外）</dt>
+            <dd data-i18n-html="guide.days.5.5.a"><strong>18営業日</strong>（31日から土日の 10日と、平日の祝日 3日〔5月4日・5日・6日〕を除く）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.6.q">2026年12月28日〜2027年1月8日の営業日（祝日も除外）</dt>
+            <dd data-i18n-html="guide.days.5.6.a"><strong>9営業日</strong>（祝日は元日だけ。12月29日〜31日は平日として数えます）</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.days.6">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.0.q">開始日や今日は日数に含まれますか？</dt>
+            <dd data-i18n="guide.days.7.0.a">計算の種類によって異なります。「期間」は、終了日から開始日を引いた「日数の差」（1月1日→1月2日は 1日）と、両方の日を含めた日数の両方を表示します。「あと何日」「経過日数」は今日を含めずに数えます（明日が目標日なら「あと1日」）。「営業日」は、開始日と終了日の両方を含めて数えます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.1.q">うるう年は計算に反映されますか？</dt>
+            <dd data-i18n="guide.days.7.1.a">反映されます。4年に1度の2月29日に加えて、100で割り切れる年は平年、400で割り切れる年はうるう年という規則（2100年は平年、2000年はうるう年）にも従って計算します。入力できる日付は 1000年1月1日〜9999年12月31日です。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.2.q">営業日の計算で、祝日や振替休日は除外されますか？</dt>
+            <dd data-i18n="guide.days.7.2.a">「日本の祝日も除外する」をオンにすると（初期設定はオン）、内閣府が公表している国民の祝日を、振替休日と国民の休日も含めて除外します。土日と重なった祝日は二重に数えません。オフにすると、土曜・日曜だけを除外します。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.3.q">2028年以降の祝日にも対応していますか？</dt>
+            <dd data-i18n="guide.days.7.3.a">現在収録している祝日データは 1970年〜2027年です。春分の日と秋分の日は前年の2月に正式に決まるため、まだ公表されていない年は収録していません。収録範囲外の期間が含まれる場合は画面に注意を表示し、その期間は土曜・日曜だけを除外して計算します。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.4.q">年末年始の休みや会社の休日も除外できますか？</dt>
+            <dd data-i18n="guide.days.7.4.a">できません。除外するのは土曜・日曜と国民の祝日だけです。12月29日〜31日や1月2日・3日のように法律上の祝日ではない休業日は営業日として数えるため、会社の休日に合わせたい場合は、その日数を結果から差し引いてください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.5.q">時差や夏時間で計算がずれることはありますか？</dt>
+            <dd data-i18n="guide.days.7.5.a">ありません。時刻を使わず年月日だけで計算するため、どの地域で使っても結果は同じです。なお「あと何日」「経過日数」の「今日」は、お使いの端末の日付です。</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+    <!-- guide:end -->
   </main>
 
   <footer class="site-footer">

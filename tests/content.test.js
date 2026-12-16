@@ -1,0 +1,213 @@
+/**
+ * 使い方ガイド（計算例・FAQ）の内容が、実際の計算ロジック・画面の仕様と一致しているかのテスト
+ * 実行: node --test tests/content.test.js
+ *
+ * ガイドの文章（js/i18n.js の guide.*。index.html にも同じ日本語文がある）に書いた数値を、
+ * calc.js / text-count.js / date-calc.js で計算した結果と照合する。文章だけ直して数値がずれる、
+ * またはロジックを変えて文章が古くなる、のどちらも検出できる。
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const Calc = require('../js/calc.js');
+const TC = require('../js/text-count.js');
+const DC = require('../js/date-calc.js');
+const HOLIDAYS = require('../js/holidays-jp.js');
+const CAL = DC.createHolidayCalendar(HOLIDAYS);
+const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
+const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+
+const ja = (k) => { assert.ok(k in I18N.ja, k); return I18N.ja[k]; };
+const en = (k) => { assert.ok(k in I18N.en, k); return I18N.en[k]; };
+/** 文中の「−」（全角マイナス記号）を半角に揃えて比較 */
+const norm = (s) => s.replace(/−/g, '-');
+const has = (k, ...parts) => { for (const p of parts) { assert.ok(norm(ja(k)).includes(p), `${k} (ja) に「${p}」が無い: ${ja(k)}`); assert.ok(norm(en(k)).includes(p), `${k} (en) に「${p}」が無い: ${en(k)}`); } };
+const fmt = (n) => Calc.format(n, 'en-US');
+const fmtS = (n) => Calc.format(n, 'en-US', { signed: true });
+const day = (iso) => DC.parseISODate(iso).value;
+
+test('ガイドの文言キーは日本語・英語の両方にあり、空でない', () => {
+  const keys = Object.keys(I18N.ja).filter((k) => k.startsWith('guide.'));
+  assert.ok(keys.length > 80, 'ガイドの文言がある');
+  for (const k of keys) { assert.ok(I18N.en[k] && I18N.en[k].trim(), 'en: ' + k); assert.ok(I18N.ja[k].trim(), 'ja: ' + k); }
+  assert.deepEqual(Object.keys(I18N.en).filter((k) => k.startsWith('guide.')).sort(), keys.sort());
+});
+
+test('index.html のガイド本文（JavaScript 無しで表示される日本語）は i18n.js と同じ', () => {
+  const re = /<(\w+) [^>]*?data-i18n(-html)?="(guide\.[^"]+)"[^>]*>([\s\S]*?)<\/\1>/g;
+  const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  let n = 0;
+  for (const m of HTML.matchAll(re)) {
+    n++;
+    const expected = ja(m[3]);
+    assert.equal(m[2] ? m[4] : unesc(m[4]), expected, m[3]);
+    if (!m[2]) assert.doesNotMatch(expected, /<[a-z]/i, m[3] + ' はタグを含むので data-i18n-html にする');
+  }
+  assert.equal(n, Object.keys(I18N.ja).filter((k) => k.startsWith('guide.')).length, 'すべてのキーが HTML にある');
+});
+
+/* ---------------- パーセント計算 ---------------- */
+test('パーセント計算: 計算例の数値がロジックと一致', () => {
+  has('guide.percent.5.0.a', fmt(Calc.percentOf(1000, 20).result));                // 200
+  has('guide.percent.5.1.a', fmt(Calc.percentOf(3980, 15).result));                // 597
+  const d = Calc.discount(2980, 30);
+  has('guide.percent.5.2.a', fmt(d.result), fmt(d.saved));                         // 2,086 / 894
+  has('guide.percent.5.3.a', fmt(Calc.percentOf(1000, 110).result));               // 1,100
+  const up = Calc.changeRate(800, 1000);
+  has('guide.percent.5.4.a', fmtS(up.result) + '%', fmtS(up.diff));                // +25% / +200
+  const down = Calc.changeRate(1000, 800);
+  has('guide.percent.5.5.a', fmtS(down.result) + '%', fmtS(down.diff));            // -20% / -200
+});
+
+test('パーセント計算: FAQ の回答が仕様と一致', () => {
+  // ◯%引きの計算
+  const d = Calc.discount(2980, 30);
+  has('guide.percent.7.0.a', fmt(d.result), fmt(d.saved));
+  // 2割引 = 20% 引き（割引率は % の数値で入力）
+  assert.equal(Calc.discount(1000, 20).result, 800);
+  // 20%引きを2回 = 36%引き
+  const once = Calc.discount(10000, 20).result;
+  const twice = Calc.discount(once, 20).result;
+  assert.equal(once, 8000); assert.equal(twice, 6400);
+  has('guide.percent.7.2.a', fmt(once), fmt(twice), fmtS(Calc.changeRate(10000, twice).result) + '%');
+  // 増減率と差分、変更前 0 は計算できない
+  const c = Calc.changeRate(800, 1000);
+  has('guide.percent.7.3.a', fmtS(c.diff), fmtS(c.result) + '%');
+  assert.equal(Calc.changeRate(0, 100).error, 'zeroBase');
+  // 端数: 円単位に丸めず小数を表示。小数は第6位まで（それより下は四捨五入）、1 未満の小さな値は桁を増やす
+  has('guide.percent.7.4.a', fmt(Calc.discount(1980, 33).result));                // 1,326.6
+  assert.equal(Calc.format(Calc.percentOf(1, 100 / 3).result, 'en-US'), '0.333333');
+  assert.equal(Calc.format(2.0000005, 'en-US'), '2.000001');                        // 第7位を四捨五入
+  assert.equal(Calc.format(Calc.percentOf(0.000001, 50).result, 'en-US'), '0.0000005');
+  // 負の数・小数、割引の入力範囲、上限
+  has('guide.percent.7.5.a', fmt(Calc.percentOf(-200, 15).result));               // -30
+  assert.equal(Calc.discount(-1, 10).error, 'negativePrice');
+  assert.equal(Calc.discount(100, 100.01).error, 'rateRange');
+  assert.equal(Calc.discount(100, -0.01).error, 'rateRange');
+  assert.equal(Calc.MAX_ABS, 1e15);                                                  // 1,000兆
+  assert.ok(ja('guide.percent.7.5.a').includes('1,000兆'));
+  assert.ok(Calc.parseNumber('-12.5').ok && Calc.parseNumber('１，０００').value === 1000);
+  // 税込 → 税抜の専用機能は無い（説明どおり）。税抜 → 税込は割合 110%
+  has('guide.percent.7.6.a', fmt(Calc.percentOf(1000, 110).result));
+});
+
+test('パーセント計算: 使い方の手順が画面の文言と一致', () => {
+  for (const k of ['tab.percent', 'tab.discount', 'tab.change']) assert.ok(ja('guide.percent.3.0').includes('「' + ja(k) + '」'), k);
+  for (const k of ['tab.percent', 'tab.discount', 'tab.change']) assert.ok(en('guide.percent.3.0').includes('“' + en(k) + '”'), k);
+  assert.ok(ja('guide.percent.3.2').includes('「' + ja('btn.calc') + '」') && en('guide.percent.3.2').includes('“' + en('btn.calc') + '”'));
+  assert.ok(ja('guide.percent.3.3').includes('「' + ja('btn.copy') + '」') && en('guide.percent.3.3').includes('“' + en('btn.copy') + '”'));
+});
+
+/* ---------------- 文字数カウント ---------------- */
+test('文字数カウント: 使用例の数値がロジックと一致', () => {
+  assert.equal(TC.count('こんにちは、世界！', 'ja').chars, 9);
+  has('guide.text.5.0.a', '9');
+  const hw = TC.count('Hello world', 'en');
+  assert.deepEqual([hw.chars, hw.charsNoSpace, hw.words], [11, 10, 2]);
+  has('guide.text.5.1.a', '11', '10', '2');
+  const lines = TC.count('1行目\n2行目\n3行目', 'ja');
+  assert.deepEqual([lines.newlines, lines.chars, lines.charsNoSpace], [2, 11, 9]);
+  has('guide.text.5.2.a', '2', '11', '9');
+  assert.equal(TC.count('👨‍👩‍👧‍👦').chars, 1);
+  has('guide.text.5.3.a', '1');
+});
+
+test('文字数カウント: FAQ の回答が仕様と一致', () => {
+  // 半角・全角スペース、タブ、改行は「含む」で 1 文字ずつ、「除く」では数えない
+  const ws = TC.count('a b　c\td\ne', 'ja');
+  assert.deepEqual([ws.chars, ws.charsNoSpace], [9, 5]);
+  // 絵文字・結合文字・記号は見た目の 1 文字
+  assert.equal(TC.count('🇯🇵').chars, 1);
+  assert.equal(TC.count('é').chars, 1);
+  assert.equal(TC.count('が').chars, 1);
+  assert.equal(TC.count('、！').chars, 2);
+  // 単語数: 英語は空白・記号区切り、日本語は辞書による分割、URL・メールは 1 単語
+  assert.equal(TC.count('Hello, world!', 'en').words, 2);
+  if (TC.hasSegmenter) assert.equal(TC.count('今日は晴れ', 'ja').words, 3);
+  assert.equal(TC.count('https://example.com/a?b=1', 'en').words, 1);
+  assert.equal(TC.count('me@example.com', 'en').words, 1);
+  // 画面の項目名と一致
+  for (const k of ['text.copy', 'text.clear']) assert.ok(ja('guide.text.3.2').includes('「' + ja(k) + '」') && en('guide.text.3.2').includes('“' + en(k) + '”'), k);
+  assert.ok(ja('guide.text.3.1').includes('「' + ja('text.words') + '」') && ja('guide.text.3.1').includes('「' + ja('text.newlines') + '」'));
+});
+
+/* ---------------- 日数計算 ---------------- */
+test('日数計算: 計算例の数値がロジックと一致（包含ルール・うるう年）', () => {
+  const b1 = DC.between(day('2026-01-01'), day('2026-01-31'));
+  assert.deepEqual([b1.days, b1.inclusive], [30, 31]);
+  has('guide.days.5.0.a', '30', '31');
+  const b2 = DC.between(day('2026-04-01'), day('2027-03-31'));
+  assert.deepEqual([b2.days, b2.inclusive], [364, 365]);
+  has('guide.days.5.1.a', '364', '365');
+  const leap = DC.between(day('2028-02-01'), day('2028-03-01')).days;
+  const normal = DC.between(day('2026-02-01'), day('2026-03-01')).days;
+  assert.deepEqual([leap, normal], [29, 28]);
+  assert.ok(DC.isLeapYear(2028) && !DC.isLeapYear(2026));
+  has('guide.days.5.2.a', '29', '28');
+  // あと何日・経過日数（今日を含めない。基準日を 1 日目とすると +1 日目）
+  const until = DC.relative(day('2026-12-01'), day('2026-12-25'));
+  assert.deepEqual([until.status, until.abs], ['future', 24]);
+  has('guide.days.5.3.a', '24');
+  const since = DC.relative(day('2026-04-10'), day('2026-04-01'));
+  assert.deepEqual([since.status, since.abs], ['past', 9]);
+  has('guide.days.5.4.a', '9', '10');
+  assert.equal(DC.relative(day('2026-12-01'), day('2026-12-02')).abs, 1);         // 明日は「あと1日」
+});
+
+test('日数計算: 営業日の計算例が土日・祝日の処理と一致', () => {
+  const may = DC.businessDays(day('2026-05-01'), day('2026-05-31'), CAL);
+  assert.deepEqual([may.totalDays, may.weekendDays, may.holidays.length, may.businessDays], [31, 10, 3, 18]);
+  assert.deepEqual(may.holidays.map((h) => DC.toISO(h.day)), ['2026-05-04', '2026-05-05', '2026-05-06']);
+  assert.equal(may.holidays[2].name[0], '振替休日');
+  has('guide.days.5.5.a', '18', '10', '3');
+  assert.ok(ja('guide.days.5.5.a').includes('5月4日・5日・6日') && en('guide.days.5.5.a').includes('May 4, 5 and 6'));
+  const ny = DC.businessDays(day('2026-12-28'), day('2027-01-08'), CAL);
+  assert.equal(ny.businessDays, 9);
+  assert.deepEqual(ny.holidays.map((h) => [DC.toISO(h.day), h.name[0]]), [['2027-01-01', '元日']]);
+  for (const iso of ['2026-12-29', '2026-12-30', '2026-12-31']) {
+    assert.equal(DC.businessDays(day(iso), day(iso), CAL).businessDays, 1, iso + ' は営業日として数える');
+  }
+  has('guide.days.5.6.a', '9');
+});
+
+test('日数計算: FAQ の回答が仕様と一致', () => {
+  // 期間は差（1月1日→1月2日は 1日）と両端を含む日数、営業日は両端を含む
+  assert.equal(DC.between(day('2026-01-01'), day('2026-01-02')).days, 1);
+  assert.equal(DC.businessDays(day('2026-12-14'), day('2026-12-14'), CAL).businessDays, 1);
+  // うるう年の規則と入力範囲
+  assert.ok(DC.isLeapYear(2000) && !DC.isLeapYear(2100) && DC.isLeapYear(2024) && !DC.isLeapYear(1900));
+  assert.deepEqual([DC.MIN_ISO, DC.MAX_ISO], ['1000-01-01', '9999-12-31']);
+  has('guide.days.7.1.a', '2100', '2000');
+  // 祝日: 初期設定はオン、振替休日・国民の休日を含む、土日の祝日は二重に数えない、オフなら土日のみ
+  assert.match(HTML, /<input type="checkbox" name="holidays" checked/);
+  const names = HOLIDAYS.names.map((n) => n[0]);
+  assert.ok(names.includes('振替休日') && names.includes('国民の休日'), '振替休日・国民の休日を収録');
+  const silver = DC.businessDays(day('2026-09-21'), day('2026-09-23'), CAL);       // 敬老の日・国民の休日・秋分の日
+  assert.deepEqual(silver.holidays.map((h) => h.name[0]), ['敬老の日', '国民の休日', '秋分の日']);
+  assert.equal(silver.businessDays, 0);
+  const satHoliday = DC.businessDays(day('2026-01-03'), day('2026-01-04'), CAL);   // 土日（祝日なし）
+  assert.equal(satHoliday.businessDays, 0);
+  const sunHoliday = DC.businessDays(day('2027-04-29'), day('2027-04-29'), CAL);  // 2027-04-29(木) 昭和の日 → 0営業日
+  assert.equal(sunHoliday.businessDays, 0);
+  const weekendHol = DC.businessDays(day('2026-11-01'), day('2026-11-08'), CAL); // 11/3(火)文化の日
+  assert.equal(weekendHol.weekendDays + weekendHol.holidays.length + weekendHol.businessDays, weekendHol.totalDays, '二重に数えない');
+  assert.equal(DC.businessDays(day('2026-05-01'), day('2026-05-31'), null).businessDays, 21, 'オフなら土日のみ除外');
+  assert.ok(ja('guide.days.7.2.a').includes(ja('days.business.option')) && en('guide.days.7.2.a').includes(en('days.business.option')));
+  // 収録範囲 1970〜2027、範囲外は警告して土日のみ
+  assert.deepEqual([HOLIDAYS.from, HOLIDAYS.to], ['1970-01-01', '2027-12-31']);
+  has('guide.days.7.3.a', '1970', '2027');
+  const out = DC.businessDays(day('2028-01-01'), day('2028-01-31'), CAL);
+  assert.ok(out.uncovered && out.uncovered.after, '範囲外を検出');
+  assert.equal(out.holidays.length, 0);
+  // 年末年始休暇や会社の休日は除外しない
+  assert.equal(DC.businessDays(day('2027-01-04'), day('2027-01-04'), CAL).businessDays, 1);
+  // 使い方の文言が画面と一致
+  for (const k of ['days.tab.between', 'days.tab.until', 'days.tab.since', 'days.tab.business']) {
+    assert.ok(ja('guide.days.3.0').includes('「' + ja(k) + '」') && en('guide.days.3.0').includes('“' + en(k) + '”'), k);
+  }
+  assert.ok(ja('guide.days.3.1').includes('「' + ja('days.setToday') + '」') && en('guide.days.3.1').includes('“' + en('days.setToday') + '”'));
+});
