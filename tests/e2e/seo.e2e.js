@@ -71,6 +71,69 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   check('robots.txt content', robots.split('\n').filter(Boolean).join('|') === ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE + 'sitemap.xml'].join('|'), robots);
   check('robots.txt sitemap URL points to sitemap location', robots.includes('Sitemap: ' + SITE + 'sitemap.xml'));
 
+  // SNS 共有時の表示（OGP）: SNS のクローラーは JavaScript を実行しないので HTML の値を確認し、
+  // JavaScript 実行後も日本語トップは同じ値、個別ツール・英語版は従来どおり i18n.js の値になることを確認
+  {
+    const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
+    const NEW_T = '無料オンラインツール｜パーセント計算・文字数カウント・日付計算';
+    const NEW_D = 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。';
+    const read = (p) => p.evaluate(() => ({
+      title: document.title,
+      desc: document.querySelector('meta[name=description]').content,
+      ogT: document.querySelector('meta[property="og:title"]').content,
+      ogD: document.querySelector('meta[property="og:description"]').content,
+      locale: document.querySelector('meta[property="og:locale"]').content,
+      card: document.querySelector('meta[name="twitter:card"]').content,
+      twT: (document.querySelector('meta[name="twitter:title"]') || {}).content || null
+    }));
+    const noJs = await browser.newContext({ javaScriptEnabled: false });
+    const np = await noJs.newPage();
+    await np.goto(BASE_URL);
+    const h = await read(np);
+    check('OG (no JS / SNS crawler) og:title', h.ogT === NEW_T, h.ogT);
+    check('OG (no JS / SNS crawler) og:description', h.ogD === NEW_D, h.ogD);
+    check('OG (no JS) matches title & description', h.ogT === h.title && h.ogD === h.desc);
+    check('Twitter Card summary, falls back to og (no conflicting twitter:title)', h.card === 'summary' && h.twT === null, h);
+    await noJs.close();
+
+    const cases = [
+      ['ja top', '', 'ja', 'meta.title', 'meta.description', 'ja_JP'],
+      ['ja #percent', '#percent', 'ja', 'meta.title', 'meta.description', 'ja_JP'],
+      ['ja #text-counter', '#text-counter', 'ja', 'meta.title.text', 'meta.description.text', 'ja_JP'],
+      ['ja #days', '#days', 'ja', 'meta.title.days', 'meta.description.days', 'ja_JP'],
+      ['en top', '', 'en', 'meta.title', 'meta.description', 'en_US'],
+      ['en #text-counter', '#text-counter', 'en', 'meta.title.text', 'meta.description.text', 'en_US'],
+      ['en #days', '#days', 'en', 'meta.title.days', 'meta.description.days', 'en_US']
+    ];
+    for (const [name, hash, lang, tk, dk, loc] of cases) {
+      const jp = await ctx.newPage();
+      await jp.goto(BASE_URL + '?lang=' + lang + hash); // 言語を明示（ブラウザの言語設定に左右されないように）
+      const v = await read(jp);
+      check('OG with JS ' + name, v.ogT === I18N[lang][tk] && v.ogD === I18N[lang][dk] && v.title === v.ogT && v.desc === v.ogD && v.locale === loc, v);
+      await jp.close();
+    }
+    const jaCtx = await browser.newContext({ locale: 'ja-JP' }); // 日本語ブラウザで URL パラメーター無しで開いた場合
+    const jap = await jaCtx.newPage();
+    await jap.goto(BASE_URL);
+    const jv = await read(jap);
+    check('OG with JS ja browser, no ?lang', jv.ogT === NEW_T && jv.ogD === NEW_D && jv.title === NEW_T && jv.locale === 'ja_JP', jv);
+    await jaCtx.close();
+    // JSON-LD: ブラウザ上でも正しく解析でき、JavaScript 実行後も書き換わらない（日本語・英語・各ツールで同じ）
+    const ldHtml = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    let ldOk = true;
+    for (const u of ['?lang=ja', '?lang=en', '?lang=ja#text-counter', '?lang=ja#days']) {
+      const lp = await ctx.newPage();
+      await lp.goto(BASE_URL + u);
+      const ld = await lp.evaluate(() => { const e = document.querySelectorAll('script[type="application/ld+json"]'); try { return e.length === 1 ? JSON.parse(e[0].textContent) : null; } catch (x) { return null; } });
+      if (!ld || JSON.stringify(ld) !== JSON.stringify(ldHtml) || ld.description !== NEW_D) ldOk = false;
+      await lp.close();
+    }
+    check('JSON-LD parses in browser, description = SEO text, not rewritten by JS', ldOk);
+    check('JSON-LD served HTML has same description as meta/og', ldHtml.description === h.desc && ldHtml.description === h.ogD && ldHtml['@type'] === 'WebApplication');
+    check('i18n ja top = new OG text', I18N.ja['meta.title'] === NEW_T && I18N.ja['meta.description'] === NEW_D);
+    check('individual tools / English unchanged', I18N.ja['meta.title.text'].startsWith('文字数カウント｜') && I18N.ja['meta.title.days'].startsWith('日数計算・営業日計算｜') && I18N.en['meta.title'].startsWith('Percentage Calculator'));
+  }
+
   if (isLive) {
     // 独自ドメイン設定（CNAME）が有効なまま: github.io の URL は独自ドメインへ転送される
     const gh = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/');
