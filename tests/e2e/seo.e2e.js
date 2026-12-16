@@ -118,6 +118,18 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     const jv = await read(jap);
     check('OG with JS ja browser, no ?lang', jv.ogT === NEW_T && jv.ogD === NEW_D && jv.title === NEW_T && jv.locale === 'ja_JP', jv);
     await jaCtx.close();
+    // JSON-LD: ブラウザ上でも正しく解析でき、JavaScript 実行後も書き換わらない（日本語・英語・各ツールで同じ）
+    const ldHtml = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    let ldOk = true;
+    for (const u of ['?lang=ja', '?lang=en', '?lang=ja#text-counter', '?lang=ja#days']) {
+      const lp = await ctx.newPage();
+      await lp.goto(BASE_URL + u);
+      const ld = await lp.evaluate(() => { const e = document.querySelectorAll('script[type="application/ld+json"]'); try { return e.length === 1 ? JSON.parse(e[0].textContent) : null; } catch (x) { return null; } });
+      if (!ld || JSON.stringify(ld) !== JSON.stringify(ldHtml) || ld.description !== NEW_D) ldOk = false;
+      await lp.close();
+    }
+    check('JSON-LD parses in browser, description = SEO text, not rewritten by JS', ldOk);
+    check('JSON-LD served HTML has same description as meta/og', ldHtml.description === h.desc && ldHtml.description === h.ogD && ldHtml['@type'] === 'WebApplication');
     check('i18n ja top = new OG text', I18N.ja['meta.title'] === NEW_T && I18N.ja['meta.description'] === NEW_D);
     check('individual tools / English unchanged', I18N.ja['meta.title.text'].startsWith('文字数カウント｜') && I18N.ja['meta.title.days'].startsWith('日数計算・営業日計算｜') && I18N.en['meta.title'].startsWith('Percentage Calculator'));
   }

@@ -80,3 +80,29 @@ test('OGP / Twitter Card: SNS 共有時の表示が title・description と同�
   // OG タグの重複が無い（どちらが使われるか不定になるため）
   for (const k of ['og:title', 'og:description']) assert.equal(html.split('property="' + k + '"').length - 1, 1, k + ' は 1 つだけ');
 });
+
+test('JSON-LD（構造化データ）: 構文が正しく、description は SEO 説明文と同じ、その他の項目は従来どおり', () => {
+  const html = read('index.html');
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.equal(blocks.length, 1, 'JSON-LD は 1 つだけ');
+  const ld = JSON.parse(blocks[0][1]); // 構文エラーならここで失敗
+  const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
+  assert.equal(ld.description, 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。');
+  assert.equal(ld.description, desc, 'meta description と一致');
+  assert.equal(ld.description, html.match(/<meta property="og:description" content="([^"]*)">/)[1], 'og:description と一致');
+  // description 以外の項目・種類は変更しない（キーの順序も含めて従来どおり）
+  const { description, ...rest } = ld;
+  assert.deepEqual(rest, {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'SMART TOOLS',
+    alternateName: 'SMART TOOLS 割合計算・文字数カウント',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: ['ja', 'en'],
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+    featureList: ['割合計算 / Percentage calculator', '割引計算 / Discount calculator', '増減率計算 / Percent change', '文字数カウント / Character & word counter', '日数計算・営業日計算 / Date & business day calculator']
+  });
+  assert.deepEqual(Object.keys(ld), ['@context', '@type', 'name', 'alternateName', 'applicationCategory', 'operatingSystem', 'inLanguage', 'offers', 'featureList', 'description']);
+  assert.doesNotMatch(blocks[0][1], /<\/|<!--/, 'script 内に HTML を閉じる文字列が無い');
+});
