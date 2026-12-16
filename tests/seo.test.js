@@ -61,3 +61,22 @@ test('title / meta description: HTML と JavaScript（i18n.js の日本語）が
   assert.equal(I18N.ja['meta.title'], title);
   assert.equal(I18N.ja['meta.description'], desc);
 });
+
+test('OGP / Twitter Card: SNS 共有時の表示が title・description と同じ（HTML のみで判定）', () => {
+  const html = read('index.html');
+  const meta = (attr, name) => { const m = html.match(new RegExp('<meta ' + attr + '="' + name + '" content="([^"]*)">')); return m && m[1]; };
+  const title = html.match(/<title>([^<]*)<\/title>/)[1];
+  assert.equal(meta('property', 'og:title'), title);
+  assert.equal(meta('property', 'og:description'), meta('name', 'description'));
+  assert.equal(meta('property', 'og:type'), 'website');
+  assert.equal(meta('property', 'og:site_name'), 'SMART TOOLS');
+  assert.equal(meta('property', 'og:locale'), 'ja_JP');
+  assert.equal(meta('name', 'twitter:card'), 'summary');
+  // X（Twitter）は twitter:title / twitter:description が無ければ og:* を使う。置く場合は og と同じであること
+  for (const k of ['title', 'description']) {
+    const tw = meta('name', 'twitter:' + k);
+    if (tw !== null) assert.equal(tw, meta('property', 'og:' + k));
+  }
+  // OG タグの重複が無い（どちらが使われるか不定になるため）
+  for (const k of ['og:title', 'og:description']) assert.equal(html.split('property="' + k + '"').length - 1, 1, k + ' は 1 つだけ');
+});
