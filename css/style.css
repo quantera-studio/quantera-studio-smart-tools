@@ -924,6 +924,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-summary-title { font-weight: 700; color: var(--text); }
 .policy-summary ul { margin-bottom: 0; }
 /* 表は狭い画面では横スクロール（ページ全体ははみ出さない） */
+.policy-body p, .policy-body li, .policy-body dd { overflow-wrap: anywhere; }
 .policy-table-wrap { margin: 12px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .policy-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.9rem; line-height: 1.6; }
 .policy-table th,
