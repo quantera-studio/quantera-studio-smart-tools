@@ -110,11 +110,14 @@ test('プライバシーポリシー：お問い合わせ情報・開示等の�
   for (const [f, secs] of Object.entries(items)) {
     const h = read(f);
     for (const [id, words] of Object.entries(secs)) words.forEach((w) => assert.ok(section(h, id).includes(w), f + ' #' + id + ': ' + w));
-    // 実態どおりの記述（GitHub Pages のアクセス情報、利用している外部サービス 4 つ、広告なし・無料）
-    assert.ok(section(h, 'hosting').includes('GitHub Pages') && /IP/.test(section(h, 'hosting')), f + ': hosting');
+    // 実態どおりの記述（GitHub Pages のアクセス情報、利用している外部サービス 4 つ、日本国外、GA4 は同意後のみ、広告なし・無料）
+    assert.ok(/GitHub Pages[\s\S]*IP/.test(section(h, 'services')), f + ': GitHub Pages のアクセス情報');
+    assert.ok(/米国|United States/.test(section(h, 'services')), f + ': 日本国外での取り扱い');
+    assert.ok(/同意した場合にのみ読み込みます|loaded only if you accept/.test(section(h, 'analytics')), f + ': GA4 は同意後のみ');
     ['GitHub Pages', 'Google', 'Cloudflare Email Routing', 'Gmail'].forEach((w) => assert.ok(section(h, 'services').includes(w), f + ': services ' + w));
     assert.strictEqual((section(h, 'services').match(/<tr><th scope="row">/g) || []).length, 4, f + ': 外部サービスは 4 つ');
-    assert.ok(/広告を掲載しておらず|shows no advertising/.test(section(h, 'ads')) && /無料|free/.test(section(h, 'ads')), f + ': ads');
+    const intro = h.slice(h.indexOf('class="policy-date"'), h.indexOf('<h2'));
+    assert.ok(/広告は掲載していません|shows no advertising/.test(intro) && /無料|free/.test(intro), f + ': ads');
     // 保存期間を「削除します」などと約束しない（定めていない）
     assert.ok(/保存期間は定めていません|have not set a fixed retention period/.test(section(h, 'personal-data')), f + ': retention');
     // 見出し番号が 1 から連番
