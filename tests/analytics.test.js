@@ -161,7 +161,39 @@ test('プライバシーポリシー：保存する情報（Cookie・ローカ�
     const sec = h.slice(h.indexOf('id="storage"'), h.indexOf('<h2', h.indexOf('id="storage"') + 1));
     assert.ok(sec.includes('<code>' + key + '</code>'), f + ': ' + key);
     assert.ok(sec.includes('<code>_ga</code>') && sec.includes('<code>_ga_' + id + '</code>'), f);
+    // GA の Cookie は訪問のたびに延長される（最後の利用から最長 2 年）
+    assert.strictEqual((sec.match(/最後の利用から最長 2 年|Up to 2 years from your last visit/g) || []).length, 2, f + ': GA Cookie の期間');
+    // 冒頭：サイト名・URL・運営者名
+    const intro = h.slice(h.indexOf('class="policy-date"'), h.indexOf('<h2'));
+    ['SMART TOOLS', 'https://<wbr>tools.quanteraonline.com/', 'QUANTERA SMART TOOLS'].forEach((w) => assert.ok(intro.includes(w), f + ': 冒頭 ' + w));
   });
   // consent.js の再確認期間（365 日）とポリシーの「12 か月」
   assert.match(read('js/consent.js'), /var MAX_AGE_MS = 365 \* 24/);
+});
+
+test('プライバシーポリシー：表の列名・第三者提供の対象・安全管理措置・GA の設定が実装と一致する', () => {
+  const js = read('js/analytics.js');
+  // 「Google シグナルと広告のパーソナライズは使用していません」の根拠
+  assert.match(js, /allow_google_signals: false/);
+  assert.match(js, /allow_ad_personalization_signals: false/);
+  assert.match(js, /ad_personalization: 'denied'/);
+  // 3 列では英語の見出し・単語が途中で改行される幅があるため、600px 以下は縦並びにする
+  assert.match(read('css/style.css'), /@media \(max-width: 600px\) \{\n  \.policy-table thead/);
+  const section = (h, id) => { const a = h.indexOf('id="' + id + '"'); return h.slice(a, h.indexOf('<h2', a + 1)); };
+  [['privacy.html', 'お問い合わせの情報は、', /HTTPS|コンテンツセキュリティポリシー/], ['privacy-en.html', 'provide inquiry information to third parties', /HTTPS|Content Security Policy/]].forEach(([f, thirdParty, notSecurity]) => {
+    const h = read(f);
+    // スマートフォンの縦並び表示で列名を出すため、各セルに列見出しと同じ data-label がある
+    for (const t of h.match(/<table class="policy-table">[\s\S]*?<\/table>/g)) {
+      const cols = [...t.matchAll(/<th scope="col">([^<]+)<\/th>/g)].map((m) => m[1]);
+      for (const row of t.match(/<tr><th scope="row">[\s\S]*?<\/tr>/g)) {
+        assert.deepStrictEqual([...row.matchAll(/<td data-label="([^"]+)">/g)].map((m) => m[1]), cols.slice(1), f + ': data-label');
+      }
+    }
+    // 第三者提供の記述はお問い合わせ情報についてのもの（GA4 への送信は 2 章で同意に基づき説明）
+    assert.ok(section(h, 'personal-data').includes(thirdParty), f + ': 第三者提供の対象');
+    // 安全管理措置には、個人情報の保護に直接関係しないサイトの配信設定を挙げない
+    const rights = section(h, 'rights');
+    const measures = rights.slice(rights.indexOf('安全管理のために講じた措置') + 1 || rights.indexOf('Security measures'));
+    assert.ok(!notSecurity.test(measures.slice(0, measures.indexOf('</dd>'))), f + ': 安全管理措置');
+  });
 });

@@ -75,7 +75,7 @@
       <!-- 制定日 = 本番公開日。公開日がずれた場合はこの日付・改定履歴と privacy-en.html を合わせて更新する -->
       <p class="policy-date">制定日：2026年12月17日</p>
 
-      <p>「SMART TOOLS」（https://tools.quanteraonline.com/、以下「本サイト」）は、QUANTERA SMART TOOLS（以下「運営者」）が個人で運営している無料のツールサイトです。広告は掲載していません。このページでは、本サイトとお問い合わせ窓口での情報の取り扱いを説明します。本サイトからリンクしている外部サイトには、このポリシーは適用されません。</p>
+      <p>「SMART TOOLS」（以下「本サイト」）は、https://<wbr>tools.quanteraonline.com/ で公開している無料のツールサイトで、個人が QUANTERA SMART TOOLS（以下「運営者」）の名称で運営しています。広告は掲載していません。このページでは、本サイトとお問い合わせ窓口での情報の取り扱いを説明します。本サイトからリンクしている外部サイトには、このポリシーは適用されません。</p>
 
       <h2 id="input">1. ツールへの入力内容</h2>
       <p>パーセント計算・文字数カウント・日付計算は、お使いのブラウザ内で処理します。入力した文章・数値・日付と計算結果は、本サイトのサーバーや Google などの第三者へ送信せず、Cookie やローカルストレージなどにも保存しません。ページを開いている間だけブラウザ内で扱い、ページを閉じると消えます（タブの復元など、ブラウザ自体の機能による保持は、ブラウザの設定によります）。「コピー」ボタンを押したときだけ、結果を端末のクリップボードにコピーします。</p>
@@ -99,9 +99,9 @@
         <table class="policy-table">
           <thead><tr><th scope="col">名前</th><th scope="col">内容</th><th scope="col">期間</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><code>smart_tools_consent</code></th><td>アクセス解析に同意したかどうかと、その日時（ローカルストレージ。どこにも送信しません）</td><td>削除するまで。12 か月たつと再確認します</td></tr>
-            <tr><th scope="row"><code>_ga</code></th><td>Google アナリティクスの Cookie（利用者を区別するランダムな識別子）。同意した場合のみ</td><td>最長 2 年</td></tr>
-            <tr><th scope="row"><code>_ga_1TCVMQ1HCW</code></th><td>Google アナリティクスの Cookie（訪問の状態を保つ識別子）。同意した場合のみ</td><td>最長 2 年</td></tr>
+            <tr><th scope="row"><code>smart_tools_consent</code></th><td data-label="内容">アクセス解析に同意したかどうかと、その日時（ローカルストレージ。どこにも送信しません）</td><td data-label="期間">削除するまで。12 か月たつと再確認します</td></tr>
+            <tr><th scope="row"><code>_ga</code></th><td data-label="内容">Google アナリティクスの Cookie（利用者を区別するランダムな識別子）。同意した場合のみ</td><td data-label="期間">最後の利用から最長 2 年</td></tr>
+            <tr><th scope="row"><code>_ga_1TCVMQ1HCW</code></th><td data-label="内容">Google アナリティクスの Cookie（訪問の状態を保つ識別子）。同意した場合のみ</td><td data-label="期間">最後の利用から最長 2 年</td></tr>
           </tbody>
         </table>
       </div>
@@ -126,10 +126,10 @@
         <table class="policy-table">
           <thead><tr><th scope="col">サービス（提供者）</th><th scope="col">用途</th><th scope="col">関係する情報</th></tr></thead>
           <tbody>
-            <tr><th scope="row">GitHub Pages（GitHub, Inc.）</th><td>本サイトの公開</td><td>アクセス情報</td></tr>
-            <tr><th scope="row">Google アナリティクス 4（Google LLC）</th><td>アクセス解析（同意した場合のみ）</td><td>2 章の情報</td></tr>
-            <tr><th scope="row">Cloudflare Email Routing（Cloudflare, Inc.）</th><td>問い合わせメールの転送</td><td>お問い合わせメール</td></tr>
-            <tr><th scope="row">Gmail（Google LLC）</th><td>問い合わせメールの受信・保管・返信</td><td>お問い合わせメール</td></tr>
+            <tr><th scope="row">GitHub Pages（GitHub, Inc.）</th><td data-label="用途">本サイトの公開</td><td data-label="関係する情報">アクセス情報</td></tr>
+            <tr><th scope="row">Google アナリティクス 4（Google LLC）</th><td data-label="用途">アクセス解析（同意した場合のみ）</td><td data-label="関係する情報">2 章の情報</td></tr>
+            <tr><th scope="row">Cloudflare Email Routing（Cloudflare, Inc.）</th><td data-label="用途">問い合わせメールの転送</td><td data-label="関係する情報">お問い合わせメール</td></tr>
+            <tr><th scope="row">Gmail（Google LLC）</th><td data-label="用途">問い合わせメールの受信・保管・返信</td><td data-label="関係する情報">お問い合わせメール</td></tr>
           </tbody>
         </table>
       </div>
@@ -140,9 +140,9 @@
       <dl class="policy-items">
         <div><dt>受け取る情報</dt><dd>メールアドレス、お名前（記載があった場合）、お問い合わせの内容、送信日時など</dd></div>
         <div><dt>利用目的</dt><dd>お問い合わせへの回答と、個人情報に関するご請求への対応のみ</dd></div>
-        <div><dt>受信の経路と保管場所</dt><dd>support@quanteraonline.com 宛てのメールは、Cloudflare Email Routing を経由して運営者の Gmail アカウントに転送され、そこで保管します。</dd></div>
+        <div><dt>受信の経路と保管場所</dt><dd>support@quanteraonline.com 宛てのメールは、Cloudflare Email Routing を経由して運営者の Gmail アカウントに転送され、そこで保管されます。</dd></div>
         <div><dt>保存期間</dt><dd>保存期間は定めていません。削除をご希望の場合はご連絡ください。</dd></div>
-        <div><dt>第三者への提供</dt><dd>上記のメールサービスの利用と、法令で認められる場合を除き、ご本人の同意なく第三者に提供しません。</dd></div>
+        <div><dt>第三者への提供</dt><dd>お問い合わせの情報は、上記のメールサービスを利用する場合と、法令で認められる場合を除き、ご本人の同意なく第三者に提供しません。</dd></div>
       </dl>
 
       <h2 id="rights">6. 開示・訂正・削除などのご請求</h2>
@@ -150,7 +150,7 @@
       <dl class="policy-items">
         <div><dt>ご請求の方法</dt><dd>8 章の窓口へメールでご連絡ください。お問い合わせに使ったメールアドレスからの送信などで、ご本人であることを確認して対応します。</dd></div>
         <div><dt>運営者の氏名・住所</dt><dd>このページには掲載していません。ご本人からお求めがあれば、遅滞なく回答します。</dd></div>
-        <div><dt>安全管理のために講じた措置</dt><dd>ツールの入力内容を送信・保存しない設計、HTTPS による配信、読み込めるプログラムと通信先の制限（コンテンツセキュリティポリシー）、運営者が管理する Gmail アカウントでのメールの保管。詳細はお求めに応じて遅滞なく回答します。</dd></div>
+        <div><dt>安全管理のために講じた措置</dt><dd>ツールの入力内容を取得しない設計にするなど、取り扱う個人情報を少なくしています。詳しくは、お求めに応じて遅滞なく回答します。</dd></div>
         <div><dt>苦情の申出先</dt><dd>8 章の窓口で受け付けます。</dd></div>
       </dl>
 
