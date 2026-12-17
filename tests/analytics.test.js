@@ -177,6 +177,8 @@ test('プライバシーポリシー：表の列名・第三者提供の対象�
   assert.match(js, /allow_google_signals: false/);
   assert.match(js, /allow_ad_personalization_signals: false/);
   assert.match(js, /ad_personalization: 'denied'/);
+  // 3 列では英語の見出し・単語が途中で改行される幅があるため、600px 以下は縦並びにする
+  assert.match(read('css/style.css'), /@media \(max-width: 600px\) \{\n  \.policy-table thead/);
   const section = (h, id) => { const a = h.indexOf('id="' + id + '"'); return h.slice(a, h.indexOf('<h2', a + 1)); };
   [['privacy.html', 'お問い合わせの情報は、', /HTTPS|コンテンツセキュリティポリシー/], ['privacy-en.html', 'provide inquiry information to third parties', /HTTPS|Content Security Policy/]].forEach(([f, thirdParty, notSecurity]) => {
     const h = read(f);

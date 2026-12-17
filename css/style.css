@@ -914,7 +914,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-items div { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; }
 .policy-items dt { flex: 0 0 13em; color: var(--text); font-weight: 600; }
 .policy-items dd { flex: 1 1 20em; }
-/* 表は狭い画面（480px 以下）では行ごとに縦に並べる */
+/* 表は狭い画面（600px 以下）では行ごとに縦に並べる */
 .policy-body p, .policy-body li, .policy-body dd { overflow-wrap: anywhere; }
 .policy-table-wrap { margin: 12px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .policy-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.6; }
@@ -923,7 +923,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-table thead th { background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; }
 .policy-table tbody th { color: var(--text); font-weight: 600; }
 .policy-table code { white-space: nowrap; }
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .policy-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .policy-table tr { display: block; border: 1px solid var(--glass-border); margin-bottom: 8px; }
   .policy-table th, .policy-table td { display: block; border: 0; padding: 4px 12px; }
