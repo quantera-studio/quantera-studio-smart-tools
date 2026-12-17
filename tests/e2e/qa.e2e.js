@@ -529,11 +529,12 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     check('U skip link moves focus to main', await page.evaluate(() => document.activeElement.id === 'main' || location.hash === '#main' || document.activeElement.closest('main') !== null));
     await page.goto(URL);
     const order = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 13; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => { const a = document.activeElement; return a.id || a.getAttribute('data-lang') || a.getAttribute('data-tool-link') || a.className; }));
     }
-    const expectedStart = ['skip-link', 'brand', 'ja', 'en', 'percent', 'text-counter', 'days', 'tab-percent', 'percent-value', 'percent-rate'];
+    // 未選択のときは Cookie 同意の欄（同意する / 同意しない / プライバシーポリシー）がヘッダーの次に入る
+    const expectedStart = ['skip-link', 'brand', 'ja', 'en', 'btn consent-btn', 'btn consent-btn', 'consent-link', 'percent', 'text-counter', 'days', 'tab-percent', 'percent-value', 'percent-rate'];
     check('U Tab order', expectedStart.every((x, i) => order[i] === x), order);
     const hiddenFocus = await page.evaluate(() => [...document.querySelectorAll('[hidden] input, [hidden] button, [hidden] textarea')].some((e) => e === document.activeElement));
     check('U hidden panels never focused', !hiddenFocus);
@@ -589,7 +590,9 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     check('S no injected elements', (await page.$$('main img, main svg[onload], main script')).length === 0);
     // CSP が有効（外部通信を試みても拒否される）
     const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content');
-    check('S CSP present', !!csp && csp.includes("connect-src 'none'"), csp);
+    // 外部への通信は Google アナリティクス（Cookie に同意した場合のみ読み込む）の宛先だけ許可
+    const connectSrc = ((csp || '').match(/connect-src ([^;]*)/) || [])[1] || '';
+    check('S CSP present', !!csp && connectSrc.trim() === 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com', csp);
     const fetchBlocked = await page.evaluate(() => fetch('https://example.com/?leak=1').then(() => false, () => true));
     check('S CSP blocks outgoing fetch', fetchBlocked);
     const imgBlocked = await page.evaluate(() => new Promise((res) => { const i = new Image(); i.onload = () => res(false); i.onerror = () => res(true); i.src = 'https://example.com/x.png'; }));
@@ -606,7 +609,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     const external = requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.includes('example.com'));
     check('S only same-origin requests', external.length === 0, external);
     const scripts = await page.$$eval('script[src]', (e) => e.map((x) => x.src));
-    check('S all scripts same-origin', scripts.every((s) => s.startsWith(origin)) && scripts.length === 9, scripts);
+    check('S all scripts same-origin', scripts.every((s) => s.startsWith(origin)) && scripts.length === 11, scripts);
     check('S no permission APIs called', (await page.evaluate(() => window.__permissionCalls)).length === 0);
     check('S no inline event handlers in DOM', (await page.$$eval('*', (e) => e.filter((x) => [...x.attributes].some((a) => /^on/i.test(a.name))).length)) === 0);
     await ctx.close();

@@ -1,0 +1,81 @@
+/**
+ * アクセス解析（GA4）と Cookie 同意の静的チェック
+ *   - すべてのページで CSP が同じで、外部は Google アナリティクスの宛先だけ
+ *   - consent.js / analytics.js が他のスクリプトより先に読み込まれる
+ *   - 測定 ID・インラインスクリプトなし・問い合わせ先を勝手に作っていない
+ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const ROOT = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const PAGES = ['index.html', 'privacy.html', 'privacy-en.html'];
+const csp = (html) => (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
+
+test('CSP は全ページ同じで、外部は Google アナリティクスだけ', () => {
+  const list = PAGES.map((p) => csp(read(p)));
+  list.forEach((c) => assert.strictEqual(c, list[0]));
+  const d = Object.fromEntries(list[0].split(';').map((x) => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  assert.deepStrictEqual(d['default-src'], ["'none'"]);
+  assert.deepStrictEqual(d['script-src'], ["'self'", 'https://www.googletagmanager.com']);
+  assert.deepStrictEqual(d['connect-src'], ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com']);
+  assert.deepStrictEqual(d['img-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.googletagmanager.com']);
+  assert.deepStrictEqual(d['style-src'], ["'self'"]);
+  assert.deepStrictEqual(d['form-action'], ["'none'"]);
+  assert.ok(!list[0].includes('unsafe-inline') && !list[0].includes('unsafe-eval'));
+});
+
+test('HTML に Google のタグを直接書かず、consent.js → analytics.js を最初に読み込む', () => {
+  PAGES.forEach((p) => {
+    const html = read(p);
+    assert.ok(!/googletagmanager\.com\/gtag/.test(html), p + ': gtag.js は同意後に JS から読み込む');
+    const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepStrictEqual(srcs.slice(0, 2), ['js/consent.js', 'js/analytics.js'], p);
+    // インラインスクリプトは構造化データ（JSON-LD）のみ
+    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].map((m) => m[1]);
+    inline.forEach((attrs) => assert.match(attrs, /type="application\/ld\+json"/, p));
+    assert.match(html, /id="consent-banner"[^>]*hidden/, p + ': バナーは JS で表示する');
+    assert.match(html, /data-consent-accept/, p);
+    assert.match(html, /data-consent-reject/, p);
+    assert.match(html, /data-consent-open hidden/, p);
+  });
+});
+
+test('測定 ID と、送信する値が固定の一覧であること', () => {
+  const js = read('js/analytics.js');
+  assert.match(js, /var MEASUREMENT_ID = 'G-1TCVMQ1HCW';/);
+  assert.ok(!/\.value\b/.test(js), 'analytics.js は入力欄の値を読まない');
+  assert.ok(!/innerText|textContent|innerHTML/.test(js), 'analytics.js は画面の文字を読まない');
+  // gtag('config') は 1 か所だけ（ページビューの重複防止）
+  assert.strictEqual((js.match(/gtag\('config'/g) || []).length, 1);
+  assert.match(js, /allow_google_signals: false/);
+  assert.match(js, /ad_storage: 'denied'/);
+});
+
+test('各画面からの通知に入力値・結果を含めない', () => {
+  ['js/app.js', 'js/text-counter.js', 'js/date-counter.js', 'js/tools-nav.js'].forEach((f) => {
+    const js = read(f);
+    const calls = [...js.matchAll(/new CustomEvent\('smart:(toolview|tooluse)', \{([\s\S]*?)\}\)\)/g)].map((m) => m[2]);
+    assert.ok(calls.length > 0, f);
+    calls.forEach((c) => assert.ok(!/\.value\b|values|result|\.view\b|input\.|textContent/.test(c), f + ': ' + c));
+  });
+});
+
+test('プライバシーポリシー：日英があり、問い合わせ先は仮置き（メールアドレスを作っていない）', () => {
+  const ja = read('privacy.html');
+  const en = read('privacy-en.html');
+  assert.match(ja, /<html lang="ja">/);
+  assert.match(en, /<html lang="en">/);
+  [ja, en].forEach((h) => {
+    assert.ok(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(h), 'メールアドレスを記載していない');
+    assert.match(h, /TODO/);
+    assert.match(h, /_ga_1TCVMQ1HCW/);
+    assert.match(h, /hreflang="ja"/);
+    assert.match(h, /hreflang="en"/);
+  });
+  assert.match(ja, /準備中/);
+  assert.match(en, /being prepared/);
+});

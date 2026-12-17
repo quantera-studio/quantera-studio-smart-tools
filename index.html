@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- セキュリティ: 同じサイトのファイル以外は読み込まず、外部への通信（fetch 等）・フォーム送信を禁止 -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
   <meta name="referrer" content="no-referrer">
   <title>無料オンラインツール｜パーセント計算・文字数カウント・日付計算</title>
   <meta name="description" content="パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。">
@@ -75,6 +75,25 @@
       </div>
     </div>
   </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">アクセス解析の Cookie について</p>
+        <p class="consent-text" data-i18n="consent.body">サイトの改善のため、同意いただいた場合に限り、Google アナリティクスで利用状況（表示したページ・使ったツールの種類・表示言語など）を計測します。計測には Cookie を使用します。入力した文章・数値・日付や計算結果は送信しません。同意しない場合も、すべての機能をご利用いただけます。</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">現在の設定：同意済み</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">現在の設定：同意しない</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">同意しない</button>
+          <a class="consent-link" href="privacy.html" data-privacy-link data-i18n="consent.policy">プライバシーポリシー</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <main id="main" class="container" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
@@ -502,6 +521,8 @@
           <span data-i18n="privacy.title">入力データは保存されません</span>
         </h2>
         <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値・文章・日付をサーバーへ送信したり、端末に保存したりすることはありません。</p>
+        <p class="info-note" data-i18n="privacy.analytics">Cookie に同意いただいた場合のみ、Google アナリティクスで利用状況（使ったツールの種類・表示言語など）を計測します。入力内容や計算結果は送信しません。</p>
+        <p class="info-note"><a href="privacy.html" data-privacy-link data-i18n="privacy.link">プライバシーポリシー</a></p>
       </div>
     </section>
     <!-- guide:start 使い方ガイド（文言は js/i18n.js の guide.* と同じ内容） -->
@@ -708,12 +729,19 @@
     <div class="container footer-inner">
       <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
       <p data-i18n="footer.tagline">毎日の小さな作業をもっと簡単にする</p>
+      <p class="footer-links">
+        <a href="privacy.html" data-privacy-link data-i18n="footer.privacy">プライバシーポリシー</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie 設定</button>
+      </p>
       <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
     </div>
   </footer>
 
   <noscript><p class="noscript">このツールを使うには JavaScript を有効にしてください。 / Please enable JavaScript to use this tool.</p></noscript>
 
+  <!-- consent / analytics は他より先に読み込み、最初の言語・ツール表示の通知を受け取る -->
+  <script src="js/consent.js" defer></script>
+  <script src="js/analytics.js" defer></script>
   <script src="js/calc.js" defer></script>
   <script src="js/i18n.js" defer></script>
   <script src="js/app.js" defer></script>

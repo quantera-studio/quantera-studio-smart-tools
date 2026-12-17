@@ -54,6 +54,8 @@
       else el.removeAttribute('aria-current');
     });
     updateMeta();
+    // アクセス解析用の通知（ツール名のみ）
+    document.dispatchEvent(new CustomEvent('smart:toolview', { detail: { tool: id } }));
   }
 
   links.forEach(function (link) {
