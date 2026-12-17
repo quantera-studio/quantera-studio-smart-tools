@@ -922,12 +922,16 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-table td { overflow-wrap: anywhere; padding: 10px 12px; border: 1px solid var(--glass-border); text-align: left; vertical-align: top; }
 .policy-table thead th { background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; }
 .policy-table tbody th { color: var(--text); font-weight: 600; }
+.policy-table code { white-space: nowrap; }
 @media (max-width: 480px) {
   .policy-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .policy-table tr { display: block; border: 1px solid var(--glass-border); margin-bottom: 8px; }
   .policy-table th, .policy-table td { display: block; border: 0; padding: 4px 12px; }
   .policy-table tbody th { padding-top: 10px; }
   .policy-table td:last-child { padding-bottom: 10px; color: var(--text-dim); }
+  /* 見出し行を隠す代わりに、各項目の前に列名を表示する */
+  .policy-table td[data-label]::before { content: attr(data-label) ": "; color: var(--text); font-weight: 600; }
+  .policy-table td[data-label]:lang(ja)::before { content: attr(data-label) "："; }
 }
 .policy-history { color: var(--text-dim); }
 .policy-back { margin-top: 32px; }
