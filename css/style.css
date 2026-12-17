@@ -923,6 +923,14 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 }
 .policy-summary-title { font-weight: 700; color: var(--text); }
 .policy-summary ul { margin-bottom: 0; }
+/* 表は狭い画面では横スクロール（ページ全体ははみ出さない） */
+.policy-table-wrap { margin: 12px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.policy-table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 0.9rem; line-height: 1.6; }
+.policy-table th,
+.policy-table td { padding: 10px 12px; border: 1px solid var(--glass-border); text-align: left; vertical-align: top; }
+.policy-table thead th { background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; }
+.policy-table tbody th { color: var(--text); font-weight: 600; }
+.policy-history { color: var(--text-dim); }
 .policy-back { margin-top: 32px; }
 
 /* ---------- Cookie の同意 ---------- */

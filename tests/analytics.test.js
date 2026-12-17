@@ -90,18 +90,33 @@ test('プライバシーポリシー：日英の制定日が一致する', () =>
   assert.ok(ja && en);
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   assert.deepStrictEqual([+ja[1], +ja[2], +ja[3]], [+en[3], months.indexOf(en[1]) + 1, +en[2]]);
+  // 改定履歴の最初の日付（制定）も同じ
+  assert.ok(read('privacy.html').includes(`<li>${ja[1]}年${ja[2]}月${ja[3]}日：制定</li>`));
+  assert.ok(read('privacy-en.html').includes(`<li>${en[1]} ${en[2]}, ${en[3]}: Established</li>`));
 });
 
-test('プライバシーポリシー：保有個人データに関する事項（氏名・住所は求めに応じて回答）を日英に記載', () => {
+test('プライバシーポリシー：お問い合わせ情報・開示等の請求（氏名・住所は求めに応じて回答）を日英に記載', () => {
+  const section = (h, id) => { const a = h.indexOf('id="' + id + '"'); assert.ok(a > 0, id); return h.slice(a, h.indexOf('<h2', a + 1)); };
   const items = {
-    'privacy.html': ['利用目的', '保管・管理', '第三者への提供', '運営者の氏名・住所', '遅滞なく回答', '開示等のご請求', '安全管理のために講じた措置', '苦情の申出先'],
-    'privacy-en.html': ['Purpose of use', 'Storage and management', 'Provision to third parties', 'Operator’s name and address', 'without delay', 'Requests for disclosure', 'Security measures', 'Complaints']
+    'privacy.html': {
+      'personal-data': ['利用目的', '受信の経路と保管場所', 'Cloudflare Email Routing', 'Gmail', '保存期間', '第三者への提供'],
+      'rights': ['開示', '訂正', '削除', '運営者の氏名・住所', '遅滞なく回答', '安全管理のために講じた措置', '苦情の申出先']
+    },
+    'privacy-en.html': {
+      'personal-data': ['Purpose of use', 'How emails are received and where they are kept', 'Cloudflare Email Routing', 'Gmail', 'Retention period', 'Provision to third parties'],
+      'rights': ['disclosure', 'correction', 'deletion', 'Operator’s name and address', 'without delay', 'Security measures', 'Complaints']
+    }
   };
-  for (const [f, words] of Object.entries(items)) {
+  for (const [f, secs] of Object.entries(items)) {
     const h = read(f);
-    const sec = h.slice(h.indexOf('id="personal-data"'), h.indexOf('<h2', h.indexOf('id="personal-data"') + 1));
-    assert.ok(sec.length > 100, f + ': 保有個人データの章がある');
-    words.forEach((w) => assert.ok(sec.includes(w), f + ': ' + w));
+    for (const [id, words] of Object.entries(secs)) words.forEach((w) => assert.ok(section(h, id).includes(w), f + ' #' + id + ': ' + w));
+    // 実態どおりの記述（GitHub Pages のアクセス情報、利用している外部サービス 4 つ、広告なし・無料）
+    assert.ok(section(h, 'hosting').includes('GitHub Pages') && /IP/.test(section(h, 'hosting')), f + ': hosting');
+    ['GitHub Pages', 'Google', 'Cloudflare Email Routing', 'Gmail'].forEach((w) => assert.ok(section(h, 'services').includes(w), f + ': services ' + w));
+    assert.strictEqual((section(h, 'services').match(/<tr><th scope="row">/g) || []).length, 4, f + ': 外部サービスは 4 つ');
+    assert.ok(/広告を掲載しておらず|shows no advertising/.test(section(h, 'ads')) && /無料|free/.test(section(h, 'ads')), f + ': ads');
+    // 保存期間を「削除します」などと約束しない（定めていない）
+    assert.ok(/保存期間は定めていません|have not set a fixed retention period/.test(section(h, 'personal-data')), f + ': retention');
     // 見出し番号が 1 から連番
     const nums = [...h.matchAll(/<h2[^>]*>(\d+)\./g)].map((m) => +m[1]);
     assert.deepStrictEqual(nums, nums.map((_, i) => i + 1), f);
@@ -130,6 +145,7 @@ test('プライバシーポリシー：日英で構成・リンク・問い合�
   // 外部リンクは https の公式ページのみ、問い合わせ先は mailto の 1 種類
   const ext = shape(ja).links.filter((l) => /^(https?|mailto):/.test(l));
   assert.deepStrictEqual([...new Set(ext)].sort(), [
+    'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
     'https://policies.google.com/privacy', 'https://policies.google.com/technologies/partner-sites', 'https://tools.google.com/dlpage/gaoptout', 'mailto:support@quanteraonline.com'
   ]);
 });
