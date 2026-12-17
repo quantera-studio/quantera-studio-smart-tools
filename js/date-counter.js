@@ -176,14 +176,14 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault(); // Enter キーでページ遷移しない。未入力も含めてエラーを表示
       mode.fields.forEach(function (n) { state.touched[n] = true; });
-      render(state, true);
+      renderByUser(state, true);
     });
 
     // 入力・変更のたびに自動計算
-    form.addEventListener('input', function () { render(state); });
+    form.addEventListener('input', function () { renderByUser(state); });
     form.addEventListener('change', function (e) {
       if (e.target.name) state.touched[e.target.name] = true;
-      render(state);
+      renderByUser(state);
     });
     form.addEventListener('focusout', function (e) {
       if (e.target.type === 'date' && e.target.value) state.touched[e.target.name] = true;
@@ -203,7 +203,7 @@
         var input = form.elements[btn.getAttribute('data-set-today')];
         input.value = DC.toISO(today);
         state.touched[input.name] = true;
-        render(state);
+        renderByUser(state);
       });
     });
 
@@ -218,6 +218,19 @@
   function readField(input) {
     if (input.validity && input.validity.badInput) return { ok: false, error: 'invalid' };
     return DC.parseISODate(input.value);
+  }
+
+  /**
+   * 利用者の操作による再計算。計算できたらアクセス解析用に通知する（計算の種類だけ。日付・結果は含めない）。
+   * 入力のたびに計算されるので、analytics.js 側で操作が落ち着いてから1回だけ送る（settle）。
+   */
+  function renderByUser(state, focusError) {
+    render(state, focusError);
+    if (state.view) {
+      document.dispatchEvent(new CustomEvent('smart:tooluse', {
+        detail: { tool: 'days', mode: state.form.getAttribute('data-days'), settle: true }
+      }));
+    }
   }
 
   function render(state, focusError) {

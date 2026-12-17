@@ -65,6 +65,11 @@
     }
   }
 
+  /** アクセス解析用の通知（操作の種類だけ。文章は含めない） */
+  function notifyUse(action) {
+    document.dispatchEvent(new CustomEvent('smart:tooluse', { detail: { tool: 'text-counter', action: action } }));
+  }
+
   function announce(key) {
     statusEl.textContent = t(key);
     clearTimeout(statusTimer);
@@ -76,7 +81,7 @@
     if (!text) return;
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(
-        function () { announce('text.copied'); },
+        function () { announce('text.copied'); notifyUse('copy'); },
         function () { legacyCopy(); }
       );
     } else {
@@ -91,12 +96,15 @@
     var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
     announce(ok ? 'text.copied' : 'text.copyFailed');
+    if (ok) notifyUse('copy');
   }
 
   function clearText() {
     input.value = '';
+    wasEmpty = true; // 次に入力し始めたときも「入力」として通知する
     update();
     announce('text.cleared');
+    notifyUse('clear');
     input.focus();
   }
 
@@ -106,6 +114,13 @@
     update(); // 数値の桁区切り・単語分割をその言語に合わせ直す
   }
 
+  // 空欄から入力し始めたときに「入力」として1回通知
+  var wasEmpty = input.value === '';
+  input.addEventListener('input', function () {
+    var empty = input.value === '';
+    if (wasEmpty && !empty) notifyUse('input');
+    wasEmpty = empty;
+  });
   input.addEventListener('input', scheduleUpdate);
   copyBtn.addEventListener('click', copyText);
   clearBtn.addEventListener('click', clearText);

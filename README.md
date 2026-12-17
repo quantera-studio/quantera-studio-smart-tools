@@ -56,8 +56,27 @@ URL の末尾に `#text-counter` や `#days` を付けると、最初からそ�
 - リアルタイム集計、コピー、全消去（文字数カウント）
 - スマートフォン / PC 両対応
 - キーボード操作・スクリーンリーダーに配慮（ラベル、エラーの読み上げ、タブの矢印キー操作、動きを減らす設定への対応）
-- **入力データを保存しません**（Cookie・localStorage・サーバー送信なし。計算・集計はブラウザ内だけで完結）
+- **入力データを保存・送信しません**（入力した文章・数値・日付や計算結果は、Cookie・localStorage・サーバー送信のいずれにも使いません。計算・集計はブラウザ内だけで完結）
+- アクセス解析（Google アナリティクス 4）は **Cookie に同意した場合だけ** 読み込みます（詳しくは下の「アクセス解析（GA4）と Cookie の同意」）
 - 外部ライブラリ不要（HTML / CSS / JavaScript のみ）
+
+## アクセス解析（GA4）と Cookie の同意
+
+- 測定 ID：`G-1TCVMQ1HCW`（`js/analytics.js`）
+- 初めて開いたときに「同意する / 同意しない」のバナーを表示します。**同意するまで Google のタグ（gtag.js）は読み込まず、Google への通信も Cookie もありません。**
+- 選択は localStorage の `smart_tools_consent` に `{ v: 1, analytics: true/false, ts: 日時 }` だけを保存します。365 日たつか、同意の内容を変えて `js/consent.js` の `VERSION` を上げると、もう一度確認します。
+- フッターの「Cookie 設定」やプライバシーポリシーのページから、いつでも変更・撤回できます。撤回すると送信を止め、`_ga` / `_ga_1TCVMQ1HCW` の Cookie を削除します。
+- 送信するイベント（値は `js/analytics.js` 内の固定の一覧から選ぶだけで、入力内容・計算結果は送りません）
+
+| イベント | いつ | パラメータ |
+| --- | --- | --- |
+| `page_view` | 同意後（または同意済みで開いたとき）に 1 回（gtag の config による自動送信） | GA 標準 |
+| `tool_view` | ツールを表示したとき（同じツールの再クリックでは送らない） | `tool_name`（`percent` / `text_counter` / `days`）、`site_language` |
+| `tool_use` | 計算が成功したとき・文字数カウントの入力開始 / コピー / クリア（同じ操作は 1 秒以内なら 1 回。日数計算は入力が落ち着いてから 1 回） | `tool_name`、`tool_mode`（`percent` / `discount` / `change` / `between` / `until` / `since` / `business`）または `action`（`input` / `copy` / `clear`）、`site_language` |
+| `language_change` | 言語ボタンで言語を切り替えたとき | `site_language`（切替後）、`previous_language` |
+
+- 各ツールの画面は `smart:toolview` / `smart:tooluse` / `smart:langchange` を document に通知するだけで、GA4 のことは知りません。新しいツールを追加したら `js/analytics.js` の `TOOL_NAMES`（必要なら `MODES`）にも追加してください。
+- GA4 の管理画面の推奨設定：データストリームの拡張計測で「ブラウザの履歴イベントに基づくページの変更」をオフ（言語切替で URL の `?lang=` が変わるとページビューが重複するため）、「フォームの操作」もオフ（フォーム名・欄の名前が送られるため）。カスタムディメンション（イベントスコープ）に `tool_name` / `tool_mode` / `action` / `site_language` / `previous_language` を登録するとレポートで使えます。
 
 ## ファイル構成
 
@@ -74,10 +93,15 @@ smart-tools/
 ├── js/date-counter.js  … 日数計算の画面の動き
 ├── js/holidays-jp.js   … 日本の祝日データ（自動生成）
 ├── js/tools-nav.js     … ツールの切り替え
+├── js/consent.js       … アクセス解析の Cookie 同意（バナー・同意の保存・変更）
+├── js/analytics.js     … アクセス解析（GA4）。同意した場合のみ Google のタグを読み込む
+├── privacy.html        … プライバシーポリシー（日本語）
+├── privacy-en.html     … プライバシーポリシー（英語）
 ├── assets/favicon.svg  … ファビコン
 ├── tests/calc.test.js  … 割合計算のテスト
 ├── tests/text-count.test.js … 文字数カウントのテスト
 ├── tests/date-calc.test.js  … 日数計算・祝日データのテスト
+├── tests/analytics.test.js  … アクセス解析・同意まわりの静的チェック（CSP・読み込み順・測定 ID）
 ├── tests/jp-holiday-rules.js … テスト用：祝日法の規則から祝日を算出（照合用）
 ├── tests/e2e/          … 実ブラウザ（Playwright）による画面操作テスト
 ├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
@@ -107,11 +131,12 @@ npm test
 npm run test:e2e
 ```
 
-- テスト用の簡易サーバー（`http://localhost:8765/`）を自動で起動し、`tests/e2e/` の 4 つのテストを順に実行します。
+- テスト用の簡易サーバー（`http://localhost:8765/`）を自動で起動し、`tests/e2e/` のテストを順に実行します。
   - `percent.e2e.js` / `text.e2e.js` / `days.e2e.js` … 各ツールの基本動作
   - `seo.e2e.js` … `sitemap.xml`・`robots.txt` が公開ルートに置かれ、内容が正しいこと
   - `content.e2e.js` … 使い方ガイド・FAQ の見出し構造、JavaScript 無しでの表示、日英切り替え、画面幅、長文入力時の速度
-  - `qa.e2e.js` … 総合テスト（境界値・連続操作・機能の組み合わせ・画面幅/ズーム/スマホ・戻る/進む・キーボード操作・XSS・外部通信や保存が無いこと・コンソールエラーが無いこと）
+  - `qa.e2e.js` … 総合テスト（境界値・連続操作・機能の組み合わせ・画面幅/ズーム/スマホ・戻る/進む・キーボード操作・XSS・Cookie 未同意のとき外部通信や Cookie・保存が無いこと・コンソールエラーが無いこと）
+  - `analytics.e2e.js` … アクセス解析と Cookie 同意（同意前は Google への通信・Cookie なし、同意しない場合も同様、同意後のタグ・測定 ID・イベント・重複防止、入力値や計算結果を送らないこと、撤回・再同意、日英、プライバシーポリシー）。Google のタグは本物を読み込みますが、計測リクエストはテスト内で横取りし、Google には送信しません
 - 一部だけ実行: `node tests/e2e/run.js qa.e2e.js`
 - 公開中のサイト（https://tools.quanteraonline.com/）に対して実行（読み取りのみ・設定は変更しません）: `npm run test:e2e:live`
 - スクリーンショットは `tests/e2e/output/` に保存されます（Git には含めません）。
@@ -207,7 +232,7 @@ git push -u origin main
 
 ## サイトマップと Google Search Console
 
-- `sitemap.xml` には公開中のページ（現在は https://tools.quanteraonline.com/ の 1 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
+- `sitemap.xml` には公開中のページ（現在はツールのページ https://tools.quanteraonline.com/ と、プライバシーポリシー `privacy.html`・`privacy-en.html` の 3 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 

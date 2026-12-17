@@ -182,7 +182,10 @@ main:focus { outline: none; }
   transition: color 0.2s, background 0.2s;
 }
 .lang-btn:hover { color: var(--text); }
-.lang-btn[aria-pressed="true"] {
+/* プライバシーポリシーのページでは言語切替をリンクで表示 */
+a.lang-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.lang-btn[aria-pressed="true"],
+.lang-btn[aria-current="page"] {
   color: #fff;
   background: linear-gradient(120deg, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.35));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
@@ -859,6 +862,104 @@ main:focus { outline: none; }
 .footer-brand { font-weight: 800; letter-spacing: 0.14em; color: var(--text); margin-bottom: 4px; }
 .footer-copy { margin-top: 6px; }
 
+/* フッターのリンク（プライバシーポリシー / Cookie 設定） */
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-top: 10px; }
+.footer-links a,
+.footer-link-btn {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: inherit;
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+.footer-links a:hover,
+.footer-link-btn:hover { color: var(--text); }
+.footer-links a:focus-visible,
+.footer-link-btn:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+.footer-link-btn[hidden] { display: none; }
+.info--privacy a { color: var(--cyan); text-underline-offset: 3px; }
+
+/* ---------- プライバシーポリシー ---------- */
+.policy { padding-top: 32px; padding-bottom: 56px; }
+.policy-body { padding: 32px 28px; line-height: 1.8; color: var(--text-muted); }
+.policy-title { font-size: 1.6rem; font-weight: 800; color: var(--text); }
+.policy-date { font-size: 0.85rem; color: var(--text-dim); margin: 6px 0 20px; }
+.policy-body h2 { font-size: 1.15rem; color: var(--text); margin: 32px 0 10px; }
+.policy-body h3 { font-size: 1rem; color: var(--text); margin: 20px 0 6px; }
+.policy-body p + p { margin-top: 10px; }
+.policy-body ul { padding-left: 1.3em; margin: 8px 0; }
+.policy-body li + li { margin-top: 4px; }
+.policy-body a { color: var(--cyan); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.policy-body code { font-family: var(--font-num); font-size: 0.9em; color: var(--text); }
+.policy-consent {
+  margin: 14px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+}
+.policy-consent strong { color: var(--text); }
+.policy-consent .consent-actions { margin-top: 10px; }
+.policy-contact { margin: 12px 0; }
+.policy-contact div { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.policy-contact dt { min-width: 8em; color: var(--text-dim); }
+.policy-contact dd { color: var(--text); }
+.policy-items { margin: 12px 0; }
+.policy-items div { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; }
+.policy-items dt { flex: 0 0 13em; color: var(--text); font-weight: 600; }
+.policy-items dd { flex: 1 1 20em; }
+/* 表は狭い画面（480px 以下）では行ごとに縦に並べる */
+.policy-body p, .policy-body li, .policy-body dd { overflow-wrap: anywhere; }
+.policy-table-wrap { margin: 12px 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.policy-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.6; }
+.policy-table th,
+.policy-table td { overflow-wrap: anywhere; padding: 10px 12px; border: 1px solid var(--glass-border); text-align: left; vertical-align: top; }
+.policy-table thead th { background: rgba(255, 255, 255, 0.05); color: var(--text); font-weight: 700; }
+.policy-table tbody th { color: var(--text); font-weight: 600; }
+@media (max-width: 480px) {
+  .policy-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .policy-table tr { display: block; border: 1px solid var(--glass-border); margin-bottom: 8px; }
+  .policy-table th, .policy-table td { display: block; border: 0; padding: 4px 12px; }
+  .policy-table tbody th { padding-top: 10px; }
+  .policy-table td:last-child { padding-bottom: 10px; color: var(--text-dim); }
+}
+.policy-history { color: var(--text-dim); }
+.policy-back { margin-top: 32px; }
+
+/* ---------- Cookie の同意 ---------- */
+.consent { position: relative; z-index: 1; padding-top: 16px; }
+.consent[hidden] { display: none; }
+.consent:focus { outline: none; }
+.consent:focus-visible .consent-inner { box-shadow: var(--focus); }
+.consent-inner {
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: var(--radius-md);
+  background: var(--glass-strong);
+  padding: 18px 20px;
+}
+.consent-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.consent-text { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; }
+.consent-status { font-size: 0.85rem; color: var(--text-dim); margin-top: 6px; }
+.consent-status:empty { display: none; }
+.consent-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 14px; }
+/* 「同意する」「同意しない」は同じ見た目（どちらかを目立たせない） */
+.consent-btn {
+  min-height: 44px;
+  min-width: 140px;
+  border: 1px solid rgba(148, 170, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+.consent-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.consent-btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.consent-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--cyan); font-size: 0.88rem; text-underline-offset: 3px; padding: 4px 2px; }
+
 .noscript {
   position: fixed;
   bottom: 0;
@@ -894,6 +995,10 @@ main:focus { outline: none; }
   .fields--single { max-width: none; }
   .tabs--4 .tab { font-size: 0.82rem; padding: 0 2px; }
   .result-sub--rows > div { flex-wrap: wrap; justify-content: center; }
+  .consent-inner { padding: 16px 14px; }
+  .policy-body { padding: 22px 16px; }
+  .policy-title { font-size: 1.35rem; }
+  .consent-btn { flex: 1 1 120px; min-width: 0; }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションを無効化 */

@@ -54,14 +54,21 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   }, xml);
   check('sitemap.xml parses as XML', !parsed.error, parsed.error);
   check('sitemap.xml root <urlset> in sitemap 0.9 namespace', parsed.root === 'urlset' && parsed.ns === 'http://www.sitemaps.org/schemas/sitemap/0.9');
-  check('sitemap.xml lists exactly the public page', parsed.urls && parsed.urls.length === 1 && parsed.urls[0].name === 'url' && parsed.urls[0].loc === SITE, parsed.urls);
-  check('sitemap.xml <url> has only <loc> (no unfounded lastmod)', parsed.urls && JSON.stringify(parsed.urls[0].children) === '["loc"]', parsed.urls);
+  const PAGES = ['', 'privacy.html', 'privacy-en.html'];
+  check('sitemap.xml lists exactly the public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls);
+  check('sitemap.xml <url> has only <loc> (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => JSON.stringify(u.children) === '["loc"]'), parsed.urls);
 
   // 登録 URL が実際に公開されているページであること（ローカルでは同じパス / を確認）
   const target = isLive ? SITE : root;
   const pg = await get(target);
   check('sitemap <loc> returns 200 without redirect', pg.status === 200 && !pg.redirected, [target, pg.status, pg.url]);
   check('sitemap <loc> serves the tool page', pg.text.includes('id="tool-percent"') && /text\/html/.test(pg.headers['content-type']));
+  // プライバシーポリシー（日英）も公開され、canonical が sitemap の URL と一致
+  for (const f of PAGES.slice(1)) {
+    const pp = await get((isLive ? SITE : root) + f);
+    check(`sitemap <loc> ${f} returns 200 without redirect`, pp.status === 200 && !pp.redirected && /text\/html/.test(pp.headers['content-type']), [f, pp.status, pp.url]);
+    check(`${f} canonical matches sitemap URL`, pp.text.includes(`<link rel="canonical" href="${SITE + f}">`));
+  }
 
   // robots.txt
   const rb = await get(root + 'robots.txt');

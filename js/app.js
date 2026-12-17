@@ -67,6 +67,11 @@
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang));
     });
 
+    // プライバシーポリシーへのリンクを表示言語のページに合わせる
+    document.querySelectorAll('[data-privacy-link]').forEach(function (el) {
+      el.setAttribute('href', lang === 'en' ? 'privacy-en.html' : 'privacy.html');
+    });
+
     if (updateUrl && window.history && history.replaceState) {
       var url = new URL(location.href);
       url.searchParams.set('lang', lang);
@@ -76,7 +81,8 @@
     forms.forEach(renderForm);
 
     // 他のツール（文字数カウント等）に言語変更を通知
-    document.dispatchEvent(new CustomEvent('smart:langchange', { detail: { lang: lang } }));
+    // byUser: 言語ボタンで切り替えたとき true（アクセス解析の language_change に使用）
+    document.dispatchEvent(new CustomEvent('smart:langchange', { detail: { lang: lang, byUser: !!updateUrl } }));
   }
 
   /* ------------------------------------------------------------------
@@ -226,6 +232,8 @@
     state.result = result;
     state.stale = false;
     renderForm(state);
+    // アクセス解析用の通知（計算の種類だけ。入力値・結果は含めない）
+    document.dispatchEvent(new CustomEvent('smart:tooluse', { detail: { tool: 'percent', mode: state.el.getAttribute('data-calc') } }));
   }
 
   function renderErrors(state) {

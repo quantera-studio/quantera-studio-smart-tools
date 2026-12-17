@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: index.html と同じ方針（Cookie に同意した場合の Google アナリティクスのみ外部通信を許可） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>プライバシーポリシー｜SMART TOOLS</title>
+  <meta name="description" content="SMART TOOLS のプライバシーポリシーです。入力内容の取り扱い、Google アナリティクスによるアクセス解析と Cookie、同意の変更方法について説明します。">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/privacy-en.html">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">メインコンテンツへ移動</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="言語">
+        <a class="lang-btn" href="privacy.html" aria-current="page" lang="ja">日本語</a>
+        <a class="lang-btn" href="privacy-en.html" lang="en" hreflang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（index.html と同じ内容） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title">アクセス解析の Cookie について</p>
+        <p class="consent-text">サイトの改善のため、同意いただいた場合に限り、Google アナリティクスで利用状況（表示したページ・使ったツールの種類・表示言語など）を計測します。計測には Cookie を使用します。入力した文章・数値・日付や計算結果は送信しません。同意しない場合も、すべての機能をご利用いただけます。</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden>現在の設定：同意済み</span>
+          <span data-consent-state="denied" hidden>現在の設定：同意しない</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept>同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject>同意しない</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container policy" tabindex="-1">
+    <article class="panel policy-body">
+      <h1 class="policy-title">プライバシーポリシー</h1>
+      <!-- 制定日 = 本番公開日。公開日がずれた場合はこの日付・改定履歴と privacy-en.html を合わせて更新する -->
+      <p class="policy-date">制定日：2026年12月17日</p>
+
+      <p>「SMART TOOLS」（https://tools.quanteraonline.com/、以下「本サイト」）は、QUANTERA SMART TOOLS（以下「運営者」）が個人で運営している無料のツールサイトです。広告は掲載していません。このページでは、本サイトとお問い合わせ窓口での情報の取り扱いを説明します。本サイトからリンクしている外部サイトには、このポリシーは適用されません。</p>
+
+      <h2 id="input">1. ツールへの入力内容</h2>
+      <p>パーセント計算・文字数カウント・日付計算は、お使いのブラウザ内で処理します。入力した文章・数値・日付と計算結果は、本サイトのサーバーや Google などの第三者へ送信せず、Cookie やローカルストレージなどにも保存しません。ページを開いている間だけブラウザ内で扱い、ページを閉じると消えます（タブの復元など、ブラウザ自体の機能による保持は、ブラウザの設定によります）。「コピー」ボタンを押したときだけ、結果を端末のクリップボードにコピーします。</p>
+
+      <h2 id="analytics">2. アクセス解析（Google アナリティクス 4）</h2>
+      <p>どのツールがよく使われているかを知り、改善に役立てるため、Google LLC の「Google アナリティクス 4」を利用しています。<strong>Cookie の利用に同意した場合にのみ読み込みます。</strong>同意するまで、または同意しない場合は、Google アナリティクスの読み込み・Cookie の保存・Google への通信を行いません。同意しなくても、すべての機能を利用できます。</p>
+      <h3>送信される情報</h3>
+      <ul>
+        <li>表示したページ、使ったツールと計算の種類（例：割引計算）、表示言語と言語の切り替え</li>
+        <li>Google アナリティクスが自動的に取得する情報（Cookie のランダムな識別子、閲覧日時、参照元、ブラウザ・端末の種類、IP アドレスから推定されるおおよその地域など）</li>
+      </ul>
+      <h3>送信しない情報</h3>
+      <ul>
+        <li>ツールに入力した文章・数値・日付と計算結果、氏名・メールアドレスなど</li>
+      </ul>
+      <p>Google シグナルと広告のパーソナライズは使用していません。収集された情報は Google のポリシーに基づいて管理されます（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="noopener noreferrer">Google によるデータの使用</a>、<a href="https://policies.google.com/privacy?hl=ja" rel="noopener noreferrer">Google プライバシーポリシー</a>）。</p>
+
+      <h2 id="storage">3. Cookie とローカルストレージ</h2>
+      <p>本サイトがお使いのブラウザに保存するのは、次の 3 つだけです。</p>
+      <div class="policy-table-wrap">
+        <table class="policy-table">
+          <thead><tr><th scope="col">名前</th><th scope="col">内容</th><th scope="col">期間</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>smart_tools_consent</code></th><td>アクセス解析に同意したかどうかと、その日時（ローカルストレージ。どこにも送信しません）</td><td>削除するまで。12 か月たつと再確認します</td></tr>
+            <tr><th scope="row"><code>_ga</code></th><td>Google アナリティクスの Cookie（利用者を区別するランダムな識別子）。同意した場合のみ</td><td>最長 2 年</td></tr>
+            <tr><th scope="row"><code>_ga_1TCVMQ1HCW</code></th><td>Google アナリティクスの Cookie（訪問の状態を保つ識別子）。同意した場合のみ</td><td>最長 2 年</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p id="cookie-settings">同意はいつでも、ここまたは各ページ下部の「Cookie 設定」から変更できます。</p>
+      <div class="policy-consent">
+        <p>
+          現在の設定：
+          <strong data-consent-state="granted" hidden>同意済み</strong>
+          <strong data-consent-state="denied" hidden>同意しない</strong>
+          <strong data-consent-state="none">未選択</strong>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept>同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject>同意しない</button>
+        </div>
+        <noscript><p>JavaScript が無効のため、Google アナリティクスは読み込まれていません。</p></noscript>
+      </div>
+      <p>「同意しない」に変更すると、計測を止め、<code>_ga</code> と <code>_ga_1TCVMQ1HCW</code> を削除します。それまでに送信された情報は Google アナリティクスに残ります。ブラウザの設定や <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>でも計測を止められます。</p>
+
+      <h2 id="services">4. 利用している外部サービス</h2>
+      <div class="policy-table-wrap">
+        <table class="policy-table">
+          <thead><tr><th scope="col">サービス（提供者）</th><th scope="col">用途</th><th scope="col">関係する情報</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GitHub Pages（GitHub, Inc.）</th><td>本サイトの公開</td><td>アクセス情報</td></tr>
+            <tr><th scope="row">Google アナリティクス 4（Google LLC）</th><td>アクセス解析（同意した場合のみ）</td><td>2 章の情報</td></tr>
+            <tr><th scope="row">Cloudflare Email Routing（Cloudflare, Inc.）</th><td>問い合わせメールの転送</td><td>お問い合わせメール</td></tr>
+            <tr><th scope="row">Gmail（Google LLC）</th><td>問い合わせメールの受信・保管・返信</td><td>お問い合わせメール</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>本サイトは GitHub Pages で公開しているため、ページを開くと、同意の有無にかかわらず、IP アドレス・ページの URL・ブラウザの種類・日時などのアクセス情報が GitHub に送られます。GitHub はこれをセキュリティなどの目的で記録することがあります（<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub のプライバシーステートメント（英語）</a>）。運営者はこの記録を利用していません。</p>
+      <p>提供者は GitHub, Inc.、Google LLC、Cloudflare, Inc. の 3 社で、いずれも米国の事業者です。情報は、米国など日本国外のサーバーで処理・保存されることがあります。運営者は、サーバーの所在国を指定しておらず、把握もしていません。</p>
+
+      <h2 id="personal-data">5. お問い合わせの情報</h2>
+      <dl class="policy-items">
+        <div><dt>受け取る情報</dt><dd>メールアドレス、お名前（記載があった場合）、お問い合わせの内容、送信日時など</dd></div>
+        <div><dt>利用目的</dt><dd>お問い合わせへの回答と、個人情報に関するご請求への対応のみ</dd></div>
+        <div><dt>受信の経路と保管場所</dt><dd>support@quanteraonline.com 宛てのメールは、Cloudflare Email Routing を経由して運営者の Gmail アカウントに転送され、そこで保管します。</dd></div>
+        <div><dt>保存期間</dt><dd>保存期間は定めていません。削除をご希望の場合はご連絡ください。</dd></div>
+        <div><dt>第三者への提供</dt><dd>上記のメールサービスの利用と、法令で認められる場合を除き、ご本人の同意なく第三者に提供しません。</dd></div>
+      </dl>
+
+      <h2 id="rights">6. 開示・訂正・削除などのご請求</h2>
+      <p>運営者が保有するご本人の情報（主にお問い合わせメール）について、利用目的の通知、開示、訂正・追加・削除、利用停止・消去、第三者提供の停止を請求できます。</p>
+      <dl class="policy-items">
+        <div><dt>ご請求の方法</dt><dd>8 章の窓口へメールでご連絡ください。お問い合わせに使ったメールアドレスからの送信などで、ご本人であることを確認して対応します。</dd></div>
+        <div><dt>運営者の氏名・住所</dt><dd>このページには掲載していません。ご本人からお求めがあれば、遅滞なく回答します。</dd></div>
+        <div><dt>安全管理のために講じた措置</dt><dd>ツールの入力内容を送信・保存しない設計、HTTPS による配信、読み込めるプログラムと通信先の制限（コンテンツセキュリティポリシー）、運営者が管理する Gmail アカウントでのメールの保管。詳細はお求めに応じて遅滞なく回答します。</dd></div>
+        <div><dt>苦情の申出先</dt><dd>8 章の窓口で受け付けます。</dd></div>
+      </dl>
+
+      <h2 id="changes">7. このポリシーの変更</h2>
+      <p>法令やサービス内容の変更に応じて改定することがあります。改定後の内容は、このページに掲載した時点から適用します。</p>
+      <ul class="policy-history">
+        <li>2026年12月17日：制定</li>
+      </ul>
+
+      <h2 id="contact">8. お問い合わせ窓口</h2>
+      <dl class="policy-contact">
+        <div><dt>運営者</dt><dd>QUANTERA SMART TOOLS</dd></div>
+        <div><dt>メールアドレス</dt><dd><a href="mailto:support@quanteraonline.com">support@quanteraonline.com</a></dd></div>
+      </dl>
+
+      <p class="policy-back"><a href="./">ツールのページへ戻る</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p>毎日の小さな作業をもっと簡単にする</p>
+      <p class="footer-links">
+        <a href="privacy.html" aria-current="page">プライバシーポリシー</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden>Cookie 設定</button>
+      </p>
+      <p class="footer-copy"><small>© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <script src="js/consent.js" defer></script>
+  <script src="js/analytics.js" defer></script>
+</body>
+</html>
