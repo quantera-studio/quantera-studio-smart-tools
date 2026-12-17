@@ -250,6 +250,12 @@ function parseHits(raw) {
     check('grant: text input -> 1 tool_use(input)', tu('input') === 1, ev);
     check('grant: text copy -> 1 tool_use(copy)', tu('copy') === 1, ev);
     check('grant: text clear -> 1 tool_use(clear)', tu('clear') === 1, ev);
+    // クリア後にもう一度入力し始めたら、もう1回「入力」
+    await sleep(1100);
+    await page.click('#text-input');
+    await page.keyboard.type('Secr', { delay: 20 });
+    ev = await layerEvents(page);
+    check('grant: typing again after clear -> 2nd tool_use(input)', tu('input') === 2, ev);
 
     // 日数計算：入力のたびに自動計算されても、落ち着いてから1回だけ
     await page.click('[data-tool-link=days]');
@@ -304,7 +310,7 @@ function parseHits(raw) {
     // GA の拡張計測（管理画面の設定）が自動で付けるパラメータ。入力値が含まれないことは上の SENTINELS で確認済み
     const autoParams = [...new Set(hits.filter((e) => !ours.includes(e)).flatMap((e) => Object.keys(e).filter((k) => /^epn?\./.test(k))))];
     check('grant: no automatic event params (e.g. form_id)', autoParams.length === 0, autoParams);
-    check('grant: custom events all reached GA', ours.filter((e) => e.en === 'tool_view').length === 3 && ours.filter((e) => e.en === 'tool_use').length === 6 && ours.filter((e) => e.en === 'language_change').length === 2,
+    check('grant: custom events all reached GA', ours.filter((e) => e.en === 'tool_view').length === 3 && ours.filter((e) => e.en === 'tool_use').length === 7 && ours.filter((e) => e.en === 'language_change').length === 2,
       ours.map((e) => [e.en, e['ep.tool_name'], e['ep.tool_mode'] || e['ep.action'] || '']));
     check('grant: page_location has no input (only ?lang)', hits.every((e) => !e.dl || /^https?:\/\/[^/]+\/(\?lang=(ja|en))?$/.test(e.dl)), [...new Set(hits.map((e) => e.dl))]);
     // GA 管理画面の拡張計測（ブラウザの履歴イベントに基づくページの変更）が有効なら、?lang= の書き換えでページビューが追加される
@@ -349,7 +355,7 @@ function parseHits(raw) {
     check('regrant: gtag.js not loaded twice', (await page.$$('script[src*="googletagmanager"]')).length === 1);
     await page.fill('#text-input', '');
     await page.fill('#text-input', TEXT);
-    check('regrant: events sent again', await rec.waitFor((h) => h.slice(0).filter((e) => e.en === 'tool_use').length > 6));
+    check('regrant: events sent again', await rec.waitFor((h) => h.slice(0).filter((e) => e.en === 'tool_use').length > 7));
     await rec.waitFor(() => false, 3000);
     check('regrant: no new page_view hit', rec.hits().slice(before).every((e) => e.en !== 'page_view'), rec.hits().slice(before).map((e) => e.en));
     const leaked2 = SENTINELS.filter((s) => JSON.stringify(rec.raw).includes(s) || decodeURIComponent(JSON.stringify(rec.raw)).includes(s));

@@ -101,6 +101,7 @@
 
   function clearText() {
     input.value = '';
+    wasEmpty = true; // 次に入力し始めたときも「入力」として通知する
     update();
     announce('text.cleared');
     notifyUse('clear');
