@@ -64,20 +64,24 @@ test('各画面からの通知に入力値・結果を含めない', () => {
   });
 });
 
-test('プライバシーポリシー：日英があり、問い合わせ先は仮置き（メールアドレスを作っていない）', () => {
+test('プライバシーポリシー：日英とも運営者表示と問い合わせ先（メールアドレスのみ）があり、未完成の記載がない', () => {
   const ja = read('privacy.html');
   const en = read('privacy-en.html');
   assert.match(ja, /<html lang="ja">/);
   assert.match(en, /<html lang="en">/);
   [ja, en].forEach((h) => {
-    assert.ok(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(h), 'メールアドレスを記載していない');
-    assert.match(h, /TODO/);
+    // 掲載するメールアドレスは問い合わせ用の 1 つだけ
+    const emails = [...new Set(h.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) || [])];
+    assert.deepStrictEqual(emails, ['support@quanteraonline.com']);
+    assert.match(h, /<a href="mailto:support@quanteraonline\.com">support@quanteraonline\.com<\/a>/);
+    assert.match(h, /<dd>QUANTERA SMART TOOLS<\/dd>/);
+    // 電話番号・住所などは掲載しない
+    assert.ok(!/tel:|〒|\d{2,4}-\d{2,4}-\d{3,4}/.test(h), '電話番号・住所を掲載しない');
+    assert.ok(!/TODO|FIXME|準備中|being prepared|未定|TBD/i.test(h), '未完成の記載が残っていない');
     assert.match(h, /_ga_1TCVMQ1HCW/);
     assert.match(h, /hreflang="ja"/);
     assert.match(h, /hreflang="en"/);
   });
-  assert.match(ja, /準備中/);
-  assert.match(en, /being prepared/);
 });
 
 test('プライバシーポリシー：日英の制定日が一致する', () => {

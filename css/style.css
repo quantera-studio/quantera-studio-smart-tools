@@ -906,6 +906,10 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 }
 .policy-consent strong { color: var(--text); }
 .policy-consent .consent-actions { margin-top: 10px; }
+.policy-contact { margin: 12px 0; }
+.policy-contact div { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.policy-contact dt { min-width: 8em; color: var(--text-dim); }
+.policy-contact dd { color: var(--text); }
 .policy-back { margin-top: 32px; }
 
 /* ---------- Cookie の同意 ---------- */

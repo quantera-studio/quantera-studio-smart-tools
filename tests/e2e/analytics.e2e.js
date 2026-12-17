@@ -453,11 +453,14 @@ function parseHits(raw) {
     check(`policy ${lang}: one h1 first, no skipped levels`, h[0] === 1 && h.filter((x) => x === 1).length === 1 && h.every((x, i) => i === 0 || x <= h[i - 1] + 1), h);
     const body = await page.innerText('main');
     const must = lang === 'ja'
-      ? ['Google アナリティクス', '_ga_1TCVMQ1HCW', '送信しない情報', '同意しない', 'localStorage', '12 か月', 'お問い合わせ', '準備中']
-      : ['Google Analytics', '_ga_1TCVMQ1HCW', 'never sent', 'Decline', 'localStorage', '12 months', 'Contact', 'being prepared'];
+      ? ['Google アナリティクス', '_ga_1TCVMQ1HCW', '送信しない情報', '同意しない', 'localStorage', '12 か月', 'お問い合わせ', '運営者', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com']
+      : ['Google Analytics', '_ga_1TCVMQ1HCW', 'never sent', 'Decline', 'localStorage', '12 months', 'Contact', 'Operator', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com'];
     const missing = must.filter((m) => !body.includes(m));
     check(`policy ${lang}: key content present`, missing.length === 0, missing);
-    check(`policy ${lang}: no made-up email address`, !/[\w.+-]+@[\w-]+\.[\w.]+/.test(await page.content()));
+    const emails = [...new Set((await page.content()).match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) || [])];
+    check(`policy ${lang}: only the contact email is listed`, emails.join() === 'support@quanteraonline.com', emails);
+    check(`policy ${lang}: contact is a mailto link`, (await page.getAttribute('.policy-contact a', 'href')) === 'mailto:support@quanteraonline.com');
+    check(`policy ${lang}: no unfinished text`, !/TODO|準備中|being prepared|TBD/i.test(await page.content()));
     check(`policy ${lang}: hreflang alternates`, (await page.$$eval('link[rel=alternate][hreflang]', (e) => e.map((x) => x.hreflang).sort().join())) === 'en,ja');
     check(`policy ${lang}: language link`, (await page.getAttribute(`.lang-switch a[href="${other}"]`, 'href')) === other);
     check(`policy ${lang}: state "not chosen" shown`, await page.locator('main [data-consent-state=none]').isVisible());
