@@ -3,7 +3,9 @@
  */
 'use strict';
 const { chromium, devices } = require('playwright');
-const { BASE_URL: URL, shot, createChecker } = require('./lib');
+const { BASE_URL, shot, createChecker } = require('./lib');
+const URL = new globalThis.URL('percent/', BASE_URL).href;          // 割合計算のページ（日本語）
+const URL_EN = new globalThis.URL('en/percent/', BASE_URL).href;    // 英語
 const C = createChecker('percent');
 const check = C.check;
 
@@ -111,39 +113,46 @@ const check = C.check;
   await page.keyboard.press('ArrowRight');
   check('wrap to first', await page.evaluate(() => document.activeElement.id) === 'tab-percent');
 
-  // 英語切替（結果も再描画される）
-  await page.click('.lang-btn[data-lang=en]');
+  // 英語のページへ移動（言語の切り替えは通常のリンク。URL は /en/percent/）
+  await Promise.all([page.waitForURL(URL_EN), page.click('.lang-switch a[hreflang=en]')]);
   check('html lang=en', (await page.getAttribute('html', 'lang')) === 'en');
-  check('title en', (await page.title()).startsWith('Percentage Calculator'), await page.title());
+  check('title en', (await page.title()) === 'Percentage Calculator (Discount & Percent Change) | SMART TOOLS', await page.title());
   check('heading en', (await page.textContent('#tool-title')) === 'Percentage Calculator');
   check('tab en', (await page.textContent('#tab-change')) === 'Change');
-  check('formula re-rendered en', (await formula('percent')) === '10% of -50 = -5', await formula('percent'));
-  check('aria-pressed en', (await page.getAttribute('.lang-btn[data-lang=en]', 'aria-pressed')) === 'true');
-  check('meta desc en', (await page.getAttribute('meta[name=description]', 'content')).startsWith('Free online'));
-  check('url has lang=en', page.url().includes('lang=en'));
+  check('formula placeholder en', (await formula('percent')) === 'Enter values and press “Calculate”', await formula('percent'));
+  check('EN link is current', (await page.getAttribute('.lang-switch a[lang=en]', 'aria-current')) === 'page');
+  check('meta desc en', (await page.getAttribute('meta[name=description]', 'content')).startsWith('Free percentage calculator'));
+  await page.fill('#percent-value', '-50');
+  await page.fill('#percent-rate', '10');
+  await page.press('#percent-rate', 'Enter');
+  check('formula en', (await formula('percent')) === '10% of -50 = -5', await formula('percent'));
   await page.click('#tab-discount');
-  check('error message re-rendered en?', true); // errors shown only after submit; check one
   await page.fill('#discount-rate', '');
   await page.press('#discount-rate', 'Enter');
   check('error en', (await err('discount-rate')) === 'Please enter a value.', await err('discount-rate'));
   await page.screenshot({ path: shot('desktop-en.png'), fullPage: true });
-  await page.click('.lang-btn[data-lang=ja]');
-  check('error back to ja', (await err('discount-rate')) === '値を入力してください。', await err('discount-rate'));
-  check('hero html kept', (await page.innerHTML('#hero-title')).includes('<br'));
+  // 表示中の言語のリンクを押しても読み込み直さない（入力が消えない）
+  await page.click('.lang-switch a[lang=en]');
+  check('current language link keeps the page', (await err('discount-rate')) === 'Please enter a value.' && page.url() === URL_EN);
+  await Promise.all([page.waitForURL(URL), page.click('.lang-switch a[hreflang=ja]')]);
+  check('back to ja page', (await page.getAttribute('html', 'lang')) === 'ja' && (await page.textContent('#tool-title')) === '割合計算ツール');
+  await page.click('#tab-discount');
+  await page.press('#discount-rate', 'Enter');
+  check('error ja', (await err('discount-rate')) === '値を入力してください。', await err('discount-rate'));
 
   // データを保存していないこと
   const storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
   check('no storage/cookies', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
 
-  // ?lang=en で直接開く
+  // 英語のページを直接開く
   const p2 = await ctx.newPage();
-  await p2.goto(URL + '?lang=en');
-  check('?lang=en initial', (await p2.textContent('#tab-percent')) === 'Percent');
-  // 英語ブラウザでの自動判定
+  await p2.goto(URL_EN);
+  check('/en/percent/ initial', (await p2.textContent('#tab-percent')) === 'Percent');
+  // ブラウザの言語設定で自動的に切り替えない（日本語のページは日本語のまま）
   const ctxEn = await browser.newContext({ locale: 'en-US' });
   const p3 = await ctxEn.newPage();
   await p3.goto(URL);
-  check('auto-detect en', (await p3.getAttribute('html', 'lang')) === 'en');
+  check('no auto-detect: ja page stays ja for en-US browser', (await p3.getAttribute('html', 'lang')) === 'ja' && (await p3.textContent('#tab-percent')) === '割合');
 
   // スマートフォン
   const mctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ja-JP' });

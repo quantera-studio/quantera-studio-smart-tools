@@ -1,42 +1,218 @@
 /**
- * sitemap.xml / robots.txt のテスト
+ * SEO のテスト（8 ページ・sitemap.xml・robots.txt）
  * 実行: node --test tests/seo.test.js
- * （XML スキーマでの厳密な検証は tests/e2e/seo.e2e.js でブラウザの XML パーサーを使って行います）
+ * （XML スキーマでの厳密な検証やブラウザでの表示は tests/e2e/seo.e2e.js で行います）
+ *
+ * ページ: 日本語 /  /percent/  /text-counter/  /days/   英語 /en/  /en/percent/  /en/text-counter/  /en/days/
  */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const domain = read('CNAME').trim();          // 独自ドメイン（GitHub Pages の CNAME）
 const SITE = 'https://' + domain + '/';
 
+const TOOLS = ['percent', 'text-counter', 'days'];
+const PAGES = [];
+for (const lang of ['ja', 'en']) {
+  for (const tool of [null].concat(TOOLS)) {
+    const p = (lang === 'en' ? 'en/' : '') + (tool ? tool + '/' : '');
+    PAGES.push({ lang, tool, path: '/' + p, file: p + 'index.html', url: SITE + p });
+  }
+}
+const pageOf = (lang, tool) => PAGES.find((p) => p.lang === lang && p.tool === tool);
+
+const meta = (html, attr, name) => {
+  const all = [...html.matchAll(new RegExp('<meta ' + attr + '="' + name.replace(/[.:]/g, '\\$&') + '" content="([^"]*)">', 'g'))];
+  return all.length === 1 ? all[0][1] : (all.length ? 'DUPLICATE' : null);
+};
+const title = (html) => html.match(/<title>([^<]*)<\/title>/)[1];
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+
 test('CNAME は独自ドメイン 1 行だけ', () => {
   assert.equal(domain, 'tools.quanteraonline.com');
   assert.match(read('CNAME'), /^[a-z0-9.-]+\s*$/);
 });
 
+test('生成したページ・sitemap.xml は最新（node scripts/build-pages.js --check）', () => {
+  const out = execFileSync(process.execPath, [path.join(root, 'scripts/build-pages.js'), '--check'], { encoding: 'utf8' });
+  assert.match(out, /up to date/);
+});
+
+test('8 ページすべてが存在し、言語（html lang）が URL と一致', () => {
+  assert.equal(PAGES.length, 8);
+  for (const p of PAGES) {
+    const html = read(p.file);
+    assert.match(html, new RegExp('<html lang="' + p.lang + '">'), p.file);
+    assert.ok(html.startsWith('<!DOCTYPE html>'), p.file);
+  }
+});
+
+test('title / description: ページごとに固有で、ブランド名「QUANTERA」を含まず、適切な長さ', () => {
+  const titles = new Set();
+  const descs = new Set();
+  for (const p of PAGES) {
+    const html = read(p.file);
+    const t = unesc(title(html));
+    const d = unesc(meta(html, 'name', 'description'));
+    assert.ok(d, p.file + ': description');
+    assert.doesNotMatch(t + d, /QUANTERA/i, p.file);
+    titles.add(t); descs.add(d);
+    if (p.lang === 'ja') {
+      assert.ok(d.length >= 80 && d.length <= 120, `${p.file}: description ${d.length} 文字（80〜120）`);
+      assert.ok(t.length <= 40, `${p.file}: title ${t.length} 文字`);
+    } else {
+      assert.ok(d.length >= 110 && d.length <= 160, `${p.file}: description ${d.length} chars（110〜160）`);
+      assert.ok(t.length <= 80, `${p.file}: title ${t.length} chars`);
+    }
+    if (p.tool) assert.match(t, /SMART TOOLS$/, p.file + ': ツールのページはサイト名で終わる');
+  }
+  assert.equal(titles.size, 8, 'title が重複していない');
+  assert.equal(descs.size, 8, 'description が重複していない');
+  // トップページ（日本語）は従来のタイトルのまま
+  assert.equal(title(read('index.html')), '無料オンラインツール｜パーセント計算・文字数カウント・日付計算');
+});
+
+test('ツールのページの title にツールの主なキーワードが入っている', () => {
+  const kw = {
+    'ja percent': ['パーセント計算', '割合', '割引', '増減率'],
+    'ja text-counter': ['文字数カウント', '単語数'],
+    'ja days': ['日付計算', '日数計算', '営業日'],
+    'en percent': ['Percentage Calculator', 'Discount', 'Percent Change'],
+    'en text-counter': ['Character', 'Word Counter'],
+    'en days': ['Date Calculator', 'Business Day']
+  };
+  for (const [k, words] of Object.entries(kw)) {
+    const [lang, tool] = k.split(' ');
+    const t = unesc(title(read(pageOf(lang, tool).file)));
+    for (const w of words) assert.ok(t.includes(w), `${k}: 「${w}」 in ${t}`);
+  }
+});
+
+test('canonical は自分自身、hreflang（ja / en / x-default）は日英で相互に対応', () => {
+  for (const p of PAGES) {
+    const html = read(p.file);
+    const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)">/g)].map((m) => m[1]);
+    assert.deepEqual(canon, [p.url], p.file + ': canonical');
+    const alts = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+    assert.deepEqual(alts, { ja: pageOf('ja', p.tool).url, en: pageOf('en', p.tool).url, 'x-default': pageOf('ja', p.tool).url }, p.file);
+    // 相手のページからも自分が指されている
+    const other = read(pageOf(p.lang === 'ja' ? 'en' : 'ja', p.tool).file);
+    assert.ok(other.includes('hreflang="' + p.lang + '" href="' + p.url + '"'), p.file + ': 相互リンク');
+  }
+});
+
+test('OGP / Twitter Card: title・description・URL・言語がページと一致し、重複が無い', () => {
+  for (const p of PAGES) {
+    const html = read(p.file);
+    assert.equal(meta(html, 'property', 'og:title'), title(html), p.file);
+    assert.equal(meta(html, 'property', 'og:description'), meta(html, 'name', 'description'), p.file);
+    assert.equal(meta(html, 'property', 'og:url'), p.url, p.file);
+    assert.equal(meta(html, 'property', 'og:type'), 'website');
+    assert.equal(meta(html, 'property', 'og:site_name'), 'SMART TOOLS');
+    assert.equal(meta(html, 'property', 'og:locale'), p.lang === 'ja' ? 'ja_JP' : 'en_US', p.file);
+    assert.equal(meta(html, 'property', 'og:locale:alternate'), p.lang === 'ja' ? 'en_US' : 'ja_JP', p.file);
+    assert.equal(meta(html, 'name', 'twitter:card'), 'summary');
+    assert.equal(meta(html, 'name', 'robots'), 'index,follow');
+    for (const k of ['title', 'description']) {
+      const tw = meta(html, 'name', 'twitter:' + k);
+      if (tw !== null) assert.equal(tw, meta(html, 'property', 'og:' + k));
+    }
+  }
+});
+
+test('JSON-LD（構造化データ）: 構文が正しく、ページの内容と一致（ツールは WebApplication + BreadcrumbList、トップは WebSite）', () => {
+  for (const p of PAGES) {
+    const html = read(p.file);
+    const blocks = jsonLd(html);
+    assert.equal(blocks.length, 1, p.file + ': JSON-LD は 1 つ');
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+    assert.doesNotMatch(raw, /<\/|<!--/, 'script 内に HTML を閉じる文字列が無い');
+    // ブランド名は入れない（URL のドメイン quanteraonline.com は除く）
+    assert.doesNotMatch(raw.replace(/https:\/\/tools\.quanteraonline\.com\//g, ''), /QUANTERA/i, p.file);
+    assert.doesNotMatch(raw, /FAQPage/, p.file);
+    const ld = blocks[0];
+    assert.equal(ld['@context'], 'https://schema.org');
+    const desc = unesc(meta(html, 'name', 'description'));
+    if (!p.tool) {
+      assert.equal(ld['@type'], 'WebSite');
+      assert.equal(ld.name, 'SMART TOOLS');
+      assert.equal(ld.url, p.url);
+      assert.equal(ld.inLanguage, p.lang);
+      assert.equal(ld.description, desc);
+      continue;
+    }
+    const app = ld['@graph'].find((x) => x['@type'] === 'WebApplication');
+    const bc = ld['@graph'].find((x) => x['@type'] === 'BreadcrumbList');
+    assert.equal(ld['@graph'].length, 2);
+    assert.equal(app.url, p.url);
+    assert.equal(app.description, desc);
+    assert.equal(app.inLanguage, p.lang);
+    assert.equal(app.applicationCategory, 'UtilitiesApplication');
+    assert.deepEqual(app.offers, { '@type': 'Offer', price: '0', priceCurrency: 'JPY' });
+    assert.deepEqual(app.isPartOf, { '@type': 'WebSite', name: 'SMART TOOLS', url: pageOf(p.lang, null).url });
+    // 構造化データの名前は画面の見出し（h1）と同じ
+    const h1 = html.match(/<h1[^>]*>([^<]*)<\/h1>/)[1];
+    assert.equal(app.name, unesc(h1), p.file);
+    assert.deepEqual(bc.itemListElement.map((x) => [x.position, x.item]), [[1, pageOf(p.lang, null).url], [2, p.url]]);
+    assert.equal(bc.itemListElement[1].name, app.name);
+    // 画面のパンくずリストと同じ
+    const crumbs = [...html.match(/<nav class="breadcrumb"[\s\S]*?<\/nav>/)[0].matchAll(/<li>(?:<a href="([^"]+)">([^<]+)<\/a>|<span aria-current="page">([^<]+)<\/span>)<\/li>/g)];
+    assert.equal(crumbs.length, 2);
+    assert.equal(SITE.replace(/\/$/, '') + crumbs[0][1], pageOf(p.lang, null).url);
+    assert.equal(crumbs[0][2], bc.itemListElement[0].name);
+  }
+});
+
+test('h1 は各ページに 1 つ', () => {
+  for (const p of PAGES) assert.equal((read(p.file).match(/<h1\b/g) || []).length, 1, p.file);
+});
+
+test('リンク・読み込みは絶対パス（/…）で、/en/ 以下でも正しく読み込める', () => {
+  for (const p of PAGES) {
+    const html = read(p.file);
+    const refs = [...html.matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+    for (const r of refs) assert.match(r, /^(\/|#|https:\/\/tools\.quanteraonline\.com\/|mailto:)/, p.file + ': ' + r);
+    assert.match(html, /<link rel="stylesheet" href="\/css\/style\.css">/);
+    assert.match(html, /<link rel="icon" href="\/assets\/favicon\.svg"/);
+  }
+});
+
 test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
   const xml = read('sitemap.xml');
   assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'XML 宣言が先頭にある');
-  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9" xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml">/);
   assert.ok(Buffer.byteLength(xml) < 50 * 1024 * 1024, '50MB 未満');
   assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
 });
 
-test('sitemap.xml: 公開中のページ（ツール・プライバシーポリシー日英）を絶対 URL で登録し、根拠のない lastmod 等は無い', () => {
+test('sitemap.xml: 8 ページ + プライバシーポリシー日英の 10 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, [SITE, SITE + 'privacy.html', SITE + 'privacy-en.html']);
-  assert.equal((xml.match(/<url>/g) || []).length, 3);
+  const expected = [];
+  for (const tool of [null].concat(TOOLS)) for (const lang of ['ja', 'en']) expected.push(pageOf(lang, tool).url);
+  expected.push(SITE + 'privacy.html', SITE + 'privacy-en.html');
+  assert.deepEqual(locs, expected);
+  assert.equal((xml.match(/<url>/g) || []).length, 10);
   assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
-  const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>/g, '');
+  for (const block of xml.split('<url>').slice(1)) {
+    const loc = block.match(/<loc>([^<]*)<\/loc>/)[1];
+    const p = PAGES.find((x) => x.url === loc);
+    const alts = Object.fromEntries([...block.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"\/>/g)].map((m) => [m[1], m[2]]));
+    if (!p) { assert.deepEqual(alts, {}); continue; }
+    const html = read(p.file);
+    const pageAlts = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+    assert.deepEqual(alts, pageAlts, loc);
+  }
+  const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>|<xhtml:link [^>]*\/>/g, '');
   assert.doesNotMatch(rest, /[<>&]/, '想定外の要素や未エスケープ文字が無い');
-  // 登録 URL は実在する公開ファイルを指す
-  for (const f of ['index.html', 'privacy.html', 'privacy-en.html']) assert.ok(fs.existsSync(path.join(root, f)), f);
+  for (const f of PAGES.map((p) => p.file).concat('privacy.html', 'privacy-en.html')) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
 
 test('robots.txt: 指定どおりの内容で、サイトマップは同じ独自ドメインの絶対 URL', () => {
@@ -50,59 +226,15 @@ test('sitemap.xml / robots.txt は公開ルートにあり、Jekyll に除外さ
   for (const f of ['sitemap.xml', 'robots.txt']) assert.ok(fs.statSync(path.join(root, f)).isFile());
 });
 
-test('title / meta description: HTML と JavaScript（i18n.js の日本語）が同じ文言', () => {
-  const html = read('index.html');
-  const I18N = (() => { const g = {}; new Function('self', read('js/i18n.js')).call(g, g); return g.SmartI18n; })();
-  const title = html.match(/<title>([^<]*)<\/title>/)[1];
-  const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
-  assert.equal(title, '無料オンラインツール｜パーセント計算・文字数カウント・日付計算');
-  assert.equal(desc, 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。');
-  // ページ表示時に JavaScript が上書きする文言も同じであること（ずれると検索結果に古い文言が出る）
-  assert.equal(I18N.ja['meta.title'], title);
-  assert.equal(I18N.ja['meta.description'], desc);
+test('ページの部品（src/partials）は .tpl で、HTML ページとして公開・索引されない', () => {
+  const files = fs.readdirSync(path.join(root, 'src/partials'));
+  assert.ok(files.length >= 12);
+  for (const f of files) assert.match(f, /\.tpl$/, f);
 });
 
-test('OGP / Twitter Card: SNS 共有時の表示が title・description と同じ（HTML のみで判定）', () => {
-  const html = read('index.html');
-  const meta = (attr, name) => { const m = html.match(new RegExp('<meta ' + attr + '="' + name + '" content="([^"]*)">')); return m && m[1]; };
-  const title = html.match(/<title>([^<]*)<\/title>/)[1];
-  assert.equal(meta('property', 'og:title'), title);
-  assert.equal(meta('property', 'og:description'), meta('name', 'description'));
-  assert.equal(meta('property', 'og:type'), 'website');
-  assert.equal(meta('property', 'og:site_name'), 'SMART TOOLS');
-  assert.equal(meta('property', 'og:locale'), 'ja_JP');
-  assert.equal(meta('name', 'twitter:card'), 'summary');
-  // X（Twitter）は twitter:title / twitter:description が無ければ og:* を使う。置く場合は og と同じであること
-  for (const k of ['title', 'description']) {
-    const tw = meta('name', 'twitter:' + k);
-    if (tw !== null) assert.equal(tw, meta('property', 'og:' + k));
-  }
-  // OG タグの重複が無い（どちらが使われるか不定になるため）
-  for (const k of ['og:title', 'og:description']) assert.equal(html.split('property="' + k + '"').length - 1, 1, k + ' は 1 つだけ');
-});
-
-test('JSON-LD（構造化データ）: 構文が正しく、description は SEO 説明文と同じ、その他の項目は従来どおり', () => {
-  const html = read('index.html');
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  assert.equal(blocks.length, 1, 'JSON-LD は 1 つだけ');
-  const ld = JSON.parse(blocks[0][1]); // 構文エラーならここで失敗
-  const desc = html.match(/<meta name="description" content="([^"]*)">/)[1];
-  assert.equal(ld.description, 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。');
-  assert.equal(ld.description, desc, 'meta description と一致');
-  assert.equal(ld.description, html.match(/<meta property="og:description" content="([^"]*)">/)[1], 'og:description と一致');
-  // description 以外の項目・種類は変更しない（キーの順序も含めて従来どおり）
-  const { description, ...rest } = ld;
-  assert.deepEqual(rest, {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'SMART TOOLS',
-    alternateName: 'SMART TOOLS 割合計算・文字数カウント',
-    applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any',
-    inLanguage: ['ja', 'en'],
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
-    featureList: ['割合計算 / Percentage calculator', '割引計算 / Discount calculator', '増減率計算 / Percent change', '文字数カウント / Character & word counter', '日数計算・営業日計算 / Date & business day calculator']
-  });
-  assert.deepEqual(Object.keys(ld), ['@context', '@type', 'name', 'alternateName', 'applicationCategory', 'operatingSystem', 'inLanguage', 'offers', 'featureList', 'description']);
-  assert.doesNotMatch(blocks[0][1], /<\/|<!--/, 'script 内に HTML を閉じる文字列が無い');
+test('プライバシーポリシーの「戻る」リンクとロゴは、その言語のトップページ', () => {
+  assert.match(read('privacy.html'), /<p class="policy-back"><a href="\/">ツールのページへ戻る<\/a><\/p>/);
+  assert.match(read('privacy-en.html'), /<p class="policy-back"><a href="\/en\/">Back to the tools<\/a><\/p>/);
+  assert.match(read('privacy.html'), /<a class="brand" href="\/" /);
+  assert.match(read('privacy-en.html'), /<a class="brand" href="\/en\/" /);
 });

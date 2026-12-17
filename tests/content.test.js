@@ -2,7 +2,7 @@
  * 使い方ガイド（計算例・FAQ）の内容が、実際の計算ロジック・画面の仕様と一致しているかのテスト
  * 実行: node --test tests/content.test.js
  *
- * ガイドの文章（js/i18n.js の guide.*。index.html にも同じ日本語文がある）に書いた数値を、
+ * ガイドの文章（js/i18n.js の guide.*。各ツールのページ（日本語・英語）にも同じ文がある）に書いた数値を、
  * calc.js / text-count.js / date-calc.js で計算した結果と照合する。文章だけ直して数値がずれる、
  * またはロジックを変えて文章が古くなる、のどちらも検出できる。
  */
@@ -19,7 +19,12 @@ const DC = require('../js/date-calc.js');
 const HOLIDAYS = require('../js/holidays-jp.js');
 const CAL = DC.createHolidayCalendar(HOLIDAYS);
 const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+/** ツールのページ（ガイド・FAQ はそのツールのページだけに載せる） */
+const TOOL_PAGES = {
+  ja: { percent: 'percent/index.html', text: 'text-counter/index.html', days: 'days/index.html' },
+  en: { percent: 'en/percent/index.html', text: 'en/text-counter/index.html', days: 'en/days/index.html' }
+};
 
 const ja = (k) => { assert.ok(k in I18N.ja, k); return I18N.ja[k]; };
 const en = (k) => { assert.ok(k in I18N.en, k); return I18N.en[k]; };
@@ -37,17 +42,45 @@ test('ガイドの文言キーは日本語・英語の両方にあり、空で�
   assert.deepEqual(Object.keys(I18N.en).filter((k) => k.startsWith('guide.')).sort(), keys.sort());
 });
 
-test('index.html のガイド本文（JavaScript 無しで表示される日本語）は i18n.js と同じ', () => {
+test('各ツールのページのガイド本文（JavaScript 無しで表示される文）は i18n.js と同じで、ツールごとに漏れなく載っている', () => {
   const re = /<(\w+) [^>]*?data-i18n(-html)?="(guide\.[^"]+)"[^>]*>([\s\S]*?)<\/\1>/g;
   const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-  let n = 0;
-  for (const m of HTML.matchAll(re)) {
-    n++;
-    const expected = ja(m[3]);
-    assert.equal(m[2] ? m[4] : unesc(m[4]), expected, m[3]);
-    if (!m[2]) assert.doesNotMatch(expected, /<[a-z]/i, m[3] + ' はタグを含むので data-i18n-html にする');
+  for (const lang of ['ja', 'en']) {
+    const seen = [];
+    for (const [tool, file] of Object.entries(TOOL_PAGES[lang])) {
+      const html = read(file);
+      for (const m of html.matchAll(re)) {
+        assert.ok(m[3].startsWith('guide.' + tool + '.'), `${file}: 他のツールのガイド ${m[3]} が載っている`);
+        seen.push(m[3]);
+        const expected = I18N[lang][m[3]];
+        assert.equal(m[2] ? m[4] : unesc(m[4]), expected, `${file}: ${m[3]}`);
+        if (!m[2]) assert.doesNotMatch(expected, /<[a-z]/i, m[3] + ' はタグを含むので data-i18n-html にする');
+      }
+      // FAQ（よくある質問）がある
+      assert.match(html, /<dl class="faq">/, file);
+    }
+    assert.deepEqual(seen.slice().sort(), Object.keys(I18N[lang]).filter((k) => k.startsWith('guide.')).sort(), lang + ': すべてのガイドのキーがちょうど 1 回ずつ載っている');
   }
-  assert.equal(n, Object.keys(I18N.ja).filter((k) => k.startsWith('guide.')).length, 'すべてのキーが HTML にある');
+  // トップページ（ツール一覧）にはガイドを載せない（ツールのページと重複させない）
+  for (const f of ['index.html', 'en/index.html']) assert.doesNotMatch(read(f), /data-i18n(-html)?="guide\./, f);
+});
+
+test('各ページの画面の文言（data-i18n）は、そのページの言語の i18n.js の文言と同じ', () => {
+  const re = /<(\w+) [^>]*?data-i18n(-html)?="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g;
+  const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const files = { ja: ['index.html'].concat(Object.values(TOOL_PAGES.ja)), en: ['en/index.html'].concat(Object.values(TOOL_PAGES.en)) };
+  for (const lang of ['ja', 'en']) {
+    for (const f of files[lang]) {
+      const html = read(f);
+      let n = 0;
+      for (const m of html.matchAll(re)) {
+        n++;
+        assert.equal(m[2] ? m[4] : unesc(m[4]), I18N[lang][m[3]], `${f}: ${m[3]}`);
+      }
+      assert.ok(n > 5, f);
+      for (const m of html.matchAll(/aria-label="([^"]*)" data-i18n-aria="([^"]+)"/g)) assert.equal(m[1], I18N[lang][m[2]], `${f}: aria ${m[2]}`);
+    }
+  }
 });
 
 /* ---------------- パーセント計算 ---------------- */
@@ -183,7 +216,8 @@ test('日数計算: FAQ の回答が仕様と一致', () => {
   assert.deepEqual([DC.MIN_ISO, DC.MAX_ISO], ['1000-01-01', '9999-12-31']);
   has('guide.days.7.1.a', '2100', '2000');
   // 祝日: 初期設定はオン、振替休日・国民の休日を含む、土日の祝日は二重に数えない、オフなら土日のみ
-  assert.match(HTML, /<input type="checkbox" name="holidays" checked/);
+  assert.match(read('days/index.html'), /<input type="checkbox" name="holidays" checked/);
+  assert.match(read('en/days/index.html'), /<input type="checkbox" name="holidays" checked/);
   const names = HOLIDAYS.names.map((n) => n[0]);
   assert.ok(names.includes('振替休日') && names.includes('国民の休日'), '振替休日・国民の休日を収録');
   const silver = DC.businessDays(day('2026-09-21'), day('2026-09-23'), CAL);       // 敬老の日・国民の休日・秋分の日

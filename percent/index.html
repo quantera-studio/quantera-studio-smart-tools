@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>パーセント計算（割合・割引・増減率）｜SMART TOOLS</title>
+  <meta name="description" content="「○○の何%」の割合、割引後の価格、増減率（何%増えた・減った）を計算できる無料のパーセント計算ツールです。小数・マイナス・全角数字・カンマ区切りにも対応。登録不要で、入力した数値は保存・送信されません。">
+  <meta name="keywords" content="パーセント計算,割合計算,割引計算,増減率,何パーセント">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/percent/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/percent/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/percent/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/percent/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/percent/">
+  <meta property="og:title" content="パーセント計算（割合・割引・増減率）｜SMART TOOLS">
+  <meta property="og:description" content="「○○の何%」の割合、割引後の価格、増減率（何%増えた・減った）を計算できる無料のパーセント計算ツールです。小数・マイナス・全角数字・カンマ区切りにも対応。登録不要で、入力した数値は保存・送信されません。">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "割合計算ツール",
+        "url": "https://tools.quanteraonline.com/percent/",
+        "description": "「○○の何%」の割合、割引後の価格、増減率（何%増えた・減った）を計算できる無料のパーセント計算ツールです。小数・マイナス・全角数字・カンマ区切りにも対応。登録不要で、入力した数値は保存・送信されません。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ホーム",
+            "item": "https://tools.quanteraonline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "割合計算ツール",
+            "item": "https://tools.quanteraonline.com/percent/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">メインコンテンツへ移動</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="言語" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/percent/" aria-current="page" lang="ja">日本語</a>
+        <a class="lang-btn" href="/en/percent/" lang="en" hreflang="en" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">アクセス解析の Cookie について</p>
+        <p class="consent-text" data-i18n="consent.body">サイトの改善のため、同意いただいた場合に限り、Google アナリティクスで利用状況（表示したページ・使ったツールの種類・表示言語など）を計測します。計測には Cookie を使用します。入力した文章・数値・日付や計算結果は送信しません。同意しない場合も、すべての機能をご利用いただけます。</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">現在の設定：同意済み</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">現在の設定：同意しない</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">同意しない</button>
+          <a class="consent-link" href="/privacy.html" data-privacy-link data-i18n="consent.policy">プライバシーポリシー</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="percent">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">ホーム</a></li>
+        <li><span aria-current="page">割合計算</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="ツール" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/percent/" data-tool-link="percent" aria-current="page">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">割合計算</span>
+      </a>
+      <a class="tool-link" href="/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">文字数カウント</span>
+      </a>
+      <a class="tool-link" href="/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">日数計算</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-percent" data-tool-panel="percent" aria-labelledby="tool-title">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true">%</div>
+        <div>
+          <h1 id="tool-title" class="tool-title" data-i18n="tool.title">割合計算ツール</h1>
+          <p class="tool-desc" data-i18n="tool.desc">割合・割引・増減率の3つの計算ができます。</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="計算の種類" data-i18n-aria="tabs.label">
+        <button type="button" class="tab" role="tab" id="tab-percent" aria-controls="panel-percent" aria-selected="true" data-i18n="tab.percent">割合</button>
+        <button type="button" class="tab" role="tab" id="tab-discount" aria-controls="panel-discount" aria-selected="false" tabindex="-1" data-i18n="tab.discount">割引</button>
+        <button type="button" class="tab" role="tab" id="tab-change" aria-controls="panel-change" aria-selected="false" tabindex="-1" data-i18n="tab.change">増減率</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <!-- ① 割合計算 -->
+      <div class="tab-panel" role="tabpanel" id="panel-percent" aria-labelledby="tab-percent">
+        <form class="calc-form" data-calc="percent" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="percent.heading">割合計算</h2>
+          <p class="form-help" data-i18n="percent.help">「Aの B% はいくつ？」を計算します。</p>
+
+          <div class="fields">
+            <div class="field">
+              <label for="percent-value" data-i18n="percent.value">数値</label>
+              <div class="input-wrap">
+                <input id="percent-value" name="value" type="text" inputmode="decimal" placeholder="1000" aria-describedby="percent-value-err">
+              </div>
+              <p class="field-error" id="percent-value-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="percent-rate" data-i18n="percent.rate">割合</label>
+              <div class="input-wrap has-unit">
+                <input id="percent-rate" name="rate" type="text" inputmode="decimal" placeholder="20" aria-describedby="percent-rate-err">
+                <span class="unit" aria-hidden="true">%</span>
+              </div>
+              <p class="field-error" id="percent-rate-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" data-i18n="btn.calc">計算する</button>
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+          <p class="hint" data-i18n="hint.enter">Enter キーでも計算できます</p>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-i18n="percent.result">計算結果</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="result.placeholder">値を入力して「計算する」を押してください</p>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ② 割引計算 -->
+      <div class="tab-panel" role="tabpanel" id="panel-discount" aria-labelledby="tab-discount" hidden>
+        <form class="calc-form" data-calc="discount" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="discount.heading">割引計算</h2>
+          <p class="form-help" data-i18n="discount.help">元の価格から割引後の価格を計算します。</p>
+
+          <div class="fields">
+            <div class="field">
+              <label for="discount-price" data-i18n="discount.price">元の価格</label>
+              <div class="input-wrap">
+                <input id="discount-price" name="price" type="text" inputmode="decimal" placeholder="5000" aria-describedby="discount-price-err">
+              </div>
+              <p class="field-error" id="discount-price-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="discount-rate" data-i18n="discount.rate">割引率</label>
+              <div class="input-wrap has-unit">
+                <input id="discount-rate" name="rate" type="text" inputmode="decimal" placeholder="30" aria-describedby="discount-rate-err">
+                <span class="unit" aria-hidden="true">%</span>
+              </div>
+              <p class="field-error" id="discount-rate-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" data-i18n="btn.calc">計算する</button>
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+          <p class="hint" data-i18n="hint.enter">Enter キーでも計算できます</p>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-i18n="discount.result">割引後の価格</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="result.placeholder">値を入力して「計算する」を押してください</p>
+            <dl class="result-sub" data-out="sub" hidden>
+              <div><dt data-i18n="discount.saved">割引額</dt><dd data-out="saved"></dd></div>
+            </dl>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ③ 増減率計算 -->
+      <div class="tab-panel" role="tabpanel" id="panel-change" aria-labelledby="tab-change" hidden>
+        <form class="calc-form" data-calc="change" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="change.heading">増減率計算</h2>
+          <p class="form-help" data-i18n="change.help">変更前から変更後へ、何%増えた（減った）かを計算します。</p>
+
+          <div class="fields">
+            <div class="field">
+              <label for="change-before" data-i18n="change.before">変更前</label>
+              <div class="input-wrap">
+                <input id="change-before" name="before" type="text" inputmode="decimal" placeholder="800" aria-describedby="change-before-err">
+              </div>
+              <p class="field-error" id="change-before-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="change-after" data-i18n="change.after">変更後</label>
+              <div class="input-wrap">
+                <input id="change-after" name="after" type="text" inputmode="decimal" placeholder="1000" aria-describedby="change-after-err">
+              </div>
+              <p class="field-error" id="change-after-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" data-i18n="btn.calc">計算する</button>
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">リセット</button>
+          </div>
+          <p class="hint" data-i18n="hint.enter">Enter キーでも計算できます</p>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-i18n="change.result">増減率</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="result.placeholder">値を入力して「計算する」を押してください</p>
+            <dl class="result-sub" data-out="sub" hidden>
+              <div><dt data-i18n="change.diff">差分</dt><dd data-out="diff"></dd></div>
+            </dl>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">結果をコピー</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="percent">
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.percent"><strong>割合：</strong>1000 の 20% → 200</li>
+          <li data-i18n-html="about.discount"><strong>割引：</strong>5000 円の 30% 引き → 3500 円</li>
+          <li data-i18n-html="about.change"><strong>増減率：</strong>800 → 1000 は +25%、1000 → 800 は −20%</li>
+        </ul>
+        <p class="info-note" data-i18n="about.note">小数（例：12.5）や負の数（割合・増減率）にも対応しています。全角数字や「1,000」のようなカンマ区切りも入力できます。</p>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">入力データは保存されません</span>
+        </h2>
+        <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値・文章・日付をサーバーへ送信したり、端末に保存したりすることはありません。</p>
+        <p class="info-note" data-i18n="privacy.analytics">Cookie に同意いただいた場合のみ、Google アナリティクスで利用状況（使ったツールの種類・表示言語など）を計測します。入力内容や計算結果は送信しません。</p>
+        <p class="info-note"><a href="/privacy.html" data-privacy-link data-i18n="privacy.link">プライバシーポリシー</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-percent" aria-labelledby="guide-percent-title">
+        <h2 class="guide-title" id="guide-percent-title" data-i18n="guide.percent.0">パーセント（割合）計算の使い方と計算例</h2>
+        <p class="guide-lead" data-i18n="guide.percent.1">「◯◯の◯%はいくつ？」「◯%引きでいくらになる？」「前の月より何%増えた？」——買い物や仕事でよく出てくる3種類のパーセント計算が、数値を入れるだけでできます。</p>
+        <h3 class="guide-heading" data-i18n="guide.percent.2">使い方</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.percent.3.0">上のタブで「割合」「割引」「増減率」から、計算したい種類を選びます。</li>
+          <li data-i18n="guide.percent.3.1">数値を入力します。「1,000」のようなカンマ区切りや全角数字、12.5 のような小数もそのまま入力できます。</li>
+          <li data-i18n="guide.percent.3.2">「計算する」ボタンを押すか Enter キーを押すと、結果が表示されます。</li>
+          <li data-i18n="guide.percent.3.3">「結果をコピー」で結果をコピーできます。入力を変えたときは、もう一度「計算する」を押すと結果が更新されます。</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.percent.4">計算例</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.0.q">1,000 の 20% は？</dt>
+            <dd data-i18n-html="guide.percent.5.0.a"><strong>200</strong>（1,000 × 20 ÷ 100）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.1.q">3,980 円の 15% は？</dt>
+            <dd data-i18n-html="guide.percent.5.1.a"><strong>597 円</strong>（3,980 × 0.15）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.2.q">2,980 円の 30% 引きは？</dt>
+            <dd data-i18n-html="guide.percent.5.2.a"><strong>2,086 円</strong>（割引額は 894 円。2,980 × 0.7）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.3.q">税抜 1,000 円の税込価格（消費税 10%）は？</dt>
+            <dd data-i18n-html="guide.percent.5.3.a"><strong>1,100 円</strong>（「割合」タブで 1,000 の 110% を計算）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.4.q">800 → 1,000 は何% 増えた？</dt>
+            <dd data-i18n-html="guide.percent.5.4.a"><strong>+25%</strong>（差分 +200。200 ÷ 800 × 100）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.percent.5.5.q">1,000 → 800 は何% 減った？</dt>
+            <dd data-i18n-html="guide.percent.5.5.a"><strong>−20%</strong>（差分 −200。−200 ÷ 1,000 × 100）</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.percent.6">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.0.q">◯%引きの値段は、どうやって計算しますか？</dt>
+            <dd data-i18n="guide.percent.7.0.a">「元の価格 ×（1 − 割引率 ÷ 100）」で求められます。たとえば 2,980 円の 30% 引きは 2,980 × 0.7 = 2,086 円です。「割引」タブなら、元の価格と割引率を入れるだけで、割引後の価格と割引額（この例では 894 円）を同時に表示します。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.1.q">「2割引」は何% 引きですか？</dt>
+            <dd data-i18n="guide.percent.7.1.a">1割は 10% なので、2割引は 20% 引きです。3割なら 30%、1割5分なら 15% です。割引率の欄には「20」のように % の数値で入力してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.2.q">20% 引きのあと、さらに 20% 引きすると 40% 引きになりますか？</dt>
+            <dd data-i18n="guide.percent.7.2.a">なりません。2回目の割引は、1回目の割引後の価格にかかるためです。10,000 円なら 1回目で 8,000 円、2回目で 6,400 円になり、元の価格からは 36% 引きです（「増減率」タブで 10,000 → 6,400 を計算すると −36%）。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.3.q">増減率と差分の違いは何ですか？</dt>
+            <dd data-i18n="guide.percent.7.3.a">差分は「どれだけ増えた（減った）か」という量、増減率は「変更前と比べて何% 変わったか」という割合です。800 → 1,000 なら差分は +200、増減率は +25% です。変更前が 0 のときは 0 で割ることになるため、増減率は計算できません。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.4.q">計算結果の端数（小数）はどう扱われますか？</dt>
+            <dd data-i18n="guide.percent.7.4.a">円単位への切り捨てや四捨五入はせず、小数を含めた値を表示します。たとえば 1,980 円の 33% 引きは 1,326.6 円と表示されます。小数は第6位までを目安に表示し、それより下の桁は四捨五入します（1 未満のごく小さな値は、0 にならないよう桁数を増やして表示します）。お店や会計の端数処理は場面によって異なるため、必要に応じて調整してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.5.q">マイナスの数や小数も計算できますか？</dt>
+            <dd data-i18n="guide.percent.7.5.a">できます。「割合」と「増減率」は負の数と小数に対応しています（例：−200 の 15% は −30）。「割引」では、元の価格は 0 以上、割引率は 0〜100% の範囲で入力してください。入力できる数値は、絶対値で 1,000兆までです。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.percent.7.6.q">税込価格から税抜価格を出せますか？</dt>
+            <dd data-i18n="guide.percent.7.6.a">逆算する専用の機能はありません。税抜価格は「税込価格 ÷ 1.1」（軽減税率 8% なら ÷ 1.08）で求められます。反対に税抜価格から税込価格を出すときは、「割合」タブで 1,000 の 110% = 1,100 のように計算できます。</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">毎日の小さな作業をもっと簡単にする</p>
+      <p class="footer-links">
+        <a href="/privacy.html" data-privacy-link data-i18n="footer.privacy">プライバシーポリシー</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie 設定</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/calc.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/app.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

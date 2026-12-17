@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Date Calculator &amp; Business Day Counter | SMART TOOLS</title>
+  <meta name="description" content="Free date calculator: days between dates, days until or since a date, and business days excluding weekends and Japanese holidays. Nothing you enter is stored.">
+  <meta name="keywords" content="date calculator,days between dates,business day calculator,days until">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/days/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/days/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/days/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/days/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/days/">
+  <meta property="og:title" content="Date Calculator &amp; Business Day Counter | SMART TOOLS">
+  <meta property="og:description" content="Free date calculator: days between dates, days until or since a date, and business days excluding weekends and Japanese holidays. Nothing you enter is stored.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Date Calculator",
+        "url": "https://tools.quanteraonline.com/en/days/",
+        "description": "Free date calculator: days between dates, days until or since a date, and business days excluding weekends and Japanese holidays. Nothing you enter is stored.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tools.quanteraonline.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Date Calculator",
+            "item": "https://tools.quanteraonline.com/en/days/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/days/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/days/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="days">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-current="page">Days</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="Tools" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/en/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">Percentage</span>
+      </a>
+      <a class="tool-link" href="/en/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">Character Counter</span>
+      </a>
+      <a class="tool-link" href="/en/days/" data-tool-link="days" aria-current="page">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">Days</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-days" data-tool-panel="days" aria-labelledby="days-tool-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--days" aria-hidden="true">31</div>
+        <div>
+          <h1 id="days-tool-title" class="tool-title" data-i18n="days.title">Date Calculator</h1>
+          <p class="tool-desc" data-i18n="days.desc">Count days between dates, days until or since a date, and business days.</p>
+        </div>
+      </div>
+
+      <div class="tabs tabs--4" role="tablist" aria-label="Calculation type" data-i18n-aria="days.tabs" data-days-tablist>
+        <button type="button" class="tab" role="tab" id="days-tab-between" aria-controls="days-panel-between" aria-selected="true" data-i18n="days.tab.between">Between</button>
+        <button type="button" class="tab" role="tab" id="days-tab-until" aria-controls="days-panel-until" aria-selected="false" tabindex="-1" data-i18n="days.tab.until">Until</button>
+        <button type="button" class="tab" role="tab" id="days-tab-since" aria-controls="days-panel-since" aria-selected="false" tabindex="-1" data-i18n="days.tab.since">Since</button>
+        <button type="button" class="tab" role="tab" id="days-tab-business" aria-controls="days-panel-business" aria-selected="false" tabindex="-1" data-i18n="days.tab.business">Business</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="days-panel-between" aria-labelledby="days-tab-between">
+        <form class="calc-form" data-days="between" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="days.between.heading">Days between two dates</h2>
+          <p class="form-help" data-i18n="days.between.help">Pick a start and end date to count the days between them.</p>
+
+          <div class="fields">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-between-start" id="days-between-start-label" data-i18n="days.field.start">Start date</label>
+                <button type="button" class="date-today-btn" data-set-today="start" aria-describedby="days-between-start-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-between-start" name="start" type="date" aria-describedby="days-between-start-err">
+              </div>
+              <p class="field-error" id="days-between-start-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="days-between-end" id="days-between-end-label" data-i18n="days.field.end">End date</label>
+                <button type="button" class="date-today-btn" data-set-today="end" aria-describedby="days-between-end-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-between-end" name="end" type="date" aria-describedby="days-between-end-err">
+              </div>
+              <p class="field-error" id="days-between-end-err" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label" data-i18n="days.result">Result</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="days.placeholder">Pick dates and the result updates automatically</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">Copy result</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-until" aria-labelledby="days-tab-until" hidden>
+        <form class="calc-form" data-days="until" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="days.until.heading">How many days until a date?</h2>
+          <p class="form-help" data-i18n="days.until.help">Pick a target date to count the days left from today.</p>
+
+          <div class="fields fields--single">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-until-target" id="days-until-target-label" data-i18n="days.field.target">Target date</label>
+                <button type="button" class="date-today-btn" data-set-today="target" aria-describedby="days-until-target-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-until-target" name="target" type="date" aria-describedby="days-until-target-err">
+              </div>
+              <p class="field-error" id="days-until-target-err" role="alert"></p>
+            </div>
+          </div>
+          <p class="days-today"><span data-i18n="days.today">Today</span>: <time data-days-today></time></p>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label" data-i18n="days.result">Result</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="days.placeholder">Pick dates and the result updates automatically</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">Copy result</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-since" aria-labelledby="days-tab-since" hidden>
+        <form class="calc-form" data-days="since" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="days.since.heading">How many days since a date?</h2>
+          <p class="form-help" data-i18n="days.since.help">Pick a base date to count the days elapsed until today.</p>
+
+          <div class="fields fields--single">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-since-base" id="days-since-base-label" data-i18n="days.field.base">Base date</label>
+                <button type="button" class="date-today-btn" data-set-today="base" aria-describedby="days-since-base-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-since-base" name="base" type="date" aria-describedby="days-since-base-err">
+              </div>
+              <p class="field-error" id="days-since-base-err" role="alert"></p>
+            </div>
+          </div>
+          <p class="days-today"><span data-i18n="days.today">Today</span>: <time data-days-today></time></p>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label" data-i18n="days.result">Result</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="days.placeholder">Pick dates and the result updates automatically</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">Copy result</button>
+          </div>
+        </form>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="days-panel-business" aria-labelledby="days-tab-business" hidden>
+        <form class="calc-form" data-days="business" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="days.business.heading">Business days</h2>
+          <p class="form-help" data-i18n="days.business.help">Count the days from the start date to the end date (both included), excluding Saturdays and Sundays.</p>
+
+          <div class="fields">
+            <div class="field">
+              <div class="label-row">
+                <label for="days-business-start" id="days-business-start-label" data-i18n="days.field.start">Start date</label>
+                <button type="button" class="date-today-btn" data-set-today="start" aria-describedby="days-business-start-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-business-start" name="start" type="date" aria-describedby="days-business-start-err">
+              </div>
+              <p class="field-error" id="days-business-start-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <div class="label-row">
+                <label for="days-business-end" id="days-business-end-label" data-i18n="days.field.end">End date</label>
+                <button type="button" class="date-today-btn" data-set-today="end" aria-describedby="days-business-end-label" data-i18n="days.setToday">Today</button>
+              </div>
+              <div class="input-wrap">
+                <input id="days-business-end" name="end" type="date" aria-describedby="days-business-end-err">
+              </div>
+              <p class="field-error" id="days-business-end-err" role="alert"></p>
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="check">
+              <input type="checkbox" name="holidays" checked aria-describedby="days-business-holiday-help">
+              <span data-i18n="days.business.option">Also exclude Japanese public holidays</span>
+            </label>
+            <p class="option-help" id="days-business-holiday-help">
+              <span data-i18n="days.business.source">Holiday data: Japanese national holidays published by the Cabinet Office (incl. substitute holidays)</span>
+              <span class="nowrap">（<span data-i18n="days.business.range">covers</span> <span data-holiday-range>1970–2027</span>）</span>
+            </p>
+          </div>
+
+          <div class="actions actions--end">
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+
+          <div class="result" aria-live="polite" aria-atomic="true">
+            <p class="result-label" data-out="label" data-i18n="days.result">Result</p>
+            <p class="result-value" data-out="main">—</p>
+            <p class="result-formula" data-out="formula" data-i18n="days.placeholder">Pick dates and the result updates automatically</p>
+            <dl class="result-sub result-sub--rows" data-out="sub" hidden></dl>
+            <div class="result-warn" data-out="warn" hidden></div>
+            <div class="result-notes" data-out="notes" hidden></div>
+            <div class="result-holidays" data-out="holidays" hidden></div>
+            <button type="button" class="btn-copy" data-copy hidden data-i18n="btn.copy">Copy result</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="days">
+        <h2 class="info-title" data-i18n="about.title">Quick tips</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.days.between"><strong>Between:</strong> Jan 1 to Jan 31 is a difference of 30 days, or 31 days including both ends.</li>
+          <li data-i18n-html="about.days.relative"><strong>Until / Since:</strong> Today is not counted (tomorrow is “1 day to go”).</li>
+          <li data-i18n-html="about.days.business"><strong>Business days:</strong> Start and end dates are included; weekends (and holidays) are excluded.</li>
+        </ul>
+        <p class="info-note" data-i18n="about.days.note">Dates are calculated by year, month and day only, so time zones and daylight saving time never shift the result. “Today” is your device’s date.</p>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">Your input is never stored</span>
+        </h2>
+        <p data-i18n="privacy.body">All calculations and counts run entirely in your browser. Nothing you enter is sent to a server or saved on your device.</p>
+        <p class="info-note" data-i18n="privacy.analytics">Only if you accept cookies, we use Google Analytics to measure usage (such as which tool you used and the display language). Your input and results are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-days" aria-labelledby="guide-days-title">
+        <h2 class="guide-title" id="guide-days-title" data-i18n="guide.days.0">How to calculate days between dates, with examples</h2>
+        <p class="guide-lead" data-i18n="guide.days.1">Find the number of days between two dates, how many days are left until a deadline, how many days have passed since a date, or the number of business days excluding weekends and Japanese holidays.</p>
+        <h3 class="guide-heading" data-i18n="guide.days.2">How to use</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.days.3.0">Choose “Between”, “Until”, “Since” or “Business” in the tabs above.</li>
+          <li data-i18n="guide.days.3.1">Pick a date from the calendar or type it in. The “Today” button fills in today’s date.</li>
+          <li data-i18n="guide.days.3.2">The result appears automatically as soon as the dates are set; there is no calculate button.</li>
+          <li data-i18n="guide.days.3.3">In the “Business” tab, you can turn “Also exclude Japanese public holidays” on or off.</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.days.4">Examples</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.0.q">Jan 1, 2026 to Jan 31, 2026</dt>
+            <dd data-i18n-html="guide.days.5.0.a">A difference of <strong>30 days</strong>, or <strong>31 days</strong> including both dates</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.1.q">Apr 1, 2026 to Mar 31, 2027 (one fiscal year)</dt>
+            <dd data-i18n-html="guide.days.5.1.a">A difference of <strong>364 days</strong>, or <strong>365 days</strong> including both dates</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.2.q">Feb 1, 2028 to Mar 1, 2028 (leap year)</dt>
+            <dd data-i18n-html="guide.days.5.2.a">A difference of <strong>29 days</strong> — one more than the 28 days for the same period in 2026, because 2028 has Feb 29</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.3.q">Today is Dec 1 and the target date is Dec 25</dt>
+            <dd data-i18n-html="guide.days.5.3.a"><strong>24 days to go</strong> (today is not counted)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.4.q">The start date is Apr 1 and today is Apr 10</dt>
+            <dd data-i18n-html="guide.days.5.4.a"><strong>9 days ago</strong> (counting the start date as day 1, today is day 10)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.5.q">Business days from May 1 to May 31, 2026 (excluding holidays)</dt>
+            <dd data-i18n-html="guide.days.5.5.a"><strong>18 business days</strong> (31 days minus 10 weekend days and 3 weekday holidays on May 4, 5 and 6)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.days.5.6.q">Business days from Dec 28, 2026 to Jan 8, 2027 (excluding holidays)</dt>
+            <dd data-i18n-html="guide.days.5.6.a"><strong>9 business days</strong> (only New Year’s Day is a public holiday; Dec 29–31 count as weekdays)</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.days.6">Frequently asked questions</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.0.q">Are the start date and today included?</dt>
+            <dd data-i18n="guide.days.7.0.a">It depends on the calculation. “Between” shows both the difference (Jan 1 → Jan 2 is 1 day) and the count including both dates. “Until” and “Since” do not count today (if the target is tomorrow, it shows “1 day to go”). “Business” includes both the start and end dates.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.1.q">Are leap years taken into account?</dt>
+            <dd data-i18n="guide.days.7.1.a">Yes. Besides Feb 29 every four years, the calculator follows the rule that years divisible by 100 are not leap years unless they are divisible by 400 (2100 is not a leap year; 2000 was). Dates from Jan 1, 1000 to Dec 31, 9999 are supported.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.2.q">Are public holidays and substitute holidays excluded from business days?</dt>
+            <dd data-i18n="guide.days.7.2.a">With “Also exclude Japanese public holidays” turned on (the default), Japan’s national holidays published by the Cabinet Office are excluded, including substitute holidays and “citizens’ holidays”. Holidays falling on a weekend are not subtracted twice. With it off, only Saturdays and Sundays are excluded.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.3.q">Are holidays from 2028 onward supported?</dt>
+            <dd data-i18n="guide.days.7.3.a">The holiday data currently covers 1970 to 2027. The spring and autumn equinox holidays are officially set in February of the previous year, so years not yet announced are not included. If your period goes outside this range, a notice is shown and only weekends are excluded for that part.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.4.q">Can year-end holidays or company holidays be excluded?</dt>
+            <dd data-i18n="guide.days.7.4.a">No. Only Saturdays, Sundays and national holidays are excluded. Days off that are not public holidays, such as Dec 29–31 or Jan 2–3 in Japan, are counted as business days, so subtract them yourself if your company is closed.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.days.7.5.q">Can time zones or daylight saving time change the result?</dt>
+            <dd data-i18n="guide.days.7.5.a">No. Only the year, month and day are used, so the result is the same anywhere. “Today” in “Until” and “Since” is your device’s date.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Please enable JavaScript to use this tool.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/holidays-jp.js" defer></script>
+  <script src="/js/date-calc.js" defer></script>
+  <script src="/js/date-counter.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <!-- 旧 URL（/#days・/?lang=en など）を新しいページへ移動。描画・計測の前に実行する -->
+  <script src="/js/legacy-redirect.js"></script>
+  <title>Free Online Tools | Percentage Calculator, Character Counter &amp; Date Calculator</title>
+  <meta name="description" content="Free online tools: a percentage calculator, a character and word counter, and a date and business day calculator. No sign-up; your input stays in your browser.">
+  <meta name="keywords" content="free online tools,percentage calculator,character counter,word counter,date calculator">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/">
+  <meta property="og:title" content="Free Online Tools | Percentage Calculator, Character Counter &amp; Date Calculator">
+  <meta property="og:description" content="Free online tools: a percentage calculator, a character and word counter, and a date and business day calculator. No sign-up; your input stays in your browser.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "SMART TOOLS",
+    "url": "https://tools.quanteraonline.com/en/",
+    "inLanguage": "en",
+    "description": "Free online tools: a percentage calculator, a character and word counter, and a date and business day calculator. No sign-up; your input stays in your browser."
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-page="hub">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Free online everyday tools</p>
+      <h1 id="hero-title" class="hero-title" data-i18n-html="hero.title">Make everyday tasks<br class="br-sp"> a little easier.</h1>
+      <p class="hero-lead" data-i18n="hero.lead">No install, no sign-up. Simple tools that run right in your browser.</p>
+    </section>
+
+    <section class="tool-cards" aria-labelledby="tool-cards-title">
+      <h2 id="tool-cards-title" class="tool-cards-title">Choose a tool</h2>
+      <ul class="tool-card-list">
+        <li>
+          <a class="tool-card panel" href="/en/percent/" data-tool-card="percent">
+            <span class="tool-link-icon tool-card-icon" aria-hidden="true">%</span>
+            <span class="tool-card-body">
+              <span class="tool-card-title">Percentage</span>
+              <span class="tool-card-desc">Calculate percentages, discounts and percent change.</span>
+            </span>
+            <span class="tool-card-cta" aria-hidden="true">Open →</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card panel" href="/en/text-counter/" data-tool-card="text-counter">
+            <span class="tool-link-icon tool-link-icon--text tool-card-icon" aria-hidden="true">Aa</span>
+            <span class="tool-card-body">
+              <span class="tool-card-title">Character Counter</span>
+              <span class="tool-card-desc">Type or paste text to count characters and words in real time.</span>
+            </span>
+            <span class="tool-card-cta" aria-hidden="true">Open →</span>
+          </a>
+        </li>
+        <li>
+          <a class="tool-card panel" href="/en/days/" data-tool-card="days">
+            <span class="tool-link-icon tool-link-icon--days tool-card-icon" aria-hidden="true">31</span>
+            <span class="tool-card-body">
+              <span class="tool-card-title">Days</span>
+              <span class="tool-card-desc">Count days between dates, days until or since a date, and business days.</span>
+            </span>
+            <span class="tool-card-cta" aria-hidden="true">Open →</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="info-grid info-grid--single">
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">Your input is never stored</span>
+        </h2>
+        <p data-i18n="privacy.body">All calculations and counts run entirely in your browser. Nothing you enter is sent to a server or saved on your device.</p>
+        <p class="info-note" data-i18n="privacy.analytics">Only if you accept cookies, we use Google Analytics to measure usage (such as which tool you used and the display language). Your input and results are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">The tools use JavaScript for calculations. Even with JavaScript turned off, you can open each tool’s page from the list above.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+</body>
+</html>

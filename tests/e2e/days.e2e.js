@@ -4,7 +4,10 @@
 'use strict';
 const { chromium, devices } = require('playwright');
 const NOW = new Date('2026-12-14T23:59:30+09:00'); // 東京時間 2026-12-14(月) 23:59:30
-const { BASE_URL: URL, shot, createChecker } = require('./lib');
+const { BASE_URL, shot, createChecker } = require('./lib');
+const at = (p) => new globalThis.URL(p, BASE_URL).href;
+const URL = at('days/');          // 日数計算のページ（日本語）
+const URL_EN = at('en/days/');    // 英語
 const C = createChecker('days');
 const check = C.check;
 
@@ -18,7 +21,9 @@ const check = C.check;
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('request', (r) => requests.push(r.url()));
-  await page.goto(URL);
+  // トップページ（ツール一覧）のカードから移動
+  await page.goto(at(''));
+  await Promise.all([page.waitForURL(URL), page.click('[data-tool-card=days]')]);
   await page.waitForLoadState('networkidle');
   const reqAfterLoad = requests.length;
 
@@ -33,11 +38,11 @@ const check = C.check;
 
   // --- ツール切り替え ---
   check('3 nav links', (await page.$$('[data-tool-link]')).length === 3);
-  await page.click('[data-tool-link=days]');
-  check('days tool visible', await page.isVisible('#tool-days') && !(await page.isVisible('#tool-percent')) && !(await page.isVisible('#tool-text-counter')));
-  check('hash #days', page.url().endsWith('#days'));
-  check('title ja', (await page.title()).startsWith('日数計算'), await page.title());
-  check('info panel days', await page.isVisible('[data-tool-info=days]') && !(await page.isVisible('[data-tool-info=percent]')));
+  check('days link current', (await page.getAttribute('[data-tool-link=days]', 'aria-current')) === 'page');
+  check('days tool visible (only this tool)', await page.isVisible('#tool-days') && (await page.$$('#tool-percent, #tool-text-counter')).length === 0);
+  check('title ja', (await page.title()) === '日付計算・日数計算（期間・あと何日・営業日）｜SMART TOOLS', await page.title());
+  check('info panel days', await page.isVisible('[data-tool-info=days]') && (await page.$$('[data-tool-info=percent]')).length === 0);
+  check('holiday data loaded on this page', (await page.$$eval('script[src]', (e) => e.map((x) => x.getAttribute('src')))).includes('/js/holidays-jp.js'));
   check('placeholder before input', (await main('between')) === '—' && (await formula('between')).includes('自動で計算'));
   check('no error before touching', (await err('days-between-start')) === '');
 
@@ -177,13 +182,20 @@ const check = C.check;
   await page.waitForTimeout(50);
   check('D reset (checkbox back to checked)', (await page.inputValue('#days-business-start')) === '' && await page.isChecked(`${P('business')} input[name=holidays]`) && (await main('business')) === '—');
 
-  // --- 英語切り替え ---
-  await set('days-business-start', '2026-05-01'); await set('days-business-end', '2026-05-31');
-  await page.click('.lang-btn[data-lang=en]');
-  check('EN title', (await page.title()).startsWith('Date & Business Day Calculator'), await page.title());
+  // --- 保存・通信なし（ページ内の操作） ---
+  const storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
+  check('no storage', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
+  check('no network after load', requests.length === reqAfterLoad, requests.slice(reqAfterLoad));
+
+  // --- 英語のページへ移動 ---
+  await Promise.all([page.waitForURL(URL_EN), page.click('.lang-switch a[hreflang=en]')]);
+  check('EN title', (await page.title()) === 'Date Calculator & Business Day Counter | SMART TOOLS', await page.title());
   check('EN heading', (await page.textContent('#days-tool-title')) === 'Date Calculator');
   check('EN nav', (await page.textContent('[data-tool-link=days]')).includes('Days'));
   check('EN tabs', (await page.textContent('#days-tab-business')) === 'Business');
+  check('EN placeholder before input', (await formula('between')) === 'Pick dates and the result updates automatically', await formula('between'));
+  await page.click('#days-tab-business');
+  await set('days-business-start', '2026-05-01'); await set('days-business-end', '2026-05-31');
   check('EN business result', (await main('business')) === '18 business days', await main('business'));
   check('EN date format', (await formula('business')) === 'Fri, May 1, 2026 → Sun, May 31, 2026', await formula('business'));
   check('EN holiday names', (await page.textContent(`${P('business')} [data-out=holidays]`)).includes('Greenery Day'));
@@ -193,39 +205,35 @@ const check = C.check;
   await set('days-between-end', '2026-01-31');
   check('EN plural + inclusive', (await main('between')) === '30 days' && (await sub('between')).includes('31 days'), await sub('between'));
   await page.click('#days-tab-until');
+  await set('days-until-target', '2026-12-31');
   check('EN until', (await main('until')) === '16 days to go', await main('until'));
   await page.fill('#days-until-target', '');
   await page.dispatchEvent('#days-until-target', 'change');
   check('EN error', (await err('days-until-target')) === 'Please select a date.', await err('days-until-target'));
-  check('url keeps lang & hash', page.url().includes('lang=en') && page.url().endsWith('#days'), page.url());
   await page.screenshot({ path: shot('days-desktop-en.png'), fullPage: true });
-  await page.click('.lang-btn[data-lang=ja]');
-  check('back to JA', (await main('between')) === '30日' && (await err('days-until-target')) === '日付を選択してください。');
+  await Promise.all([page.waitForURL(URL), page.click('.lang-switch a[hreflang=ja]')]);
+  check('back to JA page', (await page.textContent('#days-tool-title')) === '日数計算' && (await formula('between')).includes('自動で計算'));
 
-  // --- 既存ツールが壊れていないこと ---
-  await page.click('[data-tool-link=percent]');
+  // --- 他のツールのページも動くこと ---
+  await Promise.all([page.waitForURL(at('percent/')), page.click('[data-tool-link=percent]')]);
   await page.fill('#percent-value', '1000'); await page.fill('#percent-rate', '20'); await page.press('#percent-rate', 'Enter');
   check('percent still works', (await page.textContent('#panel-percent [data-out="main"]')) === '200');
   await page.click('#tab-change');
   check('percent tabs still work', await page.isVisible('#panel-change'));
-  await page.click('[data-tool-link=text-counter]');
+  await Promise.all([page.waitForURL(at('text-counter/')), page.click('[data-tool-link=text-counter]')]);
   await page.fill('#text-input', 'Hello 👋');
   await page.waitForTimeout(50);
   check('text counter still works', (await page.textContent('[data-count=chars]')) === '7');
-  await page.click('[data-tool-link=days]');
-  check('days state kept', (await main('between')) === '30日');
-
-  // --- 保存・通信なし ---
-  const storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
-  check('no storage', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
-  check('no network after load', requests.length === reqAfterLoad, requests.slice(reqAfterLoad));
+  await Promise.all([page.waitForURL(URL), page.click('[data-tool-link=days]')]);
+  check('days page again', await page.isVisible('#tool-days'));
 
   // --- 直リンク & 別タイムゾーン ---
   const ctxLA = await browser.newContext({ locale: 'en-US', timezoneId: 'America/Los_Angeles' });
   await ctxLA.clock.install({ time: new Date('2026-12-14T07:30:00Z') }); // LA では 12/13 23:30
   const pLA = await ctxLA.newPage();
-  await pLA.goto(URL + '#days');
-  check('direct #days', await pLA.isVisible('#tool-days'));
+  await pLA.goto(at('?lang=en#days'));
+  await pLA.waitForURL(URL_EN);
+  check('old URL ?lang=en#days -> /en/days/', await pLA.isVisible('#tool-days') && pLA.url() === URL_EN, pLA.url());
   check('LA today = Dec 13', (await pLA.textContent('#days-panel-until [data-days-today]')) === 'Sun, Dec 13, 2026', await pLA.textContent('#days-panel-until [data-days-today]'));
   await pLA.click('#days-tab-between');
   await pLA.fill('#days-between-start', '2026-03-01'); await pLA.fill('#days-between-end', '2026-11-30'); // DST をまたぐ
@@ -237,7 +245,7 @@ const check = C.check;
     await mctx.clock.install({ time: NOW });
     const mp = await mctx.newPage();
     mp.on('pageerror', (e) => errors.push(dev + ' ' + e.message));
-    await mp.goto(URL + '#days');
+    await mp.goto(URL);
     await mp.click('#days-tab-business');
     await mp.fill('#days-business-start', '2026-05-01');
     await mp.fill('#days-business-end', '2026-05-31');
@@ -257,7 +265,7 @@ const check = C.check;
   const dctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 1000 } });
   await dctx.clock.install({ time: NOW });
   const dp = await dctx.newPage();
-  await dp.goto(URL + '#days');
+  await dp.goto(URL);
   await dp.fill('#days-between-start', '2026-01-01'); await dp.fill('#days-between-end', '2026-01-31');
   await dp.waitForTimeout(600);
   await dp.screenshot({ path: shot('days-desktop-ja.png'), fullPage: true });

@@ -12,7 +12,10 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const PAGES = ['index.html', 'privacy.html', 'privacy-en.html'];
+const SITE_PAGES = ['index.html', 'percent/index.html', 'text-counter/index.html', 'days/index.html',
+  'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html'];
+const PAGES = SITE_PAGES.concat(['privacy.html', 'privacy-en.html']);
+const deferred = (html) => [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1].replace(/^\//, ''));
 const csp = (html) => (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
 
 test('CSP は全ページ同じで、外部は Google アナリティクスだけ', () => {
@@ -32,8 +35,11 @@ test('HTML に Google のタグを直接書かず、consent.js → analytics.js 
   PAGES.forEach((p) => {
     const html = read(p);
     assert.ok(!/googletagmanager\.com\/gtag/.test(html), p + ': gtag.js は同意後に JS から読み込む');
-    const srcs = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]);
+    const srcs = deferred(html);
     assert.deepStrictEqual(srcs.slice(0, 2), ['js/consent.js', 'js/analytics.js'], p);
+    // defer なしのスクリプトは、トップページの旧 URL の移動（js/legacy-redirect.js）だけ
+    const sync = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+    assert.deepStrictEqual(sync, /^(en\/)?index\.html$/.test(p) ? ['/js/legacy-redirect.js'] : [], p);
     // インラインスクリプトは構造化データ（JSON-LD）のみ
     const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>/g)].map((m) => m[1]);
     inline.forEach((attrs) => assert.match(attrs, /type="application\/ld\+json"/, p));
@@ -55,10 +61,39 @@ test('測定 ID と、送信する値が固定の一覧であること', () => {
   assert.match(js, /ad_storage: 'denied'/);
 });
 
+test('ページごとの読み込み：ツールのページは tools-nav.js（tool_view を 1 回通知）を読み込み、トップページは読み込まない', () => {
+  const expected = {
+    hub: ['js/consent.js', 'js/analytics.js', 'js/lang-links.js'],
+    percent: ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/app.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    'text-counter': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/text-count.js', 'js/text-counter.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    days: ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/holidays-jp.js', 'js/date-calc.js', 'js/date-counter.js', 'js/lang-links.js', 'js/tools-nav.js']
+  };
+  SITE_PAGES.forEach((p) => {
+    const html = read(p);
+    const m = p.match(/^(?:en\/)?(?:([a-z-]+)\/)?index\.html$/);
+    const kind = m[1] || 'hub';
+    assert.deepStrictEqual(deferred(html), expected[kind], p);
+    if (kind === 'hub') assert.doesNotMatch(html, /data-tool-page=/, p);
+    else assert.match(html, new RegExp('<main [^>]*data-tool-page="' + kind + '"'), p);
+    // 言語の切り替えは相手の言語の同じページへの通常のリンク（JavaScript なしでも移動できる）
+    const other = p.startsWith('en/') ? p.replace(/^en\//, '') : 'en/' + p;
+    const href = '/' + other.replace(/index\.html$/, '');
+    assert.ok(html.includes('<a class="lang-btn" href="' + href + '" lang="' + (p.startsWith('en/') ? 'ja' : 'en') + '"'), p + ' -> ' + href);
+  });
+  // tools-nav.js は smart:toolview をページを開いたときの 1 か所だけで通知する
+  assert.strictEqual((read('js/tools-nav.js').match(/new CustomEvent\('smart:toolview'/g) || []).length, 1);
+  // 言語の切り替えの通知は lang-links.js だけ（byUser: true は 1 か所）
+  assert.strictEqual((read('js/lang-links.js').match(/byUser: true \}/g) || []).length, 1);
+  ['js/app.js', 'js/tools-nav.js', 'js/text-counter.js', 'js/date-counter.js'].forEach((f) => assert.doesNotMatch(read(f), /byUser: true|smart:langchange', \{/, f));
+  // 旧 URL から移動中のページでは計測を始めない
+  assert.match(read('js/analytics.js'), /if \(window\.SmartRedirecting\) return;/);
+  assert.match(read('js/legacy-redirect.js'), /window\.SmartRedirecting = true;[\s\S]*location\.replace\(/);
+});
+
 test('各画面からの通知に入力値・結果を含めない', () => {
-  ['js/app.js', 'js/text-counter.js', 'js/date-counter.js', 'js/tools-nav.js'].forEach((f) => {
+  ['js/app.js', 'js/text-counter.js', 'js/date-counter.js', 'js/tools-nav.js', 'js/lang-links.js'].forEach((f) => {
     const js = read(f);
-    const calls = [...js.matchAll(/new CustomEvent\('smart:(toolview|tooluse)', \{([\s\S]*?)\}\)\)/g)].map((m) => m[2]);
+    const calls = [...js.matchAll(/new CustomEvent\('smart:(toolview|tooluse|langchange)', \{([\s\S]*?)\}\)\)/g)].map((m) => m[2]);
     assert.ok(calls.length > 0, f);
     calls.forEach((c) => assert.ok(!/\.value\b|values|result|\.view\b|input\.|textContent/.test(c), f + ': ' + c));
   });
@@ -139,7 +174,7 @@ test('プライバシーポリシー：日英で構成・リンク・問い合�
       li: (a.match(/<li>/g) || []).length,
       consent: (a.match(/data-consent-(accept|reject|state)/g) || []).join(),
       // 外部リンクは言語パラメータ（hl）以外が同じ
-      links: [...a.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/\?hl=(ja|en)$/, '').replace(/^\.\/(\?lang=en)?$/, './'))
+      links: [...a.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/\?hl=(ja|en)$/, '').replace(/^\/(en\/)?$/, '/'))
     };
   };
   assert.deepStrictEqual(shape(en), shape(ja));

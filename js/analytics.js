@@ -8,7 +8,7 @@
  * - 各ツールの画面は次のイベントを document に通知するだけで、GA4 のことは知りません。
  *     smart:toolview  { tool }                        … ツールを表示した
  *     smart:tooluse   { tool, mode?, action?, settle? } … 計算・操作が成功した
- *     smart:langchange { lang, previous, byUser }     … 言語が変わった（app.js）
+ *     smart:langchange { lang, previous, byUser }     … 言語を切り替えた（js/lang-links.js）
  */
 (function () {
   'use strict';
@@ -152,6 +152,8 @@
 
   // 他のスクリプトが言語と表示中のツールを決めた後（defer の実行後）に開始する
   document.addEventListener('DOMContentLoaded', function () {
+    // 旧 URL から新しいページへ移動している最中は計測しない（移動先のページで1回だけ計測する）
+    if (window.SmartRedirecting) return;
     var initial = window.SmartConsent ? window.SmartConsent.get() : null;
     if (initial === 'granted') start();
     else if (initial === 'denied') deleteCookies();
