@@ -914,6 +914,15 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-items div { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; }
 .policy-items dt { flex: 0 0 13em; color: var(--text); font-weight: 600; }
 .policy-items dd { flex: 1 1 20em; }
+.policy-summary {
+  margin: 18px 0 8px;
+  padding: 14px 18px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(34, 211, 238, 0.05);
+}
+.policy-summary-title { font-weight: 700; color: var(--text); }
+.policy-summary ul { margin-bottom: 0; }
 .policy-back { margin-top: 32px; }
 
 /* ---------- Cookie の同意 ---------- */

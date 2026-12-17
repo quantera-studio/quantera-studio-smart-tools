@@ -453,8 +453,8 @@ function parseHits(raw) {
     check(`policy ${lang}: one h1 first, no skipped levels`, h[0] === 1 && h.filter((x) => x === 1).length === 1 && h.every((x, i) => i === 0 || x <= h[i - 1] + 1), h);
     const body = await page.innerText('main');
     const must = lang === 'ja'
-      ? ['Google アナリティクス', '_ga_1TCVMQ1HCW', '送信しない情報', '同意しない', 'localStorage', '12 か月', 'お問い合わせ', '運営者', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com', '運営者の氏名・住所', '遅滞なく回答', '苦情の申出先']
-      : ['Google Analytics', '_ga_1TCVMQ1HCW', 'never sent', 'Decline', 'localStorage', '12 months', 'Contact', 'Operator', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com', 'Operator’s name and address', 'without delay', 'Complaints'];
+      ? ['Google アナリティクス', '_ga_1TCVMQ1HCW', '送信しない情報', '同意しない', 'smart_tools_consent', '12 か月', 'お問い合わせ', '運営者', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com', '運営者の氏名・住所', '遅滞なく回答', '苦情の申出先']
+      : ['Google Analytics', '_ga_1TCVMQ1HCW', 'never sent', 'Decline', 'smart_tools_consent', '12 months', 'Contact', 'Operator', 'QUANTERA SMART TOOLS', 'support@quanteraonline.com', 'Operator’s name and address', 'without delay', 'Complaints'];
     const missing = must.filter((m) => !body.includes(m));
     check(`policy ${lang}: key content present`, missing.length === 0, missing);
     const emails = [...new Set((await page.content()).match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) || [])];

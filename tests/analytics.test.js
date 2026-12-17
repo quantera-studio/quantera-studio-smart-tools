@@ -94,16 +94,55 @@ test('プライバシーポリシー：日英の制定日が一致する', () =>
 
 test('プライバシーポリシー：保有個人データに関する事項（氏名・住所は求めに応じて回答）を日英に記載', () => {
   const items = {
-    'privacy.html': ['利用目的', '運営者の氏名・住所', '遅滞なく回答', '開示等のご請求', '安全管理のために講じた措置', '苦情の申出先'],
-    'privacy-en.html': ['Purpose of use', 'Operator’s name and address', 'without delay', 'Requests for disclosure', 'Security measures', 'Complaints']
+    'privacy.html': ['利用目的', '保管・管理', '第三者への提供', '運営者の氏名・住所', '遅滞なく回答', '開示等のご請求', '安全管理のために講じた措置', '苦情の申出先'],
+    'privacy-en.html': ['Purpose of use', 'Storage and management', 'Provision to third parties', 'Operator’s name and address', 'without delay', 'Requests for disclosure', 'Security measures', 'Complaints']
   };
   for (const [f, words] of Object.entries(items)) {
     const h = read(f);
     const sec = h.slice(h.indexOf('id="personal-data"'), h.indexOf('<h2', h.indexOf('id="personal-data"') + 1));
-    assert.ok(sec.length > 100, f + ': 5 章がある');
+    assert.ok(sec.length > 100, f + ': 保有個人データの章がある');
     words.forEach((w) => assert.ok(sec.includes(w), f + ': ' + w));
     // 見出し番号が 1 から連番
     const nums = [...h.matchAll(/<h2[^>]*>(\d+)\./g)].map((m) => +m[1]);
     assert.deepStrictEqual(nums, nums.map((_, i) => i + 1), f);
   }
+});
+
+test('プライバシーポリシー：日英で構成・リンク・問い合わせ先が一致する', () => {
+  const ja = read('privacy.html');
+  const en = read('privacy-en.html');
+  const article = (h) => h.slice(h.indexOf('<article'), h.indexOf('</article>'));
+  const shape = (h) => {
+    const a = article(h);
+    return {
+      h2: [...a.matchAll(/<h2([^>]*)>(\d+)\./g)].map((m) => m[2] + m[1]),
+      h3: (a.match(/<h3/g) || []).length,
+      dt: (a.match(/<dt>/g) || []).length,
+      li: (a.match(/<li>/g) || []).length,
+      consent: (a.match(/data-consent-(accept|reject|state)/g) || []).join(),
+      // 外部リンクは言語パラメータ（hl）以外が同じ
+      links: [...a.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/\?hl=(ja|en)$/, '').replace(/^\.\/(\?lang=en)?$/, './'))
+    };
+  };
+  assert.deepStrictEqual(shape(en), shape(ja));
+  const nums = shape(ja).h2.map((x) => parseInt(x, 10));
+  assert.deepStrictEqual(nums, nums.map((_, i) => i + 1), '章番号が 1 から連番');
+  // 外部リンクは https の公式ページのみ、問い合わせ先は mailto の 1 種類
+  const ext = shape(ja).links.filter((l) => /^(https?|mailto):/.test(l));
+  assert.deepStrictEqual([...new Set(ext)].sort(), [
+    'https://policies.google.com/privacy', 'https://policies.google.com/technologies/partner-sites', 'https://tools.google.com/dlpage/gaoptout', 'mailto:support@quanteraonline.com'
+  ]);
+});
+
+test('プライバシーポリシー：保存する情報（Cookie・ローカルストレージ）が実装と一致する', () => {
+  const key = read('js/consent.js').match(/var KEY = '([^']+)'/)[1];
+  const id = read('js/analytics.js').match(/MEASUREMENT_ID = 'G-([A-Z0-9]+)'/)[1];
+  ['privacy.html', 'privacy-en.html'].forEach((f) => {
+    const h = read(f);
+    const sec = h.slice(h.indexOf('id="storage"'), h.indexOf('<h2', h.indexOf('id="storage"') + 1));
+    assert.ok(sec.includes('<code>' + key + '</code>'), f + ': ' + key);
+    assert.ok(sec.includes('<code>_ga</code>') && sec.includes('<code>_ga_' + id + '</code>'), f);
+  });
+  // consent.js の再確認期間（365 日）とポリシーの「12 か月」
+  assert.match(read('js/consent.js'), /var MAX_AGE_MS = 365 \* 24/);
 });
