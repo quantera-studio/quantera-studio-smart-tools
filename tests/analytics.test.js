@@ -91,3 +91,19 @@ test('プライバシーポリシー：日英の制定日が一致する', () =>
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   assert.deepStrictEqual([+ja[1], +ja[2], +ja[3]], [+en[3], months.indexOf(en[1]) + 1, +en[2]]);
 });
+
+test('プライバシーポリシー：保有個人データに関する事項（氏名・住所は求めに応じて回答）を日英に記載', () => {
+  const items = {
+    'privacy.html': ['利用目的', '運営者の氏名・住所', '遅滞なく回答', '開示等のご請求', '安全管理のために講じた措置', '苦情の申出先'],
+    'privacy-en.html': ['Purpose of use', 'Operator’s name and address', 'without delay', 'Requests for disclosure', 'Security measures', 'Complaints']
+  };
+  for (const [f, words] of Object.entries(items)) {
+    const h = read(f);
+    const sec = h.slice(h.indexOf('id="personal-data"'), h.indexOf('<h2', h.indexOf('id="personal-data"') + 1));
+    assert.ok(sec.length > 100, f + ': 5 章がある');
+    words.forEach((w) => assert.ok(sec.includes(w), f + ': ' + w));
+    // 見出し番号が 1 から連番
+    const nums = [...h.matchAll(/<h2[^>]*>(\d+)\./g)].map((m) => +m[1]);
+    assert.deepStrictEqual(nums, nums.map((_, i) => i + 1), f);
+  }
+});

@@ -910,6 +910,10 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .policy-contact div { display: flex; flex-wrap: wrap; gap: 0 12px; }
 .policy-contact dt { min-width: 8em; color: var(--text-dim); }
 .policy-contact dd { color: var(--text); }
+.policy-items { margin: 12px 0; }
+.policy-items div { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; }
+.policy-items dt { flex: 0 0 13em; color: var(--text); font-weight: 600; }
+.policy-items dd { flex: 1 1 20em; }
 .policy-back { margin-top: 32px; }
 
 /* ---------- Cookie の同意 ---------- */
