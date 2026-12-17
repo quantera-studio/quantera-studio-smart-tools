@@ -52,11 +52,24 @@
 - 収録範囲外（1969 年以前・2028 年以降）を含む期間では、**その期間の祝日は除外していない** ことを画面に表示します。祝日除外をオフにした場合も同様に表示します。
 - 年末年始休暇や会社独自の休日は除外しません。
 
-以前の URL（1 ページの中で切り替えていたときの `/#text-counter`・`/#days`・`/?lang=en` など）で開くと、対応する新しいページへ自動で移動します（`js/legacy-redirect.js`。例：`/?lang=en#days` → `/en/days/`）。
+### 以前の URL からの移動
+
+以前は 1 ページ（`/`）の中でツールと言語を切り替えていました。現在はツール・言語ごとに別のページなので、`#percent` などでツールを切り替える仕組みはありません。以前の URL で開くと、トップページ（`/`・`/en/`）で読み込む `js/legacy-redirect.js` が対応する新しいページへ移動します。
+
+| 以前の URL | 移動先 |
+| --- | --- |
+| `/#percent`・`/#text-counter`・`/#days` | `/percent/`・`/text-counter/`・`/days/` |
+| `/#guide-percent`・`/#guide-text`・`/#guide-days` | 各ツールのページの同じ見出し（例：`/days/#guide-days`） |
+| `/?lang=en`（`#…` との組み合わせを含む） | `/en/` 以下の同じページ（例：`/?lang=en#days` → `/en/days/`） |
+| `/?lang=ja` | `/` 以下の同じページ |
+
+- `location.replace` で移動するので、履歴は増えません（「戻る」で以前の URL に戻りません）。`lang` 以外のクエリはそのまま引き継ぎます。
+- 移動するページではアクセス解析を開始しません。page_view と tool_view は移動先のページで 1 回ずつだけ送ります。
+- 移動は JavaScript で行います（`#…` の部分はサーバーに送られず、GitHub Pages ではサーバー側の 301 リダイレクトも設定できないため）。JavaScript が無効の場合はトップページがそのまま表示され、各ツールへのリンクから移動できます。
 
 ## 特長
 
-- 日本語 / 英語は別のページ（`/…` と `/en/…`）。ヘッダーの「日本語 / EN」は相手の言語の同じページへのリンク（ブラウザの言語設定による自動切り替えはしません）
+- 日本語 / 英語は別のページ（`/…` と `/en/…`）。ヘッダーの「日本語 / EN」は相手の言語の同じページへの通常のリンクです。ブラウザの言語設定による自動切り替えはしません。言語を切り替えると別のページを開くため、入力中の内容は引き継がれません
 - 入力チェック（未入力・数値以外・割引率 0〜100 の範囲外・変更前が 0 など）
 - 小数・負の数・全角数字・「1,000」のようなカンマ区切りに対応
 - Enter キーで計算、リセットボタン、結果のコピー（割合計算）
@@ -77,13 +90,14 @@
 
 | イベント | いつ | パラメータ |
 | --- | --- | --- |
-| `page_view` | ページごとに、同意後（または同意済みで開いたとき）に 1 回（gtag の config による自動送信。旧 URL から移動するトップページでは送らない） | GA 標準 |
-| `tool_view` | ツールのページを開いたときに 1 回（トップページでは送らない） | `tool_name`（`percent` / `text_counter` / `days`）、`site_language` |
+| `page_view` | 8 ページとプライバシーポリシーのそれぞれで、同意後（または同意済みで開いたとき）に 1 回。gtag の config による自動送信で、撤回後に再同意しても同じページでは再送しない。以前の URL から移動する途中のページでは送らない | GA 標準 |
+| `tool_view` | ツールのページ（`/percent/` など 6 ページ）を開いたときに 1 回。トップページ（`/`・`/en/`）とプライバシーポリシーでは送らない | `tool_name`（`percent` / `text_counter` / `days`）、`site_language` |
 | `tool_use` | 計算が成功したとき・文字数カウントの入力開始 / コピー / クリア（同じ操作は 1 秒以内なら 1 回。日数計算は入力が落ち着いてから 1 回） | `tool_name`、`tool_mode`（`percent` / `discount` / `change` / `between` / `until` / `since` / `business`）または `action`（`input` / `copy` / `clear`）、`site_language` |
-| `language_change` | ヘッダーの言語のリンクで、もう一方の言語のページへ移動する直前（ページを離れるときにまとめて送信される） | `site_language`（切替後）、`previous_language` |
+| `language_change` | ヘッダーの言語のリンクを押して、もう一方の言語のページへ移動する直前に 1 回。送信は移動元のページを離れるときにまとめて行われる。移動先では、そのページの page_view・tool_view を通常どおり送る。新しいタブで開いた場合・表示中の言語のリンクでは送らない | `site_language`（切替後）、`previous_language` |
 
 - 各ツールの画面は `smart:toolview`（`js/tools-nav.js`）/ `smart:tooluse` / `smart:langchange`（`js/lang-links.js`）を document に通知するだけで、GA4 のことは知りません。新しいツールを追加したら `js/analytics.js` の `TOOL_NAMES`（必要なら `MODES`）にも追加してください。
-- GA4 の管理画面の推奨設定：データストリームの拡張計測で「ブラウザの履歴イベントに基づくページの変更」をオフ（ページ内で URL が変わったときにページビューが重複しないように）、「フォームの操作」もオフ（フォーム名・欄の名前が送られるため）。カスタムディメンション（イベントスコープ）に `tool_name` / `tool_mode` / `action` / `site_language` / `previous_language` を登録するとレポートで使えます。
+- 「戻る」でキャッシュから復元されたページでは、解析上の言語をそのページの言語に戻します（`js/lang-links.js`）。
+- GA4 の管理画面の推奨設定：データストリームの拡張計測で「ブラウザの履歴イベントに基づくページの変更」をオフ（現在はページ内で URL を書き換えませんが、ページビューの重複を確実に防ぐため）、「フォームの操作」もオフ（フォーム名・欄の名前が送られるため）。カスタムディメンション（イベントスコープ）に `tool_name` / `tool_mode` / `action` / `site_language` / `previous_language` を登録するとレポートで使えます。
 
 ## ファイル構成
 
@@ -115,7 +129,9 @@ smart-tools/
 ├── tests/calc.test.js  … 割合計算のテスト
 ├── tests/text-count.test.js … 文字数カウントのテスト
 ├── tests/date-calc.test.js  … 日数計算・祝日データのテスト
-├── tests/analytics.test.js  … アクセス解析・同意まわりの静的チェック（CSP・読み込み順・測定 ID）
+├── tests/seo.test.js        … 8 ページの title・description・canonical・hreflang・構造化データ・sitemap の静的チェック（生成済みページが最新かも確認）
+├── tests/content.test.js    … 使い方ガイド・FAQ・画面の文言が i18n.js と一致すること、計算例の数値の照合
+├── tests/analytics.test.js  … アクセス解析・同意まわりの静的チェック（CSP・読み込み順・測定 ID・ページごとのスクリプト）
 ├── tests/jp-holiday-rules.js … テスト用：祝日法の規則から祝日を算出（照合用）
 ├── tests/e2e/          … 実ブラウザ（Playwright）による画面操作テスト
 ├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
@@ -197,7 +213,7 @@ GitHub Pages を使うと、無料でこのサイトをインターネットに�
    （見つからない場合は **Add file** → **Upload files**）
 2. この `smart-tools` フォルダの **中身** をすべて選んで、画面にドラッグ＆ドロップします。
    - `index.html` がリポジトリの一番上の階層に来るようにしてください（フォルダごと入れて `smart-tools/index.html` にならないよう注意）。
-   - `css` `js` `assets` `tests` のフォルダもそのままドラッグすれば中身ごとアップロードされます。
+   - `css` `js` `assets` `percent` `text-counter` `days` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
    - `.nojekyll` は「隠しファイル」なので見えない場合があります。
      Mac は Finder で `Command + Shift + .`、Windows はエクスプローラーの「表示」→「隠しファイル」で表示できます。
      アップロードできなくてもこのサイトは動作します。
@@ -237,12 +253,7 @@ git push -u origin main
 
 ### 公開後にやるとよいこと（任意・SEO）
 
-公開 URL が決まったら、`index.html` の `<head>` 内に次の行を追加すると検索エンジンに正しい URL が伝わります（`ユーザー名` は自分のものに置き換え）。
-
-```html
-<link rel="canonical" href="https://ユーザー名.github.io/smart-tools/">
-<meta property="og:url" content="https://ユーザー名.github.io/smart-tools/">
-```
+各ページの canonical・hreflang・og:url と `sitemap.xml` は、`src/site.js` の `ORIGIN`（現在は `https://tools.quanteraonline.com`）をもとに `npm run build` で生成しています。公開する URL を変える場合は `ORIGIN` と `robots.txt` のサイトマップの場所を変更して、`npm run build` を実行してください（ページを直接編集しない）。
 
 さらに [Google Search Console](https://search.google.com/search-console) にサイトを登録すると、検索結果に表示されやすくなります。
 
@@ -250,22 +261,22 @@ git push -u origin main
 
 ## 使い方ガイド・FAQ（SEO コンテンツ）
 
-- ツールの下にある「使い方・計算例・よくある質問」は、`index.html`（日本語。JavaScript 無しでも表示される本文）と `js/i18n.js` の `guide.*`（日本語・英語）に同じ文章があります。文章を直すときは両方を同じ内容にしてください（`tests/content.test.js` が一致を確認します）。
+- 各ツールのページの下にある「使い方・計算例・よくある質問」は、`src/partials/guide-*.tpl`（日本語の部品）と `js/i18n.js` の `guide.*`（日本語・英語）に同じ文章があります。文章を直すときは両方を同じ内容にして `npm run build` を実行してください。日本語・英語のページには生成時に文章が入るので、JavaScript 無しでも表示されます（部品と `js/i18n.js` の日本語が違うと生成がエラーになり、`tests/content.test.js` も一致を確認します）。
 - 計算例や FAQ に書いた数値は、`tests/content.test.js` が実際の計算ロジックで再計算して照合します。仕様を変えたら文章も更新してください。
 - FAQ は開閉式（`<details>`）にせず、常に表示しています。閉じた `<details>` があると、長文を入力したときの全選択・削除が極端に遅くなることを確認したためです。
 
 ## サイトマップと Google Search Console
 
-- `sitemap.xml` には公開中のページ（現在はツールのページ https://tools.quanteraonline.com/ と、プライバシーポリシー `privacy.html`・`privacy-en.html` の 3 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
+- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは公開中の 10 ページです：日本語・英語の 8 ページ（`/`・`/percent/`・`/text-counter/`・`/days/` と `/en/` 以下の同じページ。それぞれもう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 
 ## 新しいツールを追加するには（開発者向け）
 
 - 計算処理は `js/calc.js` に「入力 → 結果」の関数として追加し、`tests/` にテストを追加します。
-- 画面の文言は `js/i18n.js` の `ja` と `en` の両方に同じキーで追加し、HTML 側で `data-i18n="キー"` を指定します。
-- 割合計算に計算の種類を足す場合は、`<form data-calc="種類">` を追加し、`js/app.js` の `CALCS` に定義を追加すると、バリデーション・Enter キー・リセット・結果表示が共通の仕組みで動きます。
-- 新しいツールを追加する場合は、`index.html` に `data-tool-panel="ID"` のセクションと `data-tool-link="ID"` の切り替えボタンを追加し、`js/tools-nav.js` の `TOOLS` に 1 行追加します。言語が切り替わると `smart:langchange` イベントが発生するので、文言を JS で設定する場合はこれを受け取って更新してください。
+- 画面の文言は `js/i18n.js` の `ja` と `en` の両方に同じキーで追加し、`src/partials/*.tpl` 側で `data-i18n="キー"`（タグを含む場合は `data-i18n-html`、aria-label は `data-i18n-aria`、placeholder は `data-i18n-placeholder`）を指定します。英語のページの文言は `npm run build` のときに入ります。
+- 割合計算に計算の種類を足す場合は、`src/partials/tool-percent.tpl` に `<form data-calc="種類">` を追加し、`js/app.js` の `CALCS` に定義を追加すると、バリデーション・Enter キー・リセット・結果表示が共通の仕組みで動きます。
+- 新しいツールを追加する場合は、`src/site.js` の `TOOLS` と各言語のページのタイトル・説明文（`TEXT.ja/en.pages`）、`src/partials/` にツール画面・説明・ガイドの部品を追加し、`scripts/build-pages.js` の `SCRIPTS` でそのページに読み込むスクリプトを指定して `npm run build` を実行します。あわせて `js/tools-nav.js` の `TOOLS` と `js/analytics.js` の `TOOL_NAMES` にも追加し、`tests/` のページ一覧も更新してください。言語はページごとに決まっているので（`<html lang>`）、文言を JS で設定する場合は `document.documentElement.lang` の言語を使ってください。
 
 ## 祝日データの更新（毎年 2 月ごろ）
 
