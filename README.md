@@ -232,7 +232,7 @@ git push -u origin main
 
 ## サイトマップと Google Search Console
 
-- `sitemap.xml` には公開中のページ（現在は https://tools.quanteraonline.com/ の 1 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
+- `sitemap.xml` には公開中のページ（現在はツールのページ https://tools.quanteraonline.com/ と、プライバシーポリシー `privacy.html`・`privacy-en.html` の 3 ページ）だけを登録しています。ページを増やしたら `<url><loc>…</loc></url>` を追加してください（存在しない URL は登録しない）。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 

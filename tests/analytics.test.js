@@ -79,3 +79,11 @@ test('プライバシーポリシー：日英があり、問い合わせ先は�
   assert.match(ja, /準備中/);
   assert.match(en, /being prepared/);
 });
+
+test('プライバシーポリシー：日英の制定日が一致する', () => {
+  const ja = read('privacy.html').match(/制定日：(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  const en = read('privacy-en.html').match(/Effective: ([A-Z][a-z]+) (\d{1,2}), (\d{4})/);
+  assert.ok(ja && en);
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  assert.deepStrictEqual([+ja[1], +ja[2], +ja[3]], [+en[3], months.indexOf(en[1]) + 1, +en[2]]);
+});

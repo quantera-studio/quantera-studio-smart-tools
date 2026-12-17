@@ -45,6 +45,8 @@ function parseHits(raw) {
   // 念のため GA の計測ホストはブラウザの名前解決でも無効にする（横取りをすり抜けた送信も Google に届かない）
   const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.google-analytics.com 127.0.0.1:9, MAP google-analytics.com 127.0.0.1:9, MAP *.analytics.google.com 127.0.0.1:9'] });
   const origin = new globalThis.URL(URL).origin;
+  const unrouted = [];
+  const routedAll = new Set(); // 横取りした GA リクエスト（テスト中に消さない記録）
   const withLang = (l, path = '') => new globalThis.URL(path + (l ? '?lang=' + l : ''), URL).href;
 
   /** 計測を横取りするコンテキスト。raw: 計測リクエスト / blocked: 想定外の外部通信 / google: Google への全リクエスト */
@@ -57,6 +59,7 @@ function parseHits(raw) {
       if (GA_HOST.test(u)) {
         rec.google.push(u);
         rec.raw.push({ url: u, body: route.request().postData() || '' });
+        routedAll.add(u);
         return route.fulfill({ status: 204, body: '' });
       }
       if (GTM_HOST.test(u)) { rec.google.push(u); return route.continue(); }
@@ -64,9 +67,29 @@ function parseHits(raw) {
       return route.abort();
     });
     if (opts.init) await ctx.addInitScript(opts.init);
+    // ブラウザが出した GA 宛てのリクエストがすべて横取りされたかを確認（すり抜けたものは unrouted に記録）
+    ctx.on('request', (r) => {
+      if (!GA_HOST.test(r.url())) return;
+      setTimeout(() => { if (!routedAll.has(r.url())) unrouted.push(r.url().slice(0, 100)); }, 1000);
+    });
     const page = await ctx.newPage();
     watch(page, rec.errors);
     rec.hits = () => parseHits(rec.raw);
+    // 閉じるときの送信（ページを離れるときのビーコン）は横取りをすり抜けることがあるので、閉じる前に GA の送信を止める
+    // 再読み込みも同様（フラグは再読み込み後のページには残らないので、読み込み後の計測は通常どおり確認できる）
+    rec.reload = async () => {
+      await page.evaluate((id) => { window['ga-disable-' + id] = true; }, ID).catch(() => {});
+      await page.reload();
+    };
+    rec.close = async () => {
+      for (const pg of ctx.pages()) {
+        await pg.evaluate((id) => { window['ga-disable-' + id] = true; }, ID).catch(() => {});
+        // ページを離れるときの送信を、横取りが有効なうちに済ませる
+        await pg.goto('about:blank').catch(() => {});
+      }
+      await sleep(300);
+      await ctx.close();
+    };
     rec.events = (name) => rec.hits().filter((e) => e.en === name);
     /** GA はイベントをまとめて少し遅れて送るので、条件を満たすまで待つ */
     rec.waitFor = async (pred, ms = 12000) => {
@@ -128,7 +151,7 @@ function parseHits(raw) {
     check(`none ${lang}: nothing stored`, (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0);
     check(`none ${lang}: no errors`, rec.errors.length === 0, rec.errors);
     if (lang === 'ja') await page.screenshot({ path: shot('analytics-banner-ja.png') });
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -145,7 +168,7 @@ function parseHits(raw) {
     check('deny: choice stored', rec1 && rec1.v === 1 && rec1.analytics === false && typeof rec1.ts === 'number', rec1);
     check('deny: only the consent record is stored', (await page.evaluate(() => Object.keys(localStorage))).join() === KEY);
     await useAllTools(page);
-    await page.reload();
+    await rec.reload();
     check('deny: banner hidden after reload', await page.locator('#consent-banner').isHidden());
     await useAllTools(page);
     await sleep(1500);
@@ -154,7 +177,7 @@ function parseHits(raw) {
     check('deny: zero other external requests', rec.blocked.length === 0, rec.blocked);
     check('deny: no cookies', (await ctx.cookies()).length === 0);
     check('deny: no errors', rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -230,10 +253,16 @@ function parseHits(raw) {
 
     // 日数計算：入力のたびに自動計算されても、落ち着いてから1回だけ
     await page.click('[data-tool-link=days]');
-    for (const d of ['2031-03-10', '2031-03-11', '2031-03-12', DATES[0]]) await page.fill('#days-between-start', d);
-    await page.fill('#days-between-end', DATES[1]);
-    await page.click('[data-set-today]');
-    await page.fill('#days-between-start', DATES[0]);
+    // 連続した入力（ブラウザ内でまとめて実行し、テスト環境の速度に左右されないようにする）
+    await page.evaluate((d) => {
+      const start = document.getElementById('days-between-start');
+      const end = document.getElementById('days-between-end');
+      const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+      ['2031-03-10', '2031-03-11', '2031-03-12', d[0]].forEach((v) => set(start, v));
+      set(end, d[1]);
+      start.closest('form').querySelector('[data-set-today]').click();
+      set(start, d[0]);
+    }, DATES);
     await sleep(500);
     ev = await layerEvents(page);
     check('grant: days not sent while still typing', !ev.some((e) => e.name === 'tool_use' && e.params.tool_name === 'days'), ev);
@@ -274,15 +303,15 @@ function parseHits(raw) {
     check('grant: our events carry only allowed params', custom.every((k) => ALLOWED_PARAMS.includes(k)), custom);
     // GA の拡張計測（管理画面の設定）が自動で付けるパラメータ。入力値が含まれないことは上の SENTINELS で確認済み
     const autoParams = [...new Set(hits.filter((e) => !ours.includes(e)).flatMap((e) => Object.keys(e).filter((k) => /^epn?\./.test(k))))];
-    console.log('  info: params of automatic events:', JSON.stringify(autoParams));
+    check('grant: no automatic event params (e.g. form_id)', autoParams.length === 0, autoParams);
     check('grant: custom events all reached GA', ours.filter((e) => e.en === 'tool_view').length === 3 && ours.filter((e) => e.en === 'tool_use').length === 6 && ours.filter((e) => e.en === 'language_change').length === 2,
       ours.map((e) => [e.en, e['ep.tool_name'], e['ep.tool_mode'] || e['ep.action'] || '']));
     check('grant: page_location has no input (only ?lang)', hits.every((e) => !e.dl || /^https?:\/\/[^/]+\/(\?lang=(ja|en))?$/.test(e.dl)), [...new Set(hits.map((e) => e.dl))]);
     // GA 管理画面の拡張計測（ブラウザの履歴イベントに基づくページの変更）が有効なら、?lang= の書き換えでページビューが追加される
-    const extraPv = rec.events('page_view').length - 1;
-    console.log(`  info: page_view hits after 2 language switches = ${rec.events('page_view').length} (extra ${extraPv}: GA admin "Page changes based on browser history events" — not sent by this site's code)`);
+    check('grant: exactly 1 page_view after tool and language switches', rec.events('page_view').length === 1, rec.events('page_view').map((e) => e.dl));
+    // GA4 管理画面で「フォームの操作」をオフにしたので form_start / form_submit は送られない
     const otherEvents = [...new Set(hits.map((e) => e.en))].filter((n) => !['page_view', 'tool_view', 'tool_use', 'language_change', 'user_engagement'].includes(n));
-    console.log('  info: other automatic events:', JSON.stringify(otherEvents));
+    check('grant: no other automatic events (form interactions OFF)', otherEvents.length === 0, otherEvents);
     check('grant: no external request except Google Analytics', rec.blocked.length === 0, rec.blocked);
     check('grant: no errors / CSP violations', rec.errors.length === 0, rec.errors);
 
@@ -326,7 +355,7 @@ function parseHits(raw) {
     const leaked2 = SENTINELS.filter((s) => JSON.stringify(rec.raw).includes(s) || decodeURIComponent(JSON.stringify(rec.raw)).includes(s));
     check('regrant: still no input in hits', leaked2.length === 0, leaked2);
     check('regrant: no errors', rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -339,7 +368,7 @@ function parseHits(raw) {
     check('en: tool_view(days) in en', await rec.waitFor((h) => h.some((e) => e.en === 'tool_view' && e['ep.tool_name'] === 'days' && e['ep.site_language'] === 'en')));
     check('en: config site_language en', (await layerCalls(page, 'config'))[0][1].site_language === 'en');
     rec.raw.length = 0;
-    await page.reload();
+    await rec.reload();
     check('reload: banner stays hidden', await page.locator('#consent-banner').isHidden());
     check('reload: gtag loaded without clicking', await rec.waitFor((h) => h.some((e) => e.en === 'page_view')));
     check('reload: config once', (await layerCalls(page, 'config')).length === 1);
@@ -350,9 +379,11 @@ function parseHits(raw) {
     await page.click('.lang-btn[data-lang=ja]');
     await rec.waitFor(() => false, 8000);
     check('lang switch: our code adds no page_view (config once)', (await layerCalls(page, 'config')).length === 1);
-    console.log(`  info: page_view hits after 1 language switch = ${rec.events('page_view').length} (1 = no duplicate; 2 = GA admin "Page changes based on browser history events" is ON)`);
+    // GA4 管理画面で「ブラウザの履歴イベントに基づくページの変更」をオフにしたので、言語を切り替えてもページビューは 1 回のまま
+    check('lang switch: page_view not duplicated (GA history-based page changes OFF)', rec.events('page_view').length === 1, rec.events('page_view').map((e) => e.dl));
+    check('lang switch: language_change hit sent', rec.events('language_change').length === 1, rec.events('language_change'));
     check('reload: no errors', rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -370,7 +401,7 @@ function parseHits(raw) {
     check(`${name}: banner shown again`, await page.locator('#consent-banner').isVisible());
     check(`${name}: no Google request`, rec.google.length === 0, rec.google);
     check(`${name}: no errors`, rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
   {
     // 365 日以内なら同意は有効
@@ -378,7 +409,7 @@ function parseHits(raw) {
     await page.goto(withLang('ja'));
     check('300 days: still valid -> measuring', await rec.waitFor((h) => h.some((e) => e.en === 'page_view')));
     check('300 days: banner hidden', await page.locator('#consent-banner').isHidden());
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -393,12 +424,12 @@ function parseHits(raw) {
     check('no storage: accept works for this page', await rec.waitFor((h) => h.some((e) => e.en === 'page_view')));
     check('no storage: banner hidden', await page.locator('#consent-banner').isHidden());
     rec.google.length = 0;
-    await page.reload();
+    await rec.reload();
     await sleep(1500);
     check('no storage: asked again after reload', await page.locator('#consent-banner').isVisible());
     check('no storage: not measuring after reload', rec.google.length === 0 && (await page.evaluate(() => typeof window.gtag)) === 'undefined', rec.google);
     check('no storage: no errors', rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
@@ -439,23 +470,25 @@ function parseHits(raw) {
     check(`policy ${lang}: back link`, back === (lang === 'en' ? './?lang=en' : './'), back);
     check(`policy ${lang}: no unexpected external requests`, rec.blocked.length === 0, rec.blocked);
     check(`policy ${lang}: no errors`, rec.errors.length === 0, rec.errors);
-    await ctx.close();
+    await rec.close();
   }
 
   // ------------------------------------------------------------------
   // 10. スマートフォン：はみ出し・押しやすさ
   // ------------------------------------------------------------------
   for (const [name, path] of [['index', '?lang=ja'], ['index en', '?lang=en'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {
-    const { ctx, page } = await setup({ ctx: { ...devices['iPhone SE'] } });
+    const { ctx, page, rec } = await setup({ ctx: { ...devices['iPhone SE'] } });
     await page.goto(new globalThis.URL(path, URL).href);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check(`mobile ${name}: no horizontal overflow`, overflow <= 0, overflow);
     const small = await page.$$eval('#consent-banner button, #consent-banner a, .site-footer a, .site-footer button', (els) => els.filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).filter((r) => r.height < 32).length);
     check(`mobile ${name}: consent controls >= 32px`, small === 0, small);
     if (name === 'index') await page.screenshot({ path: shot('analytics-banner-mobile.png') });
-    await ctx.close();
+    await rec.close();
   }
 
+  await sleep(1500);
+  check('every Google Analytics request was intercepted (none could reach Google)', unrouted.length === 0, unrouted);
   await browser.close();
   C.done();
 })().catch((e) => { console.error(e); process.exit(1); });

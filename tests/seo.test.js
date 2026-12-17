@@ -27,16 +27,16 @@ test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
   assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
 });
 
-test('sitemap.xml: 公開中の 1 ページだけを絶対 URL で登録し、根拠のない lastmod 等は無い', () => {
+test('sitemap.xml: 公開中のページ（ツール・プライバシーポリシー日英）を絶対 URL で登録し、根拠のない lastmod 等は無い', () => {
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, [SITE]);
-  assert.equal((xml.match(/<url>/g) || []).length, 1);
+  assert.deepEqual(locs, [SITE, SITE + 'privacy.html', SITE + 'privacy-en.html']);
+  assert.equal((xml.match(/<url>/g) || []).length, 3);
   assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
   const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>/g, '');
   assert.doesNotMatch(rest, /[<>&]/, '想定外の要素や未エスケープ文字が無い');
-  // 登録 URL は実在する公開ファイル（ルートの index.html）を指す
-  assert.ok(fs.existsSync(path.join(root, 'index.html')));
+  // 登録 URL は実在する公開ファイルを指す
+  for (const f of ['index.html', 'privacy.html', 'privacy-en.html']) assert.ok(fs.existsSync(path.join(root, f)), f);
 });
 
 test('robots.txt: 指定どおりの内容で、サイトマップは同じ独自ドメインの絶対 URL', () => {
