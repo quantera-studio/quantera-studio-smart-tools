@@ -278,7 +278,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   --tab-index: 0;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 5px;
   border-radius: var(--radius-md);
   background: rgba(5, 8, 22, 0.55);
@@ -688,7 +688,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .tool-link-icon--days { font-family: var(--font-num); font-size: 0.8rem; }
 
 /* 4 つのサブタブ */
-.tabs--4 { grid-template-columns: repeat(4, 1fr); }
+.tabs--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tabs--4 .tab-indicator { width: calc((100% - 10px) / 4); }
 
 .fields--single { grid-template-columns: 1fr; max-width: calc(50% - 8px); }
@@ -1053,6 +1053,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 /* とても狭い画面（〜340px）：文字数の注記（空白・改行を除く）が枠からはみ出さないよう折り返す */
 @media (max-width: 340px) {
   .stat-note { white-space: normal; }
+  .tab { padding: 0 2px; font-size: 0.88rem; overflow-wrap: anywhere; }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションを無効化 */
