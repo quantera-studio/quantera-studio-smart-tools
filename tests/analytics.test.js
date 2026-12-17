@@ -161,6 +161,11 @@ test('プライバシーポリシー：保存する情報（Cookie・ローカ�
     const sec = h.slice(h.indexOf('id="storage"'), h.indexOf('<h2', h.indexOf('id="storage"') + 1));
     assert.ok(sec.includes('<code>' + key + '</code>'), f + ': ' + key);
     assert.ok(sec.includes('<code>_ga</code>') && sec.includes('<code>_ga_' + id + '</code>'), f);
+    // GA の Cookie は訪問のたびに延長される（最後の利用から最長 2 年）
+    assert.strictEqual((sec.match(/最後の利用から最長 2 年|Up to 2 years from your last visit/g) || []).length, 2, f + ': GA Cookie の期間');
+    // 冒頭：サイト名・URL・運営者名
+    const intro = h.slice(h.indexOf('class="policy-date"'), h.indexOf('<h2'));
+    ['SMART TOOLS', 'https://<wbr>tools.quanteraonline.com/', 'QUANTERA SMART TOOLS'].forEach((w) => assert.ok(intro.includes(w), f + ': 冒頭 ' + w));
   });
   // consent.js の再確認期間（365 日）とポリシーの「12 か月」
   assert.match(read('js/consent.js'), /var MAX_AGE_MS = 365 \* 24/);
