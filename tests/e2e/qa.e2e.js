@@ -228,6 +228,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     const pasteMs = Date.now() - t0;
     check('T 1M chars paste counted', same(await stats(), expect(big)), await stats());
     check('T 1M chars paste < 3s', pasteMs < 3000, pasteMs);
+    console.log('INFO [qa] 1M chars paste ms', pasteMs); // 実測時間をログに残す（判定は上の 3 秒のまま）
     // 連続貼り付け（3 回）
     const chunk = 'あいう abc 😀\n';
     await page.evaluate((t) => navigator.clipboard.writeText(t), chunk);

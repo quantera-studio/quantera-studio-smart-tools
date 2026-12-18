@@ -9,6 +9,6 @@
     "test:e2e:live": "node tests/e2e/run.js --live"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "playwright": "1.66.0"
   }
 }
