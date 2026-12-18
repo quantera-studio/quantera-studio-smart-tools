@@ -3,7 +3,10 @@
  */
 'use strict';
 const { chromium, devices } = require('playwright');
-const { BASE_URL: URL, shot, createChecker } = require('./lib');
+const { BASE_URL, shot, createChecker } = require('./lib');
+const at = (p) => new globalThis.URL(p, BASE_URL).href;
+const URL = at('text-counter/');         // 文字数カウントのページ（日本語）
+const URL_EN = at('en/text-counter/');   // 英語
 const C = createChecker('text');
 const check = C.check;
 
@@ -17,7 +20,11 @@ const check = C.check;
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('request', (r) => requests.push(r.url()));
 
-  await page.goto(URL);
+  // --- 割合計算のページからツール切り替えのリンクで移動 ---
+  await page.goto(at('percent/'));
+  check('percent page: percent link current', (await page.getAttribute('[data-tool-link=percent]', 'aria-current')) === 'page');
+  check('tool links are real page links', (await page.getAttribute('[data-tool-link=text-counter]', 'href')) === '/text-counter/');
+  await Promise.all([page.waitForURL(URL), page.click('[data-tool-link=text-counter]')]);
   await page.waitForLoadState('networkidle');
   const reqAfterLoad = requests.length;
 
@@ -28,16 +35,12 @@ const check = C.check;
   });
   const nextFrame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-  // --- 切り替え ---
-  check('default shows percent', await page.isVisible('#tool-percent') && !(await page.isVisible('#tool-text-counter')));
-  check('percent link current', (await page.getAttribute('[data-tool-link=percent]', 'aria-current')) === 'page');
-  await page.click('[data-tool-link=text-counter]');
-  check('text tool visible', await page.isVisible('#tool-text-counter') && !(await page.isVisible('#tool-percent')));
-  check('url hash #text-counter', page.url().endsWith('#text-counter'), page.url());
+  check('text tool visible (only this tool on the page)', await page.isVisible('#tool-text-counter') && (await page.$$('#tool-percent, #tool-days')).length === 0);
   check('text link aria-current', (await page.getAttribute('[data-tool-link=text-counter]', 'aria-current')) === 'page');
-  check('title ja text', (await page.title()).startsWith('文字数カウント'), await page.title());
-  check('info panel switched', await page.isVisible('[data-tool-info=text-counter]') && !(await page.isVisible('[data-tool-info=percent]')));
-  check('scroll not jumped', (await page.evaluate(() => window.scrollY)) === 0);
+  check('title ja text', (await page.title()) === '文字数カウント（空白・改行あり／なし、単語数）｜SMART TOOLS', await page.title());
+  check('info panel for text', await page.isVisible('[data-tool-info=text-counter]') && (await page.$$('[data-tool-info=percent], [data-tool-info=days]')).length === 0);
+  check('guide for text only', await page.isVisible('#guide-text') && (await page.$$('#guide-percent, #guide-days')).length === 0);
+  check('breadcrumb', (await page.innerText('.breadcrumb')).replace(/\s+/g, ' ').includes('ホーム') && (await page.getAttribute('.breadcrumb a', 'href')) === '/');
 
   // --- 初期状態 ---
   check('initial zeros', JSON.stringify(await stats()) === JSON.stringify({ chars: '0', charsNoSpace: '0', words: '0', newlines: '0' }));
@@ -114,66 +117,70 @@ const check = C.check;
   check('focus back to textarea', await page.evaluate(() => document.activeElement.id) === 'text-input');
   check('buttons disabled after clear', await page.isDisabled('[data-text-clear]'));
 
-  // --- 言語切替 ---
+  // --- 保存・通信していないこと（入力中） ---
   await page.fill('#text-input', 'Hello world 1234567');
   await nextFrame();
-  await page.click('.lang-btn[data-lang=en]');
+  let storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
+  check('no storage', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
+  check('no network after load', requests.length === reqAfterLoad, requests.slice(reqAfterLoad));
+
+  // --- 言語切替（英語のページへ移動） ---
+  await Promise.all([page.waitForURL(URL_EN), page.click('.lang-switch a[hreflang=en]')]);
   check('en heading', (await page.textContent('#text-tool-title')) === 'Character Counter');
   check('en nav', (await page.textContent('[data-tool-link=text-counter]')).includes('Character Counter'));
-  check('en labels', (await page.textContent('[data-count=chars]', { strict: false })) && (await page.textContent('.stat--primary dt')) === 'Characters (with spaces)');
+  check('en nav links stay in English', (await page.getAttribute('[data-tool-link=days]', 'href')) === '/en/days/');
+  check('en labels', (await page.textContent('.stat--primary dt')) === 'Characters (with spaces)');
   check('en placeholder', (await page.getAttribute('#text-input', 'placeholder')) === 'Type or paste your text here');
-  check('en title for text tool', (await page.title()).startsWith('Character Counter'), await page.title());
+  check('en title for text tool', (await page.title()) === 'Character & Word Counter | SMART TOOLS', await page.title());
   check('en meta desc text', (await page.getAttribute('meta[name=description]', 'content')).startsWith('Free real-time'));
-  check('text kept on lang switch', (await page.inputValue('#text-input')) === 'Hello world 1234567');
-  check('url keeps hash + lang', page.url().includes('lang=en') && page.url().endsWith('#text-counter'), page.url());
+  check('input is not carried to the other page (not saved anywhere)', (await page.inputValue('#text-input')) === '');
+  await page.fill('#text-input', 'Hello world 1234567');
   await page.click('[data-text-copy]');
   await page.waitForTimeout(100);
   check('en copy status', (await page.textContent('[data-text-status]')) === 'Text copied');
+  check('en number format', (await stat('chars')) === '19');
   await page.screenshot({ path: shot('text-desktop-en.png'), fullPage: true });
-  await page.click('.lang-btn[data-lang=ja]');
+  await Promise.all([page.waitForURL(URL), page.click('.lang-switch a[hreflang=ja]')]);
   check('back to ja', (await page.textContent('#text-tool-title')) === '文字数カウント' && (await page.title()).startsWith('文字数カウント'));
 
-  // --- 戻るボタン / 割合計算に戻る ---
-  await page.goBack();
-  await page.waitForTimeout(100);
-  check('back -> percent', await page.isVisible('#tool-percent') && !(await page.isVisible('#tool-text-counter')));
-  check('title back to percent', (await page.title()) === '無料オンラインツール｜パーセント計算・文字数カウント・日付計算', await page.title());
+  // --- 割合計算へ移動 → 戻る ---
+  await Promise.all([page.waitForURL(at('percent/')), page.click('[data-tool-link=percent]')]);
   await page.fill('#percent-value', '1000');
   await page.fill('#percent-rate', '20');
   await page.press('#percent-rate', 'Enter');
   check('percent still works', (await page.textContent('#panel-percent [data-out="main"]')) === '200');
-  await page.click('[data-tool-link=text-counter]');
-  check('text kept across tool switch (memory only)', (await page.inputValue('#text-input')) === 'Hello world 1234567');
-  await page.click('[data-tool-link=percent]');
-  check('percent result kept', (await page.textContent('#panel-percent [data-out="main"]')) === '200');
+  await page.goBack();
+  await page.waitForURL(URL);
+  check('back -> text page', await page.isVisible('#tool-text-counter') && (await page.title()).startsWith('文字数カウント'));
+  storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
+  check('still no storage', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
 
-  // --- 保存・通信していないこと ---
-  const storage = await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]);
-  check('no storage', storage[0] === 0 && storage[1] === 0 && storage[2] === '', storage);
-  check('no network after load', requests.length === reqAfterLoad, requests.slice(reqAfterLoad));
-
-  // --- 直接 #text-counter で開く ---
+  // --- 英語のページを直接開く・旧 URL ---
   const p2 = await ctx.newPage();
-  await p2.goto(URL + '?lang=en#text-counter');
-  check('direct link opens text tool', await p2.isVisible('#tool-text-counter') && (await p2.title()).startsWith('Character Counter'));
+  await p2.goto(URL_EN);
+  check('direct /en/text-counter/', await p2.isVisible('#tool-text-counter') && (await p2.title()).startsWith('Character'));
   check('direct link no scroll', (await p2.evaluate(() => window.scrollY)) === 0);
   const p3 = await ctx.newPage();
-  await p3.goto(URL + '#unknown');
-  check('unknown hash falls back to percent', await p3.isVisible('#tool-percent'));
+  await p3.goto(at('?lang=en#text-counter'));
+  await p3.waitForURL(URL_EN);
+  check('old URL ?lang=en#text-counter -> /en/text-counter/', p3.url() === URL_EN, p3.url());
+  await p3.goto(at('#text-counter'));
+  await p3.waitForURL(URL);
+  check('old URL #text-counter -> /text-counter/', p3.url() === URL, p3.url());
 
-  // --- キーボード操作 ---
+  // --- キーボード操作（ツール切り替えのリンクで移動） ---
   const p4 = await ctx.newPage();
-  await p4.goto(URL);
+  await p4.goto(at('percent/'));
   await p4.focus('[data-tool-link=percent]');
   await p4.keyboard.press('Tab');
-  await p4.keyboard.press('Enter');
+  await Promise.all([p4.waitForURL(URL), p4.keyboard.press('Enter')]);
   check('keyboard activates nav', await p4.isVisible('#tool-text-counter'));
 
   // --- スマートフォン ---
   const mctx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ja-JP' });
   const mp = await mctx.newPage();
   mp.on('pageerror', (e) => errors.push('mobile ' + e.message));
-  await mp.goto(URL + '#text-counter');
+  await mp.goto(URL);
   await mp.fill('#text-input', '今日は良い天気です。\nHello 👋');
   await mp.waitForTimeout(100);
   check('mobile counts', (await mp.textContent('[data-count=chars]')) === '18', await mp.textContent('[data-count=chars]'));
@@ -187,7 +194,7 @@ const check = C.check;
   // デスクトップ日本語のスクリーンショット
   const dp = await ctx.newPage();
   await dp.setViewportSize({ width: 1280, height: 900 });
-  await dp.goto(URL + '#text-counter');
+  await dp.goto(URL);
   await dp.fill('#text-input', '今日は良い天気です。\nSMART TOOLS で文字数をカウント 👨‍👩‍👧‍👦🇯🇵');
   await dp.waitForTimeout(400);
   await dp.screenshot({ path: shot('text-desktop-ja.png') });

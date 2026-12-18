@@ -278,7 +278,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   --tab-index: 0;
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 5px;
   border-radius: var(--radius-md);
   background: rgba(5, 8, 22, 0.55);
@@ -561,6 +561,41 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 }
 .tool-link[aria-current="page"] .tool-link-icon { background: var(--grad); }
 
+/* ---------- パンくずリスト（ツールのページ） ---------- */
+.breadcrumb { margin: 28px 0 14px; font-size: 0.85rem; color: var(--text-dim); }
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.breadcrumb li + li::before { content: "›"; margin-right: 6px; color: var(--text-dim); }
+.breadcrumb a { color: var(--text-muted); }
+.breadcrumb a:hover { color: var(--text); }
+.breadcrumb [aria-current="page"] { color: var(--text); }
+
+/* ---------- ツール一覧（トップページ） ---------- */
+.tool-cards { margin-bottom: 8px; }
+.tool-cards-title { margin-bottom: 14px; font-size: 1.05rem; color: var(--text-muted); text-align: center; }
+.tool-card-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0; list-style: none; }
+.tool-card-list > li { display: flex; }
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 22px 20px;
+  color: var(--text);
+  text-decoration: none;
+  transition: box-shadow 0.25s, transform 0.2s;
+}
+.tool-card:hover { box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(34, 211, 238, 0.5), 0 10px 30px -12px rgba(59, 130, 246, 0.8); }
+.tool-card .tool-card-icon { width: 44px; height: 44px; font-size: 1.1rem; border-radius: 13px; background: var(--grad); }
+.tool-card .tool-link-icon--days { background: linear-gradient(120deg, var(--cyan), var(--purple)); font-size: 1rem; }
+.tool-card-body { display: grid; gap: 6px; }
+.tool-card-title { font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
+.tool-card-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+.tool-card-cta { margin-top: auto; font-size: 0.85rem; font-weight: 700; color: var(--cyan); }
+.info-grid--single { grid-template-columns: 1fr; }
+
+/* 旧 URL から新しいページへ移動する間は、トップページを表示しない（js/legacy-redirect.js） */
+.is-redirecting body { visibility: hidden; }
+
 /* ---------- 文字数カウント ---------- */
 .tool-icon--text {
   font-size: 1.25rem;
@@ -653,7 +688,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .tool-link-icon--days { font-family: var(--font-num); font-size: 0.8rem; }
 
 /* 4 つのサブタブ */
-.tabs--4 { grid-template-columns: repeat(4, 1fr); }
+.tabs--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tabs--4 .tab-indicator { width: calc((100% - 10px) / 4); }
 
 .fields--single { grid-template-columns: 1fr; max-width: calc(50% - 8px); }
@@ -993,6 +1028,16 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   .guide-title { font-size: 1.12rem; }
   .tool-nav { gap: 8px; }
   .tool-link { flex-direction: column; gap: 4px; min-height: 72px; padding: 8px 4px; font-size: 0.8rem; line-height: 1.35; text-align: center; }
+  .breadcrumb { margin: 20px 0 12px; }
+  .tool-card-list { grid-template-columns: 1fr; gap: 10px; }
+  /* スマートフォンではカードを横長にして、3つのツールが最初の画面に収まりやすくする */
+  .tool-card { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+  .tool-card-cta { display: none; }
+  .tool-card::after { content: "›"; margin-left: auto; font-size: 1.4rem; line-height: 1; color: var(--cyan); }
+  .tool-card-title { font-size: 1.02rem; }
+  .tool-card-desc { font-size: 0.82rem; line-height: 1.5; }
+  [data-page="hub"] .hero { padding: 28px 0 20px; }
+  [data-page="hub"] .eyebrow { margin-bottom: 14px; }
   .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .stat { padding: 12px 8px; }
   .textarea { min-height: 180px; }
@@ -1003,6 +1048,12 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   .policy-body { padding: 22px 16px; }
   .policy-title { font-size: 1.35rem; }
   .consent-btn { flex: 1 1 120px; min-width: 0; }
+}
+
+/* とても狭い画面（〜340px）：文字数の注記（空白・改行を除く）が枠からはみ出さないよう折り返す */
+@media (max-width: 340px) {
+  .stat-note { white-space: normal; }
+  .tab { padding: 0 2px; font-size: 0.88rem; overflow-wrap: anywhere; }
 }
 
 /* 動きを減らす設定のユーザーにはアニメーションを無効化 */

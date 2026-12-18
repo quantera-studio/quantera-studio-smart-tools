@@ -1,5 +1,5 @@
 /**
- * SMART TOOLS - 画面の制御（言語切替・タブ・フォーム・結果表示）
+ * SMART TOOLS - 割合計算の画面の制御（タブ・フォーム・結果表示）
  *
  * 入力値はメモリ上でのみ扱い、localStorage / Cookie / サーバー送信は一切行いません。
  */
@@ -10,24 +10,12 @@
   var I18N = window.SmartI18n;
   var LOCALES = { ja: 'ja-JP', en: 'en-US' };
 
-  var lang = detectLanguage();
+  // 表示言語はページごとに決まっている（日本語 / と英語 /en/ は別のページ）。<html lang> をそのまま使う
+  var lang = I18N[document.documentElement.lang] ? document.documentElement.lang : 'ja';
 
   /* ------------------------------------------------------------------
-   * 言語
+   * 言語（画面の文言はビルド時に各言語のページへ書き込み済み。ここでは結果表示の文言だけに使う）
    * ------------------------------------------------------------------ */
-
-  /** URL の ?lang= → ブラウザの言語設定 の順で決定（保存はしない） */
-  function detectLanguage() {
-    var param = new URLSearchParams(location.search).get('lang');
-    if (param && I18N[param]) return param;
-    var langs = navigator.languages || [navigator.language || ''];
-    for (var i = 0; i < langs.length; i++) {
-      if (/^ja\b/i.test(langs[i])) return 'ja';
-      if (/^en\b/i.test(langs[i])) return 'en';
-    }
-    return 'ja';
-  }
-
   function t(key) {
     var dict = I18N[lang] || I18N.ja;
     return dict[key] !== undefined ? dict[key] : I18N.ja[key] || key;
@@ -35,54 +23,6 @@
 
   function fmt(n, opts) {
     return Calc.format(n, LOCALES[lang], opts);
-  }
-
-  function setMeta(selector, value) {
-    var el = document.querySelector(selector);
-    if (el) el.setAttribute('content', value);
-  }
-
-  function applyLanguage(next, updateUrl) {
-    lang = I18N[next] ? next : 'ja';
-    document.documentElement.lang = lang;
-
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      el.textContent = t(el.getAttribute('data-i18n'));
-    });
-    // 翻訳ファイル内の固定文言のみ（ユーザー入力は含まない）を HTML として挿入
-    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
-      el.innerHTML = t(el.getAttribute('data-i18n-html'));
-    });
-    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
-      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
-    });
-
-    document.title = t('meta.title');
-    setMeta('meta[name="description"]', t('meta.description'));
-    setMeta('meta[property="og:title"]', t('meta.title'));
-    setMeta('meta[property="og:description"]', t('meta.description'));
-    setMeta('meta[property="og:locale"]', lang === 'ja' ? 'ja_JP' : 'en_US');
-
-    document.querySelectorAll('.lang-btn').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang));
-    });
-
-    // プライバシーポリシーへのリンクを表示言語のページに合わせる
-    document.querySelectorAll('[data-privacy-link]').forEach(function (el) {
-      el.setAttribute('href', lang === 'en' ? 'privacy-en.html' : 'privacy.html');
-    });
-
-    if (updateUrl && window.history && history.replaceState) {
-      var url = new URL(location.href);
-      url.searchParams.set('lang', lang);
-      history.replaceState(null, '', url);
-    }
-
-    forms.forEach(renderForm);
-
-    // 他のツール（文字数カウント等）に言語変更を通知
-    // byUser: 言語ボタンで切り替えたとき true（アクセス解析の language_change に使用）
-    document.dispatchEvent(new CustomEvent('smart:langchange', { detail: { lang: lang, byUser: !!updateUrl } }));
   }
 
   /* ------------------------------------------------------------------
@@ -322,7 +262,8 @@
    * タブ（WAI-ARIA Tabs パターン：矢印キー / Home / End 対応）
    * ------------------------------------------------------------------ */
   function setupTabs() {
-    var tablist = document.querySelector('[role="tablist"]');
+    var tablist = document.querySelector('[data-tool-panel="percent"] [role="tablist"]');
+    if (!tablist) return;
     var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
 
     function select(index, focus) {
@@ -357,10 +298,5 @@
    * ------------------------------------------------------------------ */
   document.querySelectorAll('form[data-calc]').forEach(setupForm);
   setupTabs();
-  document.querySelectorAll('.lang-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      applyLanguage(btn.getAttribute('data-lang'), true);
-    });
-  });
-  applyLanguage(lang, false);
+  forms.forEach(function (state) { renderForm(state); });
 })();

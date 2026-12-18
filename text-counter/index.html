@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>文字数カウント（空白・改行あり／なし、単語数）｜SMART TOOLS</title>
+  <meta name="description" content="文章の文字数（空白・改行を含む／除く）、単語数、改行数をリアルタイムで数える無料の文字数カウントツールです。絵文字も見た目どおり1文字として数えます。登録不要で、入力した文章は保存・送信されません。">
+  <meta name="keywords" content="文字数カウント,文字数,単語数,改行数,空白なし">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/text-counter/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/text-counter/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/text-counter/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/text-counter/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/text-counter/">
+  <meta property="og:title" content="文字数カウント（空白・改行あり／なし、単語数）｜SMART TOOLS">
+  <meta property="og:description" content="文章の文字数（空白・改行を含む／除く）、単語数、改行数をリアルタイムで数える無料の文字数カウントツールです。絵文字も見た目どおり1文字として数えます。登録不要で、入力した文章は保存・送信されません。">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "文字数カウント",
+        "url": "https://tools.quanteraonline.com/text-counter/",
+        "description": "文章の文字数（空白・改行を含む／除く）、単語数、改行数をリアルタイムで数える無料の文字数カウントツールです。絵文字も見た目どおり1文字として数えます。登録不要で、入力した文章は保存・送信されません。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ホーム",
+            "item": "https://tools.quanteraonline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "文字数カウント",
+            "item": "https://tools.quanteraonline.com/text-counter/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">メインコンテンツへ移動</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="言語" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/text-counter/" aria-current="page" lang="ja">日本語</a>
+        <a class="lang-btn" href="/en/text-counter/" lang="en" hreflang="en" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">アクセス解析の Cookie について</p>
+        <p class="consent-text" data-i18n="consent.body">サイトの改善のため、同意いただいた場合に限り、Google アナリティクスで利用状況（表示したページ・使ったツールの種類・表示言語など）を計測します。計測には Cookie を使用します。入力した文章・数値・日付や計算結果は送信しません。同意しない場合も、すべての機能をご利用いただけます。</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">現在の設定：同意済み</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">現在の設定：同意しない</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">同意しない</button>
+          <a class="consent-link" href="/privacy.html" data-privacy-link data-i18n="consent.policy">プライバシーポリシー</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="text-counter">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">ホーム</a></li>
+        <li><span aria-current="page">文字数カウント</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="ツール" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">割合計算</span>
+      </a>
+      <a class="tool-link" href="/text-counter/" data-tool-link="text-counter" aria-current="page">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">文字数カウント</span>
+      </a>
+      <a class="tool-link" href="/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">日数計算</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-text-counter" data-tool-panel="text-counter" aria-labelledby="text-tool-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--text" aria-hidden="true">Aa</div>
+        <div>
+          <h1 id="text-tool-title" class="tool-title" data-i18n="text.title">文字数カウント</h1>
+          <p class="tool-desc" data-i18n="text.desc">文章を入力・貼り付けると、文字数や単語数をリアルタイムで数えます。</p>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div class="stat stat--primary">
+          <dt data-i18n-html="text.chars">文字数<span class="stat-note">（空白・改行を含む）</span></dt>
+          <dd data-count="chars">0</dd>
+        </div>
+        <div class="stat">
+          <dt data-i18n-html="text.charsNoSpace">文字数<span class="stat-note">（空白・改行を除く）</span></dt>
+          <dd data-count="charsNoSpace">0</dd>
+        </div>
+        <div class="stat">
+          <dt data-i18n="text.words">単語数</dt>
+          <dd data-count="words">0</dd>
+        </div>
+        <div class="stat">
+          <dt data-i18n="text.newlines">改行数</dt>
+          <dd data-count="newlines">0</dd>
+        </div>
+      </dl>
+
+      <div class="field text-field">
+        <label for="text-input" data-i18n="text.label">テキスト</label>
+        <textarea id="text-input" class="textarea" rows="10" spellcheck="false" autocomplete="off" aria-describedby="text-input-hint" placeholder="ここに文章を入力または貼り付けてください" data-i18n-placeholder="text.placeholder"></textarea>
+        <p id="text-input-hint" class="hint" data-i18n="text.hint">入力した文章はこのブラウザ内だけで集計され、保存・送信されません。</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-text-copy disabled data-i18n="text.copy">テキストをコピー</button>
+        <button type="button" class="btn btn-ghost" data-text-clear disabled data-i18n="text.clear">全消去</button>
+      </div>
+      <p class="text-status" role="status" aria-live="polite" data-text-status></p>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="text-counter">
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.text.chars"><strong>文字数：</strong>絵文字（👨‍👩‍👧‍👦 🇯🇵 など）も見た目どおり 1 文字として数えます。</li>
+          <li data-i18n-html="about.text.space"><strong>空白を除く：</strong>半角・全角スペース、タブ、改行を除いた文字数です。</li>
+          <li data-i18n-html="about.text.words"><strong>単語数：</strong>英語は空白・記号区切り、日本語は「今日 / は / 良い / 天気」のように語単位で数えます。</li>
+        </ul>
+        <p class="info-note" data-i18n="about.text.note">日本語の単語数はブラウザの辞書による目安で、ブラウザによって多少異なる場合があります。</p>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">入力データは保存されません</span>
+        </h2>
+        <p data-i18n="privacy.body">計算・集計はすべてお使いのブラウザ内で行われます。入力した数値・文章・日付をサーバーへ送信したり、端末に保存したりすることはありません。</p>
+        <p class="info-note" data-i18n="privacy.analytics">Cookie に同意いただいた場合のみ、Google アナリティクスで利用状況（使ったツールの種類・表示言語など）を計測します。入力内容や計算結果は送信しません。</p>
+        <p class="info-note"><a href="/privacy.html" data-privacy-link data-i18n="privacy.link">プライバシーポリシー</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-text" aria-labelledby="guide-text-title">
+        <h2 class="guide-title" id="guide-text-title" data-i18n="guide.text.0">文字数カウントの使い方と使用例</h2>
+        <p class="guide-lead" data-i18n="guide.text.1">レポートや応募書類の字数制限、SNS の投稿、ブログのタイトルや説明文など、文字数を確かめたい場面で使えます。文章を入力すると、その場で結果が更新されます。</p>
+        <h3 class="guide-heading" data-i18n="guide.text.2">使い方</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.text.3.0">入力欄に文章を入力するか、コピーした文章を貼り付けます。</li>
+          <li data-i18n="guide.text.3.1">「文字数（空白・改行を含む）」「文字数（空白・改行を除く）」「単語数」「改行数」がすぐに表示されます。</li>
+          <li data-i18n="guide.text.3.2">「テキストをコピー」で入力した文章をコピー、「全消去」で入力欄を空にできます。</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.text.4">使用例</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.0.q">「こんにちは、世界！」</dt>
+            <dd data-i18n-html="guide.text.5.0.a"><strong>9 文字</strong>（読点「、」や「！」も 1 文字として数えます）</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.1.q">「Hello world」</dt>
+            <dd data-i18n-html="guide.text.5.1.a">空白を含む <strong>11 文字</strong>、空白を除く <strong>10 文字</strong>、<strong>2 単語</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.2.q">「1行目」「2行目」「3行目」と3行に分けた文章</dt>
+            <dd data-i18n-html="guide.text.5.2.a">改行数 <strong>2</strong>、空白・改行を含む文字数 <strong>11</strong>（改行も 1 文字）、除くと <strong>9</strong></dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.text.5.3.q">絵文字「👨‍👩‍👧‍👦」</dt>
+            <dd data-i18n-html="guide.text.5.3.a"><strong>1 文字</strong>（複数の記号を組み合わせた絵文字も、見た目どおり 1 文字）</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.text.6">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.0.q">スペースや改行は文字数に含まれますか？</dt>
+            <dd data-i18n="guide.text.7.0.a">「文字数（空白・改行を含む）」では、半角・全角のスペース、タブ、改行をそれぞれ 1 文字として数えます。「文字数（空白・改行を除く）」では、これらを数えません。字数制限の数え方は提出先によって異なるため、ルールに合うほうの数値を使ってください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.1.q">絵文字や記号は何文字として数えますか？</dt>
+            <dd data-i18n="guide.text.7.1.a">見た目の 1 文字を 1 文字として数えます。👨‍👩‍👧‍👦 や 🇯🇵 のように複数の文字を組み合わせた絵文字や、濁点などを組み合わせた文字も 1 文字です。句読点や記号も 1 文字として数えます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.2.q">400字詰め原稿用紙で何枚分か分かりますか？</dt>
+            <dd data-i18n="guide.text.7.2.a">枚数を計算する機能はありません。目安として「文字数（空白・改行を除く）」を 400 で割る方法がありますが、原稿用紙では段落の頭の1マスや改行後の空きマスも使うため、実際に必要な枚数はこれより多くなることがあります。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.3.q">X（旧Twitter）の文字数制限の確認にも使えますか？</dt>
+            <dd data-i18n="guide.text.7.3.a">目安としては使えます。ただし X では、全角文字と半角文字で数え方の重みが異なったり、URL を一定の長さとして数えたりするため、このツールの文字数とは一致しないことがあります。正確な残り文字数は、投稿画面で確認してください。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.4.q">単語数はどのように数えていますか？</dt>
+            <dd data-i18n="guide.text.7.4.a">英語などは、空白や記号で区切られた語を 1 単語として数えます。日本語は単語の区切りに空白を使わないため、ブラウザの辞書機能を使って「今日 / は / 晴れ」のように語に分けて数えます（ブラウザによって多少異なる目安です）。URL とメールアドレスは、それぞれ 1 単語として数えます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.text.7.5.q">入力した文章は保存・送信されますか？</dt>
+            <dd data-i18n="guide.text.7.5.a">されません。集計はすべてお使いのブラウザの中で行われ、文章をサーバーへ送信したり、端末に保存したりすることはありません。</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">毎日の小さな作業をもっと簡単にする</p>
+      <p class="footer-links">
+        <a href="/privacy.html" data-privacy-link data-i18n="footer.privacy">プライバシーポリシー</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie 設定</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/text-count.js" defer></script>
+  <script src="/js/text-counter.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

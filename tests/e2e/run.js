@@ -22,7 +22,11 @@ function startServer(port) {
     const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     let file = path.normalize(path.join(ROOT, urlPath));
     if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
-    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+      // GitHub Pages と同じく、ディレクトリの URL は末尾に / を付けた URL へ転送する
+      if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: urlPath + '/' + new URL(req.url, 'http://x').search }); return res.end(); }
+      file = path.join(file, 'index.html');
+    }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

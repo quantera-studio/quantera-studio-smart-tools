@@ -1,7 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tools.quanteraonline.com/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/percent/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/percent/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/percent/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/percent/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/percent/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/percent/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/percent/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/percent/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/text-counter/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/text-counter/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/text-counter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/text-counter/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/text-counter/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/text-counter/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/text-counter/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/text-counter/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/days/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/days/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/days/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/days/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/days/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/days/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/days/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/days/"/>
   </url>
   <url>
     <loc>https://tools.quanteraonline.com/privacy.html</loc>

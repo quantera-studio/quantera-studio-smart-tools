@@ -1,0 +1,478 @@
+#!/usr/bin/env node
+/**
+ * SMART TOOLS - 静的ページの生成（依存ライブラリなし）
+ *
+ *   node scripts/build-pages.js           … 8ページを書き出す
+ *   node scripts/build-pages.js --check   … 書き出し済みのページが最新か確認（CI 用・書き込みなし）
+ *
+ * src/partials/*.tpl（ツール画面・説明・FAQ などの部品）と js/i18n.js（日本語・英語の辞書）、
+ * src/site.js（ページごとのタイトル・説明文など）から、次のページを作ります。
+ *   日本語: /  /percent/  /text-counter/  /days/
+ *   英語  : /en/  /en/percent/  /en/text-counter/  /en/days/
+ * data-i18n / data-i18n-html / data-i18n-aria / data-i18n-placeholder の付いた要素は、
+ * ビルド時にその言語の文言へ置き換えます（JavaScript が無効でも正しい言語で表示されるように）。
+ * 生成したファイルはリポジトリにコミットします。部品や辞書を変えたら、このスクリプトを実行してください。
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { ORIGIN, TOOLS, LANG_BASE, TEXT } = require('../src/site.js');
+
+const ROOT = path.join(__dirname, '..');
+const LANGS = ['ja', 'en'];
+
+/* ------------------------------------------------------------------
+ * 辞書（js/i18n.js をそのまま読み込む）
+ * ------------------------------------------------------------------ */
+function loadI18n() {
+  const sandbox = { self: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8'), sandbox);
+  return sandbox.self.SmartI18n;
+}
+const I18N = loadI18n();
+
+function t(lang, key) {
+  const v = I18N[lang][key];
+  if (v === undefined) throw new Error('i18n key not found: ' + lang + ' ' + key);
+  return v;
+}
+
+function partial(name) {
+  return fs.readFileSync(path.join(ROOT, 'src/partials', name + '.tpl'), 'utf8').replace(/\n$/, '');
+}
+
+const escapeText = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escapeAttr = (s) => escapeText(s).replace(/"/g, '&quot;');
+const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+function indent(html, spaces) {
+  const pad = ' '.repeat(spaces);
+  return html.split('\n').map((l) => (l ? pad + l : l)).join('\n');
+}
+
+/* ------------------------------------------------------------------
+ * ビルド時の翻訳
+ * ------------------------------------------------------------------ */
+
+/** 開始タグの直後から、対応する終了タグの位置を探す（同名タグの入れ子に対応） */
+function findClose(html, tag, from) {
+  const re = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+  re.lastIndex = from;
+  let depth = 1;
+  let m;
+  while ((m = re.exec(html))) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return { start: m.index, end: re.lastIndex };
+  }
+  throw new Error('closing tag not found: ' + tag);
+}
+
+function setAttr(openTag, name, value) {
+  const re = new RegExp('\\s' + name + '="[^"]*"');
+  const attr = ' ' + name + '="' + escapeAttr(value) + '"';
+  return re.test(openTag) ? openTag.replace(re, attr) : openTag.replace(/\s*(\/?)>$/, attr + '$1>');
+}
+
+/**
+ * html 内の data-i18n* を lang の文言に置き換える。
+ * verify=true のときは、部品に書かれた文言（日本語）と辞書が一致しているかも確認する。
+ */
+function translate(html, lang, verify) {
+  const mismatches = [];
+  const openRe = /<([a-zA-Z][a-zA-Z0-9]*)\b[^>]*\sdata-i18n(?:-html|-aria|-placeholder)?="[^"]*"[^>]*>/g;
+  let out = '';
+  let pos = 0;
+  let m;
+  while ((m = openRe.exec(html))) {
+    const tag = m[1];
+    let open = m[0];
+    const attr = (name) => {
+      const a = open.match(new RegExp('\\s' + name + '="([^"]*)"'));
+      return a ? a[1] : null;
+    };
+    const aria = attr('data-i18n-aria');
+    if (aria) {
+      if (verify && attr('aria-label') !== null && decode(attr('aria-label')) !== t('ja', aria)) mismatches.push(aria);
+      open = setAttr(open, 'aria-label', t(lang, aria));
+    }
+    const ph = attr('data-i18n-placeholder');
+    if (ph) {
+      if (verify && decode(attr('placeholder') || '') !== t('ja', ph)) mismatches.push(ph);
+      open = setAttr(open, 'placeholder', t(lang, ph));
+    }
+    const textKey = attr('data-i18n');
+    const htmlKey = attr('data-i18n-html');
+    out += html.slice(pos, m.index) + open;
+    pos = m.index + m[0].length;
+    if (textKey || htmlKey) {
+      const close = findClose(html, tag, pos);
+      const inner = html.slice(pos, close.start);
+      const value = textKey ? escapeText(t(lang, textKey)) : t(lang, htmlKey);
+      if (verify) {
+        const expected = textKey ? t('ja', textKey) : t('ja', htmlKey);
+        const actual = textKey ? decode(inner) : inner;
+        if (actual !== expected) mismatches.push(textKey || htmlKey);
+      }
+      out += value;
+      pos = close.start; // 終了タグ以降は通常どおり処理（中の要素は置き換え済みの文言に含まれる）
+      openRe.lastIndex = close.start;
+    }
+  }
+  out += html.slice(pos);
+  if (mismatches.length) {
+    throw new Error('partials (ja) differ from js/i18n.js for keys: ' + mismatches.join(', '));
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------
+ * URL
+ * ------------------------------------------------------------------ */
+function pagePath(lang, toolId) {
+  const tool = toolId && TOOLS.find((x) => x.id === toolId);
+  return LANG_BASE[lang] + (tool ? tool.slug : '');
+}
+const abs = (p) => ORIGIN + p;
+function outFile(lang, toolId) {
+  return path.join(ROOT, pagePath(lang, toolId).replace(/^\//, ''), 'index.html');
+}
+
+/* ------------------------------------------------------------------
+ * ページの部品
+ * ------------------------------------------------------------------ */
+const CSP = "default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'";
+const KEYWORDS = {
+  hub: { ja: '無料ツール,オンラインツール,パーセント計算,文字数カウント,日付計算,日数計算', en: 'free online tools,percentage calculator,character counter,word counter,date calculator' },
+  percent: { ja: 'パーセント計算,割合計算,割引計算,増減率,何パーセント', en: 'percentage calculator,discount calculator,percent change,percent of a number' },
+  'text-counter': { ja: '文字数カウント,文字数,単語数,改行数,空白なし', en: 'character counter,word counter,letter count,characters without spaces' },
+  days: { ja: '日付計算,日数計算,営業日計算,あと何日,経過日数', en: 'date calculator,days between dates,business day calculator,days until' }
+};
+
+const SCRIPTS = {
+  hub: ['consent', 'analytics', 'lang-links'],
+  percent: ['consent', 'analytics', 'calc', 'i18n', 'app', 'lang-links', 'tools-nav'],
+  'text-counter': ['consent', 'analytics', 'i18n', 'text-count', 'text-counter', 'lang-links', 'tools-nav'],
+  days: ['consent', 'analytics', 'i18n', 'holidays-jp', 'date-calc', 'date-counter', 'lang-links', 'tools-nav']
+};
+
+function jsonLd(lang, toolId) {
+  const text = TEXT[lang];
+  const page = text.pages[toolId || 'hub'];
+  const url = abs(pagePath(lang, toolId));
+  const site = { '@type': 'WebSite', name: 'SMART TOOLS', url: abs(LANG_BASE[lang]) };
+  let data;
+  if (!toolId) {
+    data = Object.assign({ '@context': 'https://schema.org' }, site, {
+      inLanguage: lang,
+      description: page.description
+    });
+  } else {
+    const toolName = t(lang, { percent: 'tool.title', 'text-counter': 'text.title', days: 'days.title' }[toolId]);
+    data = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebApplication',
+          name: toolName,
+          url: url,
+          description: page.description,
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Any',
+          inLanguage: lang,
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'JPY' },
+          isPartOf: site
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: text.homeName, item: abs(LANG_BASE[lang]) },
+            { '@type': 'ListItem', position: 2, name: toolName, item: url }
+          ]
+        }
+      ]
+    };
+  }
+  return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
+}
+
+function head(lang, toolId) {
+  const text = TEXT[lang];
+  const page = text.pages[toolId || 'hub'];
+  const url = abs(pagePath(lang, toolId));
+  const other = lang === 'ja' ? 'en' : 'ja';
+  const lines = [
+    '<meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->',
+    '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">',
+    '<meta name="referrer" content="no-referrer">'
+  ];
+  if (!toolId) {
+    lines.push('<!-- 旧 URL（/#days・/?lang=en など）を新しいページへ移動。描画・計測の前に実行する -->');
+    lines.push('<script src="/js/legacy-redirect.js"></script>');
+  }
+  lines.push(
+    '<title>' + escapeText(page.title) + '</title>',
+    '<meta name="description" content="' + escapeAttr(page.description) + '">',
+    '<meta name="keywords" content="' + escapeAttr(KEYWORDS[toolId || 'hub'][lang]) + '">',
+    '<meta name="theme-color" content="#070b1f">',
+    '<meta name="color-scheme" content="dark">',
+    '<meta name="robots" content="index,follow">',
+    '<link rel="canonical" href="' + url + '">',
+    '<link rel="alternate" hreflang="ja" href="' + abs(pagePath('ja', toolId)) + '">',
+    '<link rel="alternate" hreflang="en" href="' + abs(pagePath('en', toolId)) + '">',
+    '<link rel="alternate" hreflang="x-default" href="' + abs(pagePath('ja', toolId)) + '">',
+    '',
+    '<!-- OGP / SNS 共有 -->',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="SMART TOOLS">',
+    '<meta property="og:url" content="' + url + '">',
+    '<meta property="og:title" content="' + escapeAttr(page.title) + '">',
+    '<meta property="og:description" content="' + escapeAttr(page.description) + '">',
+    '<meta property="og:locale" content="' + text.ogLocale + '">',
+    '<meta property="og:locale:alternate" content="' + TEXT[other].ogLocale + '">',
+    '<meta name="twitter:card" content="summary">',
+    '',
+    '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
+    '<link rel="stylesheet" href="/css/style.css">',
+    '',
+    '<!-- 構造化データ（検索エンジン向け） -->',
+    '<script type="application/ld+json">',
+    jsonLd(lang, toolId),
+    '</script>'
+  );
+  return indent(lines.join('\n'), 2);
+}
+
+function header(lang, toolId) {
+  const links = LANGS.map((l) => {
+    const href = pagePath(l, toolId);
+    if (l === lang) return '<a class="lang-btn" href="' + href + '" aria-current="page" lang="' + l + '">' + TEXT[l].langName + '</a>';
+    return '<a class="lang-btn" href="' + href + '" lang="' + l + '" hreflang="' + l + '" data-lang-link="' + l + '">' + TEXT[l].langName + '</a>';
+  });
+  return [
+    '<header class="site-header">',
+    '  <div class="container header-inner">',
+    '    <a class="brand" href="' + LANG_BASE[lang] + '" aria-label="SMART TOOLS">',
+    '      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">',
+    '        <defs>',
+    '          <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">',
+    '            <stop offset="0" stop-color="#22d3ee"/>',
+    '            <stop offset=".5" stop-color="#3b82f6"/>',
+    '            <stop offset="1" stop-color="#a855f7"/>',
+    '          </linearGradient>',
+    '        </defs>',
+    '        <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>',
+    '        <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>',
+    '        <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>',
+    '        <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>',
+    '      </svg>',
+    '      <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>',
+    '    </a>',
+    '',
+    '    <div class="lang-switch" role="group" aria-label="言語" data-i18n-aria="nav.lang">',
+    links.map((l) => '      ' + l).join('\n'),
+    '    </div>',
+    '  </div>',
+    '</header>'
+  ].join('\n');
+}
+
+/** ツール切り替え（ツールのページ間を移動する通常のリンク） */
+function toolNav(lang, current) {
+  const items = TOOLS.map((tool) => {
+    const iconClass = 'tool-link-icon' + (tool.iconClass ? ' ' + tool.iconClass : '');
+    return [
+      '<a class="tool-link" href="' + pagePath(lang, tool.id) + '" data-tool-link="' + tool.id + '"' + (tool.id === current ? ' aria-current="page"' : '') + '>',
+      '  <span class="' + iconClass + '" aria-hidden="true">' + tool.icon + '</span>',
+      '  <span data-i18n="' + tool.nav + '">' + escapeText(t('ja', tool.nav)) + '</span>',
+      '</a>'
+    ].join('\n');
+  });
+  return ['<nav class="tool-nav" aria-label="ツール" data-i18n-aria="nav.tools">', indent(items.join('\n'), 2), '</nav>'].join('\n');
+}
+
+function breadcrumb(lang, toolId) {
+  const text = TEXT[lang];
+  const nav = { percent: 'nav.percent', 'text-counter': 'nav.text', days: 'nav.days' }[toolId];
+  return [
+    '<nav class="breadcrumb" aria-label="' + (lang === 'ja' ? 'パンくずリスト' : 'Breadcrumb') + '">',
+    '  <ol>',
+    '    <li><a href="' + LANG_BASE[lang] + '">' + escapeText(text.homeName) + '</a></li>',
+    '    <li><span aria-current="page">' + escapeText(t(lang, nav)) + '</span></li>',
+    '  </ol>',
+    '</nav>'
+  ].join('\n');
+}
+
+/** トップページのツール一覧（JavaScript なしでも移動できる通常のリンク） */
+function toolCards(lang) {
+  const text = TEXT[lang];
+  const cards = TOOLS.map((tool) => {
+    const iconClass = 'tool-link-icon' + (tool.iconClass ? ' ' + tool.iconClass : '');
+    return [
+      '<li>',
+      '  <a class="tool-card panel" href="' + pagePath(lang, tool.id) + '" data-tool-card="' + tool.id + '">',
+      '    <span class="' + iconClass + ' tool-card-icon" aria-hidden="true">' + tool.icon + '</span>',
+      '    <span class="tool-card-body">',
+      '      <span class="tool-card-title">' + escapeText(t(lang, tool.nav)) + '</span>',
+      '      <span class="tool-card-desc">' + escapeText(t(lang, tool.desc)) + '</span>',
+      '    </span>',
+      '    <span class="tool-card-cta" aria-hidden="true">' + escapeText(text.cardCta) + ' →</span>',
+      '  </a>',
+      '</li>'
+    ].join('\n');
+  });
+  return [
+    '<section class="tool-cards" aria-labelledby="tool-cards-title">',
+    '  <h2 id="tool-cards-title" class="tool-cards-title">' + escapeText(text.toolsHeading) + '</h2>',
+    '  <ul class="tool-card-list">',
+    indent(cards.join('\n'), 4),
+    '  </ul>',
+    '</section>'
+  ].join('\n');
+}
+
+function mainContent(lang, toolId) {
+  if (!toolId) {
+    return [
+      '<main id="main" class="container" tabindex="-1" data-page="hub">',
+      '  <section class="hero" aria-labelledby="hero-title">',
+      '    <p class="eyebrow" data-i18n="hero.eyebrow">' + escapeText(t('ja', 'hero.eyebrow')) + '</p>',
+      '    <h1 id="hero-title" class="hero-title" data-i18n-html="hero.title">' + t('ja', 'hero.title') + '</h1>',
+      '    <p class="hero-lead" data-i18n="hero.lead">' + escapeText(t('ja', 'hero.lead')) + '</p>',
+      '  </section>',
+      '',
+      indent(toolCards(lang), 2),
+      '',
+      '  <section class="info-grid info-grid--single">',
+      indent(partial('info-privacy'), 4),
+      '  </section>',
+      '</main>'
+    ].join('\n');
+  }
+  const guide = { percent: 'guide-percent', 'text-counter': 'guide-text-counter', days: 'guide-days' }[toolId];
+  return [
+    '<main id="main" class="container" tabindex="-1" data-tool-page="' + toolId + '">',
+    indent(breadcrumb(lang, toolId), 2),
+    '',
+    '  <!-- ツール切り替え（各ツールのページへ移動） -->',
+    indent(toolNav(lang, toolId), 2),
+    '',
+    indent(partial('tool-' + toolId), 2),
+    '',
+    '  <section class="info-grid">',
+    indent(partial('info-' + toolId), 4),
+    indent(partial('info-privacy'), 4),
+    '  </section>',
+    '  <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->',
+    '  <div class="guide">',
+    indent(partial(guide), 4),
+    '  </div>',
+    '</main>'
+  ].join('\n');
+}
+
+function buildPage(lang, toolId) {
+  const text = TEXT[lang];
+  let body = [
+    '<a class="skip-link" href="#main" data-i18n="skip">' + escapeText(t('ja', 'skip')) + '</a>',
+    '',
+    '<div class="bg" aria-hidden="true">',
+    '  <div class="bg-grid"></div>',
+    '  <div class="bg-glow bg-glow--cyan"></div>',
+    '  <div class="bg-glow bg-glow--purple"></div>',
+    '</div>',
+    '',
+    header(lang, toolId),
+    '',
+    '<!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->',
+    partial('consent'),
+    '',
+    mainContent(lang, toolId),
+    '',
+    partial('footer')
+  ].join('\n').replace(/\{\{privacyHref\}\}/g, text.privacyHref);
+
+  // 部品に書かれた日本語が辞書と一致することを確認しながら、表示言語の文言に置き換える
+  body = translate(body, lang, true);
+
+  const scripts = SCRIPTS[toolId || 'hub'].map((s) => '<script src="/js/' + s + '.js" defer></script>');
+  const html = [
+    '<!DOCTYPE html>',
+    '<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->',
+    '<html lang="' + lang + '">',
+    '<head>',
+    head(lang, toolId),
+    '</head>',
+    '<body>',
+    indent(body, 2),
+    '',
+    '  <noscript><p class="noscript">' + escapeText(toolId ? text.noscriptTool : text.noscriptHub) + '</p></noscript>',
+    '',
+    '  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->',
+    indent(scripts.join('\n'), 2),
+    '</body>',
+    '</html>',
+    ''
+  ].join('\n');
+  return html;
+}
+
+/** sitemap.xml（8ページ + プライバシーポリシー2ページ。各ページの言語版も記載） */
+function sitemap() {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+  ];
+  [null].concat(TOOLS.map((x) => x.id)).forEach((toolId) => {
+    LANGS.forEach((lang) => {
+      lines.push('  <url>', '    <loc>' + abs(pagePath(lang, toolId)) + '</loc>');
+      LANGS.concat('x-default').forEach((alt) => {
+        const target = alt === 'x-default' ? 'ja' : alt;
+        lines.push('    <xhtml:link rel="alternate" hreflang="' + alt + '" href="' + abs(pagePath(target, toolId)) + '"/>');
+      });
+      lines.push('  </url>');
+    });
+  });
+  ['/privacy.html', '/privacy-en.html'].forEach((p) => lines.push('  <url>', '    <loc>' + abs(p) + '</loc>', '  </url>'));
+  lines.push('</urlset>', '');
+  return lines.join('\n');
+}
+
+function allPages() {
+  const pages = [];
+  LANGS.forEach((lang) => {
+    [null].concat(TOOLS.map((x) => x.id)).forEach((toolId) => {
+      pages.push({ lang, toolId, file: outFile(lang, toolId), path: pagePath(lang, toolId), html: buildPage(lang, toolId) });
+    });
+  });
+  pages.push({ file: path.join(ROOT, 'sitemap.xml'), html: sitemap() });
+  return pages;
+}
+
+if (require.main === module) {
+  const check = process.argv.includes('--check');
+  const stale = [];
+  allPages().forEach((p) => {
+    const rel = path.relative(ROOT, p.file);
+    const current = fs.existsSync(p.file) ? fs.readFileSync(p.file, 'utf8') : null;
+    if (current === p.html) return;
+    if (check) { stale.push(rel); return; }
+    fs.mkdirSync(path.dirname(p.file), { recursive: true });
+    fs.writeFileSync(p.file, p.html);
+    console.log('wrote ' + rel);
+  });
+  if (check) {
+    if (stale.length) {
+      console.error('Generated pages are out of date: ' + stale.join(', ') + '\nRun: node scripts/build-pages.js');
+      process.exit(1);
+    }
+    console.log('Generated pages are up to date.');
+  }
+}
+
+module.exports = { allPages, pagePath, translate, TOOLS, TEXT, ORIGIN, LANG_BASE };

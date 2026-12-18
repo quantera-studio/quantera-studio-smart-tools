@@ -5,11 +5,22 @@
  * - Google のタグ（gtag.js）は本物を読み込みますが、Google アナリティクスへの計測リクエスト
  *   （*.google-analytics.com / *.analytics.google.com）はすべてブラウザ内で横取りし、実際には送信しません。
  * - それ以外の外部ホストへの通信は遮断し、記録して失敗にします。
+ * - ページを離れるときの送信（ビーコン）は横取りをすり抜けることがあるため、計測ホストはブラウザの名前解決で
+ *   ローカルの偽サーバー（lib.js の startFakeGA）に向け、そこで受け取った分も記録します（Google へは届きません）。
  * - イベントは「ページが gtag に渡した内容（dataLayer）」と「実際に送られる計測リクエスト」の両方で確認します。
+ * - 各ツールは独立したページです。ページを開くたびにページビュー 1 回・ツールのページなら tool_view 1 回、
+ *   トップページ（ツール一覧）では tool_view なし、言語の切り替え（別のページへ移動）では language_change 1 回。
  */
 'use strict';
 const { chromium, devices } = require('playwright');
-const { BASE_URL: URL, shot, createChecker, watch } = require('./lib');
+const { BASE_URL, shot, createChecker, watch, startFakeGA, fakeGALaunchOptions } = require('./lib');
+const at = (p) => new globalThis.URL(p, BASE_URL).href;
+const URL = at('');
+const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/') };
+const PAGE_EN = { hub: at('en/'), percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/') };
+// 計測してよいページの URL（page_location はこのどれか。入力値やクエリを含まない）
+const SITE_URLS = [URL, PAGE.percent, PAGE['text-counter'], PAGE.days, PAGE_EN.hub, PAGE_EN.percent, PAGE_EN['text-counter'], PAGE_EN.days, at('privacy.html'), at('privacy-en.html')]
+  .map((u) => u.replace(/^https?:\/\/[^/]+/, ''));
 
 const C = createChecker('analytics');
 const check = C.check;
@@ -42,17 +53,27 @@ function parseHits(raw) {
 }
 
 (async () => {
-  // 念のため GA の計測ホストはブラウザの名前解決でも無効にする（横取りをすり抜けた送信も Google に届かない）
-  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.google-analytics.com 127.0.0.1:9, MAP google-analytics.com 127.0.0.1:9, MAP *.analytics.google.com 127.0.0.1:9'] });
+  // GA の計測ホストはブラウザの名前解決でローカルの偽サーバーへ向ける（横取りをすり抜けた送信も Google に届かない）
+  const fake = await startFakeGA();
+  const browser = await chromium.launch(fakeGALaunchOptions(fake.port));
   const origin = new globalThis.URL(URL).origin;
   const unrouted = [];
   const routedAll = new Set(); // 横取りした GA リクエスト（テスト中に消さない記録）
-  const withLang = (l, path = '') => new globalThis.URL(path + (l ? '?lang=' + l : ''), URL).href;
+  const fakeAll = new Set();   // 偽サーバーが受け取った GA リクエスト
+  const fakeHosts = new Set();
+  let current = null;          // 今のテストの記録先
+  fake.onHit((hit) => {
+    fakeAll.add(hit.url);
+    fakeHosts.add(hit.host.replace(/:\d+$/, ''));
+    if (current) { current.google.push(hit.url); current.raw.push({ url: hit.url, body: hit.body, beacon: true }); }
+  });
+  const withLang = (l, path = '') => at((l === 'en' ? 'en/' : '') + path);
 
   /** 計測を横取りするコンテキスト。raw: 計測リクエスト / blocked: 想定外の外部通信 / google: Google への全リクエスト */
   async function setup(opts = {}) {
     const ctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', permissions: ['clipboard-read', 'clipboard-write'], ...(opts.ctx || {}) });
     const rec = { raw: [], blocked: [], google: [], errors: [] };
+    current = rec;
     await ctx.route('**/*', (route) => {
       const u = route.request().url();
       if (u.startsWith(origin) || u.startsWith('data:')) return route.continue();
@@ -70,7 +91,7 @@ function parseHits(raw) {
     // ブラウザが出した GA 宛てのリクエストがすべて横取りされたかを確認（すり抜けたものは unrouted に記録）
     ctx.on('request', (r) => {
       if (!GA_HOST.test(r.url())) return;
-      setTimeout(() => { if (!routedAll.has(r.url())) unrouted.push(r.url().slice(0, 100)); }, 1000);
+      setTimeout(() => { if (!routedAll.has(r.url()) && !fakeAll.has(r.url())) unrouted.push(r.url().slice(0, 100)); }, 1500);
     });
     const page = await ctx.newPage();
     watch(page, rec.errors);
@@ -89,7 +110,12 @@ function parseHits(raw) {
       }
       await sleep(300);
       await ctx.close();
+      if (current === rec) current = null;
     };
+    /** リンクで別のページへ移動（通常のページ遷移。離れるページの未送信分は偽サーバーで受け取る） */
+    rec.go = async (sel, url) => { await Promise.all([page.waitForURL(url), page.click(sel)]); await page.waitForLoadState('load'); };
+    /** ページの URL ごとのイベント数（page_view・tool_view が各ページ 1 回か確認する） */
+    rec.byPage = (name) => rec.events(name).reduce((m, e) => { const k = new globalThis.URL(e.dl).pathname; m[k] = (m[k] || 0) + 1; return m; }, {});
     rec.events = (name) => rec.hits().filter((e) => e.en === name);
     /** GA はイベントをまとめて少し遅れて送るので、条件を満たすまで待つ */
     rec.waitFor = async (pred, ms = 12000) => {
@@ -108,18 +134,23 @@ function parseHits(raw) {
   const gaCookies = async (ctx) => (await ctx.cookies()).filter((c) => /^_ga/.test(c.name)).map((c) => c.name).sort();
   const stored = (page) => page.evaluate((k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return 'error'; } }, KEY);
 
-  /** 3つのツールをひと通り使う（入力値は上の SENTINELS） */
-  async function useAllTools(page) {
-    await page.click('[data-tool-link=percent]');
+  /** 3つのツールのページをリンクで移動しながらひと通り使い、言語も切り替える（入力値は上の SENTINELS） */
+  async function useAllTools(page, lang = 'ja') {
+    const pages = lang === 'en' ? PAGE_EN : PAGE;
+    const go = async (sel, url) => { await Promise.all([page.waitForURL(url), page.click(sel)]); };
+    if (page.url() !== pages.percent) await go('[data-tool-link=percent], [data-tool-card=percent]', pages.percent);
     await page.fill('#percent-value', VALUE);
     await page.fill('#percent-rate', RATE);
     await page.press('#percent-rate', 'Enter');
-    await page.click('[data-tool-link=text-counter]');
+    await go('[data-tool-link=text-counter]', pages['text-counter']);
     await page.fill('#text-input', TEXT);
     await page.click('[data-text-copy]');
-    await page.click('[data-tool-link=days]');
+    await go('[data-tool-link=days]', pages.days);
     await page.fill('#days-between-start', DATES[0]);
     await page.fill('#days-between-end', DATES[1]);
+    const other = lang === 'en' ? 'ja' : 'en';
+    await go(`.lang-switch a[hreflang=${other}]`, (other === 'en' ? PAGE_EN : PAGE).days);
+    await go(`.lang-switch a[hreflang=${lang}]`, pages.days);
     await sleep(1500);
   }
 
@@ -128,7 +159,7 @@ function parseHits(raw) {
   // ------------------------------------------------------------------
   for (const lang of ['ja', 'en']) {
     const { ctx, page, rec } = await setup();
-    await page.goto(withLang(lang));
+    await page.goto(withLang(lang));  // トップページ（ツール一覧）
     const banner = page.locator('#consent-banner');
     check(`none ${lang}: banner visible`, await banner.isVisible());
     const text = await banner.innerText();
@@ -138,10 +169,11 @@ function parseHits(raw) {
     const styles = await page.$$eval('#consent-banner .consent-btn', (els) => els.map((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return [s.backgroundColor, s.color, s.borderColor, s.fontWeight, Math.round(r.height)].join('|'); }));
     check(`none ${lang}: accept/reject equal prominence`, styles.length === 2 && styles[0] === styles[1], styles);
     const policyHref = await page.getAttribute('#consent-banner .consent-link', 'href');
-    check(`none ${lang}: policy link in ${lang}`, policyHref === (lang === 'en' ? 'privacy-en.html' : 'privacy.html'), policyHref);
+    check(`none ${lang}: policy link in ${lang}`, policyHref === (lang === 'en' ? '/privacy-en.html' : '/privacy.html'), policyHref);
     check(`none ${lang}: footer cookie settings button visible`, await page.locator('.site-footer [data-consent-open]').isVisible());
-    check(`none ${lang}: footer privacy link`, (await page.getAttribute('.site-footer [data-privacy-link]', 'href')) === (lang === 'en' ? 'privacy-en.html' : 'privacy.html'));
-    await useAllTools(page);
+    check(`none ${lang}: footer privacy link`, (await page.getAttribute('.site-footer [data-privacy-link]', 'href')) === (lang === 'en' ? '/privacy-en.html' : '/privacy.html'));
+    await useAllTools(page, lang);
+    check(`none ${lang}: banner still shown on every page until chosen`, await page.locator('#consent-banner').isVisible());
     await sleep(1500);
     check(`none ${lang}: no gtag / dataLayer`, await page.evaluate(() => typeof window.gtag === 'undefined' && typeof window.dataLayer === 'undefined'));
     check(`none ${lang}: no gtag script element`, (await page.$$('script[src*="googletagmanager"]')).length === 0);
@@ -159,7 +191,7 @@ function parseHits(raw) {
   // ------------------------------------------------------------------
   {
     const { ctx, page, rec } = await setup();
-    await page.goto(withLang('ja'));
+    await page.goto(PAGE.percent);
     await page.focus('#consent-banner [data-consent-reject]');
     await page.keyboard.press('Enter');
     check('deny: banner hidden', await page.locator('#consent-banner').isHidden());
@@ -170,6 +202,8 @@ function parseHits(raw) {
     await useAllTools(page);
     await rec.reload();
     check('deny: banner hidden after reload', await page.locator('#consent-banner').isHidden());
+    await page.goto(URL);
+    check('deny: banner hidden on the hub too', await page.locator('#consent-banner').isHidden());
     await useAllTools(page);
     await sleep(1500);
     check('deny: no gtag', await page.evaluate(() => typeof window.gtag === 'undefined'));
@@ -181,11 +215,12 @@ function parseHits(raw) {
   }
 
   // ------------------------------------------------------------------
-  // 3. 同意する（日本語）：タグ・ID・イベント・重複防止・入力値を送らないこと
+  // 3. 同意する（日本語・割合計算のページ）：タグ・ID・イベント・重複防止・入力値を送らないこと
+  //    → 文字数カウント・日数計算のページへ移動（ページごとにページビュー 1 回・tool_view 1 回）
   // ------------------------------------------------------------------
   {
     const { ctx, page, rec } = await setup();
-    await page.goto(withLang('ja'));
+    await page.goto(PAGE.percent);
     check('grant: no Google request before clicking', rec.google.length === 0, rec.google);
     await page.click('#consent-banner [data-consent-accept]');
     check('grant: banner hidden', await page.locator('#consent-banner').isHidden());
@@ -230,12 +265,28 @@ function parseHits(raw) {
     ev = await layerEvents(page);
     check('grant: discount tool_use with mode', ev.some((e) => e.name === 'tool_use' && e.params.tool_mode === 'discount'), ev);
 
-    // ツール切替：同じツールのクリックでは送らない。別のツールで1回
+    // 表示中のツールのリンク：読み込み直さず、tool_view も増えない
     await page.click('[data-tool-link=percent]');
     await page.click('[data-tool-link=percent]');
     ev = await layerEvents(page);
-    check('grant: same tool click -> no extra tool_view', ev.filter((e) => e.name === 'tool_view').length === 1, ev);
-    await page.click('[data-tool-link=text-counter]');
+    check('grant: current tool link -> no reload, no extra tool_view', page.url() === PAGE.percent && ev.filter((e) => e.name === 'tool_view').length === 1 && (await layerCalls(page, 'config')).length === 1, ev);
+
+    // 言語の切り替え（英語のページへのリンク）：移動の直前に language_change を1回。
+    // ここでは送信内容を同じページで確かめるため、テスト側で移動だけを止める（ページのスクリプトの後に実行される window のリスナー）
+    await page.evaluate(() => { window.__stopNav = (e) => { if (e.target.closest('.lang-switch a')) e.preventDefault(); }; window.addEventListener('click', window.__stopNav); });
+    await page.click('.lang-switch a[hreflang=en]');
+    await page.click('.lang-switch a[hreflang=en]');
+    await page.click('.lang-switch a[lang=ja]'); // 表示中の言語のリンクでは送らない
+    ev = await layerEvents(page);
+    const lc = ev.filter((e) => e.name === 'language_change');
+    check('grant: language_change once (repeat / current-language click do not resend)', lc.length === 1, ev);
+    check('grant: language_change params', lc[0] && JSON.stringify(lc[0].params) === JSON.stringify({ previous_language: 'ja', site_language: 'en' }), lc);
+    check('grant: language_change hit sent', await rec.waitFor((h) => h.some((e) => e.en === 'language_change' && e['ep.previous_language'] === 'ja' && e['ep.site_language'] === 'en')));
+    check('grant: still one config on this page (our code adds no page_view)', (await layerCalls(page, 'config')).length === 1);
+
+    // 文字数カウントのページへ移動：このページでページビュー1回・tool_view 1回
+    await rec.go('[data-tool-link=text-counter]', PAGE['text-counter']);
+    check('text page: config once on the new page', (await layerCalls(page, 'config')).length === 1 && (await layerCalls(page, 'config'))[0][1].site_language === 'ja');
     await page.click('[data-tool-link=text-counter]');
     // 文字数カウント：入力し始めで1回、コピー、クリア
     await page.click('#text-input');
@@ -246,20 +297,19 @@ function parseHits(raw) {
     await page.click('[data-text-clear]');
     ev = await layerEvents(page);
     const tu = (a) => ev.filter((e) => e.name === 'tool_use' && e.params.tool_name === 'text_counter' && e.params.action === a).length;
-    check('grant: text tool_view once', ev.filter((e) => e.name === 'tool_view' && e.params.tool_name === 'text_counter').length === 1, ev);
-    check('grant: text input -> 1 tool_use(input)', tu('input') === 1, ev);
-    check('grant: text copy -> 1 tool_use(copy)', tu('copy') === 1, ev);
-    check('grant: text clear -> 1 tool_use(clear)', tu('clear') === 1, ev);
+    check('text page: tool_view once', ev.filter((e) => e.name === 'tool_view').length === 1 && ev.filter((e) => e.name === 'tool_view' && e.params.tool_name === 'text_counter').length === 1, ev);
+    check('text page: input -> 1 tool_use(input)', tu('input') === 1, ev);
+    check('text page: copy -> 1 tool_use(copy)', tu('copy') === 1, ev);
+    check('text page: clear -> 1 tool_use(clear)', tu('clear') === 1, ev);
     // クリア後にもう一度入力し始めたら、もう1回「入力」
     await sleep(1100);
     await page.click('#text-input');
     await page.keyboard.type('Secr', { delay: 20 });
     ev = await layerEvents(page);
-    check('grant: typing again after clear -> 2nd tool_use(input)', tu('input') === 2, ev);
+    check('text page: typing again after clear -> 2nd tool_use(input)', tu('input') === 2, ev);
 
-    // 日数計算：入力のたびに自動計算されても、落ち着いてから1回だけ
-    await page.click('[data-tool-link=days]');
-    // 連続した入力（ブラウザ内でまとめて実行し、テスト環境の速度に左右されないようにする）
+    // 日数計算のページへ移動：入力のたびに自動計算されても、落ち着いてから1回だけ
+    await rec.go('[data-tool-link=days]', PAGE.days);
     await page.evaluate((d) => {
       const start = document.getElementById('days-between-start');
       const end = document.getElementById('days-between-end');
@@ -271,35 +321,23 @@ function parseHits(raw) {
     }, DATES);
     await sleep(500);
     ev = await layerEvents(page);
-    check('grant: days not sent while still typing', !ev.some((e) => e.name === 'tool_use' && e.params.tool_name === 'days'), ev);
+    check('days page: not sent while still typing', !ev.some((e) => e.name === 'tool_use' && e.params.tool_name === 'days'), ev);
     await sleep(1000);
     ev = await layerEvents(page);
-    check('grant: days -> 1 tool_use(between) after settle', ev.filter((e) => e.name === 'tool_use' && e.params.tool_name === 'days').length === 1 && ev.some((e) => e.params.tool_mode === 'between'), ev);
+    check('days page: 1 tool_use(between) after settle', ev.filter((e) => e.name === 'tool_use' && e.params.tool_name === 'days').length === 1 && ev.some((e) => e.params.tool_mode === 'between'), ev);
+    check('days page: tool_view once', ev.filter((e) => e.name === 'tool_view').length === 1, ev);
     // 入力が不完全（計算できない）なら送らない
     await page.click('#days-tab-until').catch(() => {});
     await page.fill('#days-until-target', '').catch(() => {});
     await sleep(1200);
     ev = await layerEvents(page);
-    check('grant: incomplete days input -> no extra tool_use', ev.filter((e) => e.name === 'tool_use' && e.params.tool_name === 'days').length === 1, ev);
+    check('days page: incomplete input -> no extra tool_use', ev.filter((e) => e.name === 'tool_use' && e.params.tool_name === 'days').length === 1, ev);
 
-    // 言語の切替：変わったときに1回だけ。同じ言語のクリックでは送らない
-    const pageViewsBeforeLang = (await rec.waitFor(() => false, 6000), rec.events('page_view').length);
-    check('grant: exactly 1 page_view hit after tool switches (no duplicates)', pageViewsBeforeLang === 1, rec.events('page_view').map((e) => e.dl));
-    await page.click('.lang-btn[data-lang=en]');
-    await page.click('.lang-btn[data-lang=en]');
-    ev = await layerEvents(page);
-    const lc = ev.filter((e) => e.name === 'language_change');
-    check('grant: language_change once', lc.length === 1, ev);
-    check('grant: language_change params', lc[0] && JSON.stringify(lc[0].params) === JSON.stringify({ previous_language: 'ja', site_language: 'en' }), lc);
-    await page.click('.lang-btn[data-lang=ja]');
-    ev = await layerEvents(page);
-    check('grant: switch back -> second language_change', ev.filter((e) => e.name === 'language_change').length === 2 && ev.filter((e) => e.name === 'language_change')[1].params.previous_language === 'en', ev);
-    check('grant: still one config (our code adds no page_view)', (await layerCalls(page, 'config')).length === 1);
-
-    // すべて送り終わるのを待ってから、内容を確認
-    check('grant: language_change hit sent', await rec.waitFor((h) => h.filter((e) => e.en === 'language_change').length === 2));
-    await rec.waitFor(() => false, 7000); // 履歴変更によるページビュー（GA 側の設定）が届くのを待つ
+    // すべて送り終わるのを待ってから、3ページ分の送信内容を確認
+    await rec.waitFor(() => false, 7000);
     const hits = rec.hits();
+    check('grant: exactly 1 page_view per page (3 pages)', JSON.stringify(rec.byPage('page_view')) === JSON.stringify({ '/percent/': 1, '/text-counter/': 1, '/days/': 1 }), rec.byPage('page_view'));
+    check('grant: exactly 1 tool_view per page', JSON.stringify(rec.byPage('tool_view')) === JSON.stringify({ '/percent/': 1, '/text-counter/': 1, '/days/': 1 }) && rec.events('tool_view').map((e) => e['ep.tool_name']).join() === 'percent,text_counter,days', rec.events('tool_view').map((e) => [e.dl, e['ep.tool_name']]));
     const all = JSON.stringify(rec.raw) + JSON.stringify(await page.evaluate(() => JSON.stringify(Array.from(window.dataLayer || [], (a) => Array.from(a || [])))));
     const decoded = (() => { try { return decodeURIComponent(all); } catch (e) { return all; } })();
     const leaked = SENTINELS.filter((s) => all.includes(s) || decoded.includes(s));
@@ -310,11 +348,9 @@ function parseHits(raw) {
     // GA の拡張計測（管理画面の設定）が自動で付けるパラメータ。入力値が含まれないことは上の SENTINELS で確認済み
     const autoParams = [...new Set(hits.filter((e) => !ours.includes(e)).flatMap((e) => Object.keys(e).filter((k) => /^epn?\./.test(k))))];
     check('grant: no automatic event params (e.g. form_id)', autoParams.length === 0, autoParams);
-    check('grant: custom events all reached GA', ours.filter((e) => e.en === 'tool_view').length === 3 && ours.filter((e) => e.en === 'tool_use').length === 7 && ours.filter((e) => e.en === 'language_change').length === 2,
+    check('grant: custom events all reached GA', ours.filter((e) => e.en === 'tool_view').length === 3 && ours.filter((e) => e.en === 'tool_use').length === 7 && ours.filter((e) => e.en === 'language_change').length === 1,
       ours.map((e) => [e.en, e['ep.tool_name'], e['ep.tool_mode'] || e['ep.action'] || '']));
-    check('grant: page_location has no input (only ?lang)', hits.every((e) => !e.dl || /^https?:\/\/[^/]+\/(\?lang=(ja|en))?$/.test(e.dl)), [...new Set(hits.map((e) => e.dl))]);
-    // GA 管理画面の拡張計測（ブラウザの履歴イベントに基づくページの変更）が有効なら、?lang= の書き換えでページビューが追加される
-    check('grant: exactly 1 page_view after tool and language switches', rec.events('page_view').length === 1, rec.events('page_view').map((e) => e.dl));
+    check('grant: page_location is one of the site pages (no query, no input)', hits.every((e) => !e.dl || SITE_URLS.includes(new globalThis.URL(e.dl).pathname + new globalThis.URL(e.dl).search)), [...new Set(hits.map((e) => e.dl))]);
     // GA4 管理画面で「フォームの操作」をオフにしたので form_start / form_submit は送られない
     const otherEvents = [...new Set(hits.map((e) => e.en))].filter((n) => !['page_view', 'tool_view', 'tool_use', 'language_change', 'user_engagement'].includes(n));
     check('grant: no other automatic events (form interactions OFF)', otherEvents.length === 0, otherEvents);
@@ -329,20 +365,16 @@ function parseHits(raw) {
     check('withdraw: banner reopened', await page.locator('#consent-banner').isVisible());
     check('withdraw: focus moved into banner', await page.evaluate(() => document.activeElement && document.activeElement.id === 'consent-banner'));
     check('withdraw: current state shown', await page.locator('#consent-banner [data-consent-state=granted]').isVisible());
-    const before = rec.raw.length;
+    let before = rec.raw.length;
     await page.click('#consent-banner [data-consent-reject]');
     check('withdraw: focus returned to opener', await page.evaluate(() => document.activeElement && document.activeElement.hasAttribute('data-consent-open')));
     check('withdraw: stored as declined', (await stored(page)).analytics === false);
     check('withdraw: GA cookies deleted', (await gaCookies(ctx)).length === 0, await gaCookies(ctx));
     check('withdraw: ga-disable flag set', await page.evaluate((id) => window['ga-disable-' + id] === true, ID));
-    await page.click('[data-tool-link=percent]');
-    await page.click('#tab-percent');
-    await page.fill('#percent-value', VALUE); await page.fill('#percent-rate', RATE); await page.press('#percent-rate', 'Enter');
-    await page.click('[data-tool-link=text-counter]');
-    await page.fill('#text-input', TEXT);
-    await page.click('.lang-btn[data-lang=en]');
+    await page.click('#days-tab-between');
+    await page.fill('#days-between-start', DATES[0]); await page.fill('#days-between-end', '2031-06-01');
     await sleep(7000);
-    check('withdraw: no hits after withdrawal', rec.raw.length === before, rec.hits().slice(before).map((e) => e.en));
+    check('withdraw: no hits after withdrawal (same page)', rec.raw.length === before, parseHits(rec.raw.slice(before)).map((e) => e.en));
     check('withdraw: no GA cookies recreated', (await gaCookies(ctx)).length === 0, await gaCookies(ctx));
 
     // --------------------------------------------------------------
@@ -353,23 +385,34 @@ function parseHits(raw) {
     await page.click('#consent-banner [data-consent-accept]');
     check('regrant: config not called again', (await layerCalls(page, 'config')).length === 1);
     check('regrant: gtag.js not loaded twice', (await page.$$('script[src*="googletagmanager"]')).length === 1);
-    await page.fill('#text-input', '');
-    await page.fill('#text-input', TEXT);
-    check('regrant: events sent again', await rec.waitFor((h) => h.slice(0).filter((e) => e.en === 'tool_use').length > 7));
+    await page.fill('#days-between-end', '2031-06-02');
+    check('regrant: events sent again', await rec.waitFor(() => parseHits(rec.raw.slice(before)).some((e) => e.en === 'tool_use')));
     await rec.waitFor(() => false, 3000);
-    check('regrant: no new page_view hit', rec.hits().slice(before).every((e) => e.en !== 'page_view'), rec.hits().slice(before).map((e) => e.en));
+    check('regrant: no new page_view hit', parseHits(rec.raw.slice(before)).every((e) => e.en !== 'page_view'), parseHits(rec.raw.slice(before)).map((e) => [e.en, e.dl]));
     const leaked2 = SENTINELS.filter((s) => JSON.stringify(rec.raw).includes(s) || decodeURIComponent(JSON.stringify(rec.raw)).includes(s));
     check('regrant: still no input in hits', leaked2.length === 0, leaked2);
-    check('regrant: no errors', rec.errors.length === 0, rec.errors);
+
+    // 撤回したまま別のページへ移動・言語を切り替えても、どのページからも送信しない
+    await opener.click();
+    await page.click('#consent-banner [data-consent-reject]');
+    before = rec.raw.length;
+    await useAllTools(page);
+    await page.goto(URL);
+    await Promise.all([page.waitForURL(PAGE_EN.hub), page.click('.lang-switch a[hreflang=en]')]);
+    await sleep(7000);
+    check('withdraw: no hits on any page after withdrawal (incl. language switch)', rec.raw.length === before, parseHits(rec.raw.slice(before)).map((e) => [e.en, e.dl]));
+    check('withdraw: gtag not loaded on later pages', await page.evaluate(() => typeof window.gtag === 'undefined' && !document.querySelector('script[src*="googletagmanager"]')));
+    check('withdraw: no GA cookies on later pages', (await gaCookies(ctx)).length === 0, await gaCookies(ctx));
+    check('regrant/withdraw: no errors', rec.errors.length === 0, rec.errors);
     await rec.close();
   }
 
   // ------------------------------------------------------------------
-  // 6. 英語ページで同意・再読み込み後は自動で計測（ページビュー1回）
+  // 6. 英語のページで同意・再読み込み後は自動で計測（ページビュー1回）→ 日本語のページへ切り替え
   // ------------------------------------------------------------------
   {
     const { ctx, page, rec } = await setup();
-    await page.goto(withLang('en') + '#days');
+    await page.goto(PAGE_EN.days);
     await page.click('#consent-banner [data-consent-accept]');
     check('en: tool_view(days) in en', await rec.waitFor((h) => h.some((e) => e.en === 'tool_view' && e['ep.tool_name'] === 'days' && e['ep.site_language'] === 'en')));
     check('en: config site_language en', (await layerCalls(page, 'config'))[0][1].site_language === 'en');
@@ -381,15 +424,61 @@ function parseHits(raw) {
     await rec.waitFor(() => false, 5000);
     check('reload: exactly 1 page_view', rec.events('page_view').length === 1, rec.events('page_view').length);
     check('reload: tool_view once', rec.events('tool_view').length === 1, rec.events('tool_view'));
-    // 参考：言語を1回切り替えたとき（URL の ?lang= が変わる）。追加のページビューは GA 管理画面の拡張計測によるもの
-    await page.click('.lang-btn[data-lang=ja]');
+    // 日本語のページへ切り替え（別のページへの移動）：移動前に language_change、移動先でページビュー1回・tool_view 1回
+    rec.raw.length = 0;
+    await rec.go('.lang-switch a[hreflang=ja]', PAGE.days);
+    check('lang switch: new page is ja, config site_language ja', (await page.getAttribute('html', 'lang')) === 'ja' && (await layerCalls(page, 'config'))[0][1].site_language === 'ja');
     await rec.waitFor(() => false, 8000);
-    check('lang switch: our code adds no page_view (config once)', (await layerCalls(page, 'config')).length === 1);
-    // GA4 管理画面で「ブラウザの履歴イベントに基づくページの変更」をオフにしたので、言語を切り替えてもページビューは 1 回のまま
-    check('lang switch: page_view not duplicated (GA history-based page changes OFF)', rec.events('page_view').length === 1, rec.events('page_view').map((e) => e.dl));
-    check('lang switch: language_change hit sent', rec.events('language_change').length === 1, rec.events('language_change'));
-    check('reload: no errors', rec.errors.length === 0, rec.errors);
+    const lc = rec.events('language_change');
+    check('lang switch: language_change sent once from the English page (beacon when leaving)', lc.length === 1 && lc[0]['ep.previous_language'] === 'en' && lc[0]['ep.site_language'] === 'ja' && new globalThis.URL(lc[0].dl).pathname === '/en/days/', lc);
+    check('lang switch: 1 page_view on the Japanese page', JSON.stringify(rec.byPage('page_view')) === JSON.stringify({ '/days/': 1 }), rec.byPage('page_view'));
+    check('lang switch: 1 tool_view(days, ja) on the Japanese page', rec.events('tool_view').length === 1 && rec.events('tool_view')[0]['ep.site_language'] === 'ja' && rec.events('tool_view')[0]['ep.tool_name'] === 'days', rec.events('tool_view'));
+    check('lang switch: no errors', rec.errors.length === 0, rec.errors);
     await rec.close();
+  }
+
+  // ------------------------------------------------------------------
+  // 6b. トップページ（ツール一覧）：tool_view は送らない。カードからツールのページへ
+  // ------------------------------------------------------------------
+  {
+    const { ctx, page, rec } = await setup();
+    await page.goto(URL);
+    check('hub: no Google request before consent', rec.google.length === 0, rec.google);
+    await page.click('#consent-banner [data-consent-accept]');
+    check('hub: page_view sent', await rec.waitFor((h) => h.some((e) => e.en === 'page_view')));
+    await rec.waitFor(() => false, 6000);
+    check('hub: no tool_view on the hub', rec.events('tool_view').length === 0 && !(await layerEvents(page)).some((e) => e.name === 'tool_view'), rec.events('tool_view'));
+    // 英語のトップページへ
+    await rec.go('.lang-switch a[hreflang=en]', PAGE_EN.hub);
+    await rec.waitFor(() => false, 6000);
+    const lc = rec.events('language_change');
+    check('hub: language_change once (ja -> en)', lc.length === 1 && lc[0]['ep.previous_language'] === 'ja' && lc[0]['ep.site_language'] === 'en', lc);
+    check('hub: still no tool_view after moving to /en/', rec.events('tool_view').length === 0, rec.events('tool_view'));
+    // カードから割合計算（英語）のページへ
+    await rec.go('[data-tool-card=percent]', PAGE_EN.percent);
+    check('hub -> tool: tool_view(percent, en) once', await rec.waitFor((h) => h.filter((e) => e.en === 'tool_view').length === 1 && h.some((e) => e.en === 'tool_view' && e['ep.tool_name'] === 'percent' && e['ep.site_language'] === 'en')));
+    await rec.waitFor(() => false, 5000);
+    check('hub -> tool: one page_view per page', JSON.stringify(rec.byPage('page_view')) === JSON.stringify({ '/': 1, '/en/': 1, '/en/percent/': 1 }), rec.byPage('page_view'));
+    check('hub -> tool: tool_view total 1', rec.events('tool_view').length === 1, rec.events('tool_view'));
+    check('hub: no errors', rec.errors.length === 0 && rec.blocked.length === 0, [rec.errors, rec.blocked]);
+    await rec.close();
+  }
+
+  // ------------------------------------------------------------------
+  // 6c. 旧 URL（/?lang=en#days・/#text-counter）：移動元のトップページでは計測せず、移動先で1回だけ
+  // ------------------------------------------------------------------
+  {
+    const grantedInit = `localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(JSON.stringify({ v: 1, analytics: true, ts: Date.now() }))});`;
+    for (const [from, to, path, tool] of [['?lang=en#days', PAGE_EN.days, '/en/days/', 'days'], ['#text-counter', PAGE['text-counter'], '/text-counter/', 'text_counter']]) {
+      const { ctx, page, rec } = await setup({ init: grantedInit });
+      await page.goto(at(from));
+      await page.waitForURL(to);
+      await rec.waitFor(() => false, 6000);
+      check(`legacy ${from}: page_view only on ${path} (none for the redirecting hub)`, JSON.stringify(rec.byPage('page_view')) === JSON.stringify({ [path]: 1 }), rec.byPage('page_view'));
+      check(`legacy ${from}: tool_view once`, rec.events('tool_view').length === 1 && rec.events('tool_view')[0]['ep.tool_name'] === tool, rec.events('tool_view'));
+      check(`legacy ${from}: no errors`, rec.errors.length === 0, rec.errors);
+      await rec.close();
+    }
   }
 
   // ------------------------------------------------------------------
@@ -476,7 +565,7 @@ function parseHits(raw) {
     check(`policy ${lang}: withdraw deletes cookies`, (await gaCookies(ctx)).length === 0);
     // 戻るリンク
     const back = await page.getAttribute('.policy-back a', 'href');
-    check(`policy ${lang}: back link`, back === (lang === 'en' ? './?lang=en' : './'), back);
+    check(`policy ${lang}: back link`, back === (lang === 'en' ? '/en/' : '/'), back);
     check(`policy ${lang}: no unexpected external requests`, rec.blocked.length === 0, rec.blocked);
     check(`policy ${lang}: no errors`, rec.errors.length === 0, rec.errors);
     await rec.close();
@@ -485,7 +574,7 @@ function parseHits(raw) {
   // ------------------------------------------------------------------
   // 10. スマートフォン：はみ出し・押しやすさ
   // ------------------------------------------------------------------
-  for (const [name, path] of [['index', '?lang=ja'], ['index en', '?lang=en'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {
+  for (const [name, path] of [['index', ''], ['index en', 'en/'], ['percent', 'percent/'], ['text en', 'en/text-counter/'], ['days', 'days/'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {
     const { ctx, page, rec } = await setup({ ctx: { ...devices['iPhone SE'] } });
     await page.goto(new globalThis.URL(path, URL).href);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -497,7 +586,9 @@ function parseHits(raw) {
   }
 
   await sleep(1500);
-  check('every Google Analytics request was intercepted (none could reach Google)', unrouted.length === 0, unrouted);
+  check('every Google Analytics request was intercepted or received by the local fake server (none could reach Google)', unrouted.length === 0, unrouted);
+  check('beacons sent when leaving a page reached the local fake server (GA hosts resolved locally)', fakeAll.size > 0 && [...fakeHosts].every((h) => /(^|\.)google-analytics\.com$|(^|\.)analytics\.google\.com$/.test(h)), [...fakeHosts]);
   await browser.close();
+  fake.close();
   C.done();
 })().catch((e) => { console.error(e); process.exit(1); });

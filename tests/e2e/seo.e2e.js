@@ -1,5 +1,6 @@
 /**
- * E2E: sitemap.xml / robots.txt が公開ルートで配信され、内容が正しいこと
+ * E2E: sitemap.xml / robots.txt が公開ルートで配信され、8 ページの title・description・canonical・hreflang・OGP・
+ * 構造化データが正しく、JavaScript で書き換わらないこと
  * 実行: node tests/e2e/run.js seo.e2e.js   （公開サイト: node tests/e2e/run.js --live seo.e2e.js）
  */
 'use strict';
@@ -46,29 +47,81 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     const doc = new DOMParser().parseFromString(x, 'application/xml');
     if (doc.getElementsByTagName('parsererror').length) return { error: doc.getElementsByTagName('parsererror')[0].textContent };
     const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+    const XHTML = 'http://www.w3.org/1999/xhtml';
     const r = doc.documentElement;
     return {
       root: r.localName, ns: r.namespaceURI,
-      urls: [...r.children].map((u) => ({ name: u.localName, ns: u.namespaceURI, children: [...u.children].map((c) => c.localName), loc: (u.getElementsByTagNameNS(NS, 'loc')[0] || {}).textContent }))
+      urls: [...r.children].map((u) => ({
+        name: u.localName, ns: u.namespaceURI,
+        children: [...u.children].map((c) => (c.namespaceURI === XHTML ? 'xhtml:' : '') + c.localName),
+        loc: (u.getElementsByTagNameNS(NS, 'loc')[0] || {}).textContent,
+        alts: Object.fromEntries([...u.getElementsByTagNameNS(XHTML, 'link')].map((l) => [l.getAttribute('hreflang'), l.getAttribute('href')]))
+      }))
     };
   }, xml);
   check('sitemap.xml parses as XML', !parsed.error, parsed.error);
   check('sitemap.xml root <urlset> in sitemap 0.9 namespace', parsed.root === 'urlset' && parsed.ns === 'http://www.sitemaps.org/schemas/sitemap/0.9');
-  const PAGES = ['', 'privacy.html', 'privacy-en.html'];
-  check('sitemap.xml lists exactly the public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls);
-  check('sitemap.xml <url> has only <loc> (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => JSON.stringify(u.children) === '["loc"]'), parsed.urls);
+  // 8 ページ（日本語・英語 × トップ・3ツール）+ プライバシーポリシー日英
+  const TOOL_PAGES = ['', 'en/', 'percent/', 'en/percent/', 'text-counter/', 'en/text-counter/', 'days/', 'en/days/'];
+  const PAGES = TOOL_PAGES.concat(['privacy.html', 'privacy-en.html']);
+  check('sitemap.xml lists exactly the 10 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
+  check('sitemap.xml <url> has only <loc> and hreflang links (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => u.children.every((c) => c === 'loc' || c === 'xhtml:link') && u.children[0] === 'loc'), parsed.urls);
 
-  // 登録 URL が実際に公開されているページであること（ローカルでは同じパス / を確認）
-  const target = isLive ? SITE : root;
-  const pg = await get(target);
-  check('sitemap <loc> returns 200 without redirect', pg.status === 200 && !pg.redirected, [target, pg.status, pg.url]);
-  check('sitemap <loc> serves the tool page', pg.text.includes('id="tool-percent"') && /text\/html/.test(pg.headers['content-type']));
-  // プライバシーポリシー（日英）も公開され、canonical が sitemap の URL と一致
-  for (const f of PAGES.slice(1)) {
+  // 登録 URL が実際に公開されているページで、canonical・hreflang がサイトマップと一致すること
+  const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
+  const readHead = (p) => p.evaluate(() => {
+    const m = (sel) => { const e = document.querySelectorAll(sel); return e.length === 1 ? e[0].getAttribute(e[0].tagName === 'LINK' ? 'href' : 'content') : (e.length ? 'DUPLICATE' : null); };
+    let ld = null;
+    try { const e = document.querySelectorAll('script[type="application/ld+json"]'); ld = e.length === 1 ? JSON.parse(e[0].textContent) : 'COUNT ' + e.length; } catch (x) { ld = 'PARSE ERROR'; }
+    return {
+      lang: document.documentElement.lang, title: document.title, desc: m('meta[name=description]'), canonical: m('link[rel=canonical]'),
+      ogT: m('meta[property="og:title"]'), ogD: m('meta[property="og:description"]'), ogU: m('meta[property="og:url"]'), locale: m('meta[property="og:locale"]'),
+      card: m('meta[name="twitter:card"]'), twT: m('meta[name="twitter:title"]'), robots: m('meta[name=robots]'),
+      alts: Object.fromEntries([...document.querySelectorAll('link[rel=alternate][hreflang]')].map((l) => [l.hreflang, l.href])),
+      ld, h1: [...document.querySelectorAll('h1')].map((h) => h.textContent.trim())
+    };
+  });
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const titles = new Set();
+  for (const f of PAGES) {
+    const u = parsed.urls.find((x) => x.loc === SITE + f) || { alts: {} };
     const pp = await get((isLive ? SITE : root) + f);
-    check(`sitemap <loc> ${f} returns 200 without redirect`, pp.status === 200 && !pp.redirected && /text\/html/.test(pp.headers['content-type']), [f, pp.status, pp.url]);
-    check(`${f} canonical matches sitemap URL`, pp.text.includes(`<link rel="canonical" href="${SITE + f}">`));
+    check(`sitemap <loc> /${f} returns 200 without redirect`, pp.status === 200 && !pp.redirected && /text\/html/.test(pp.headers['content-type']), [f, pp.status, pp.url]);
+    if (f.startsWith('privacy')) {
+      check(`${f} canonical matches sitemap URL`, pp.text.includes(`<link rel="canonical" href="${SITE + f}">`));
+      continue;
+    }
+    // SNS・検索エンジンのクローラーは JavaScript を実行しないことがあるので、HTML のままの値と実行後の値の両方を確認
+    const np = await noJs.newPage();
+    await np.goto((isLive ? SITE : root) + f);
+    const h = await readHead(np);
+    await np.close();
+    const jp = await ctx.newPage();
+    await jp.goto((isLive ? SITE : root) + f);
+    await jp.waitForLoadState('load');
+    const v = await readHead(jp);
+    await jp.close();
+    const lang = f.startsWith('en/') ? 'en' : 'ja';
+    const self = SITE + f;
+    const jaUrl = SITE + f.replace(/^en\//, '');
+    const enUrl = SITE + (f.startsWith('en/') ? f : 'en/' + f);
+    check(`/${f}: canonical = self, og:url = self`, h.canonical === self && h.ogU === self, [h.canonical, h.ogU]);
+    check(`/${f}: hreflang ja/en/x-default in HTML match the sitemap`, JSON.stringify(h.alts) === JSON.stringify({ ja: jaUrl, en: enUrl, 'x-default': jaUrl }) && JSON.stringify(u.alts) === JSON.stringify(h.alts), [h.alts, u.alts]);
+    check(`/${f}: html lang ${lang}, og:locale`, h.lang === lang && h.locale === (lang === 'ja' ? 'ja_JP' : 'en_US'), [h.lang, h.locale]);
+    check(`/${f}: og:title/description = title/description, no QUANTERA`, h.ogT === h.title && h.ogD === h.desc && !/QUANTERA/i.test(h.title + h.desc + h.ogT + h.ogD), h);
+    check(`/${f}: Twitter Card summary (falls back to og)`, h.card === 'summary' && h.twT === null && h.robots === 'index,follow', h);
+    check(`/${f}: JSON-LD parses, url/description match`, h.ld && typeof h.ld === 'object' && (h.ld['@graph'] ? h.ld['@graph'][0].url === self && h.ld['@graph'][0].description === h.desc : h.ld.url === self && h.ld.description === h.desc), h.ld);
+    check(`/${f}: one h1`, h.h1.length === 1, h.h1);
+    check(`/${f}: JavaScript does not rewrite title / meta / JSON-LD / lang`, JSON.stringify(v) === JSON.stringify(h), [h, v]);
+    titles.add(h.title);
   }
+  await noJs.close();
+  check('8 pages have 8 different titles', titles.size === 8, [...titles]);
+  check('hub ja keeps the previous title', [...titles][0] === I18N.ja['meta.title'], [...titles][0]);
+
+  // ディレクトリの URL は末尾の / へ転送される（GitHub Pages と同じ。ローカルのテストサーバーも同じ動作）
+  const noSlash = await get((isLive ? SITE : root) + 'percent');
+  check('/percent (no slash) redirects to /percent/', noSlash.redirected && noSlash.url === (isLive ? SITE : root) + 'percent/' && noSlash.status === 200, [noSlash.url, noSlash.status]);
 
   // robots.txt
   const rb = await get(root + 'robots.txt');
@@ -78,73 +131,12 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   check('robots.txt content', robots.split('\n').filter(Boolean).join('|') === ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE + 'sitemap.xml'].join('|'), robots);
   check('robots.txt sitemap URL points to sitemap location', robots.includes('Sitemap: ' + SITE + 'sitemap.xml'));
 
-  // SNS 共有時の表示（OGP）: SNS のクローラーは JavaScript を実行しないので HTML の値を確認し、
-  // JavaScript 実行後も日本語トップは同じ値、個別ツール・英語版は従来どおり i18n.js の値になることを確認
-  {
-    const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
-    const NEW_T = '無料オンラインツール｜パーセント計算・文字数カウント・日付計算';
-    const NEW_D = 'パーセント計算、文字数カウント、日付計算が無料で使えるオンラインツール集です。インストール不要で、ブラウザから簡単に利用できます。';
-    const read = (p) => p.evaluate(() => ({
-      title: document.title,
-      desc: document.querySelector('meta[name=description]').content,
-      ogT: document.querySelector('meta[property="og:title"]').content,
-      ogD: document.querySelector('meta[property="og:description"]').content,
-      locale: document.querySelector('meta[property="og:locale"]').content,
-      card: document.querySelector('meta[name="twitter:card"]').content,
-      twT: (document.querySelector('meta[name="twitter:title"]') || {}).content || null
-    }));
-    const noJs = await browser.newContext({ javaScriptEnabled: false });
-    const np = await noJs.newPage();
-    await np.goto(BASE_URL);
-    const h = await read(np);
-    check('OG (no JS / SNS crawler) og:title', h.ogT === NEW_T, h.ogT);
-    check('OG (no JS / SNS crawler) og:description', h.ogD === NEW_D, h.ogD);
-    check('OG (no JS) matches title & description', h.ogT === h.title && h.ogD === h.desc);
-    check('Twitter Card summary, falls back to og (no conflicting twitter:title)', h.card === 'summary' && h.twT === null, h);
-    await noJs.close();
-
-    const cases = [
-      ['ja top', '', 'ja', 'meta.title', 'meta.description', 'ja_JP'],
-      ['ja #percent', '#percent', 'ja', 'meta.title', 'meta.description', 'ja_JP'],
-      ['ja #text-counter', '#text-counter', 'ja', 'meta.title.text', 'meta.description.text', 'ja_JP'],
-      ['ja #days', '#days', 'ja', 'meta.title.days', 'meta.description.days', 'ja_JP'],
-      ['en top', '', 'en', 'meta.title', 'meta.description', 'en_US'],
-      ['en #text-counter', '#text-counter', 'en', 'meta.title.text', 'meta.description.text', 'en_US'],
-      ['en #days', '#days', 'en', 'meta.title.days', 'meta.description.days', 'en_US']
-    ];
-    for (const [name, hash, lang, tk, dk, loc] of cases) {
-      const jp = await ctx.newPage();
-      await jp.goto(BASE_URL + '?lang=' + lang + hash); // 言語を明示（ブラウザの言語設定に左右されないように）
-      const v = await read(jp);
-      check('OG with JS ' + name, v.ogT === I18N[lang][tk] && v.ogD === I18N[lang][dk] && v.title === v.ogT && v.desc === v.ogD && v.locale === loc, v);
-      await jp.close();
-    }
-    const jaCtx = await browser.newContext({ locale: 'ja-JP' }); // 日本語ブラウザで URL パラメーター無しで開いた場合
-    const jap = await jaCtx.newPage();
-    await jap.goto(BASE_URL);
-    const jv = await read(jap);
-    check('OG with JS ja browser, no ?lang', jv.ogT === NEW_T && jv.ogD === NEW_D && jv.title === NEW_T && jv.locale === 'ja_JP', jv);
-    await jaCtx.close();
-    // JSON-LD: ブラウザ上でも正しく解析でき、JavaScript 実行後も書き換わらない（日本語・英語・各ツールで同じ）
-    const ldHtml = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-    let ldOk = true;
-    for (const u of ['?lang=ja', '?lang=en', '?lang=ja#text-counter', '?lang=ja#days']) {
-      const lp = await ctx.newPage();
-      await lp.goto(BASE_URL + u);
-      const ld = await lp.evaluate(() => { const e = document.querySelectorAll('script[type="application/ld+json"]'); try { return e.length === 1 ? JSON.parse(e[0].textContent) : null; } catch (x) { return null; } });
-      if (!ld || JSON.stringify(ld) !== JSON.stringify(ldHtml) || ld.description !== NEW_D) ldOk = false;
-      await lp.close();
-    }
-    check('JSON-LD parses in browser, description = SEO text, not rewritten by JS', ldOk);
-    check('JSON-LD served HTML has same description as meta/og', ldHtml.description === h.desc && ldHtml.description === h.ogD && ldHtml['@type'] === 'WebApplication');
-    check('i18n ja top = new OG text', I18N.ja['meta.title'] === NEW_T && I18N.ja['meta.description'] === NEW_D);
-    check('individual tools / English unchanged', I18N.ja['meta.title.text'].startsWith('文字数カウント｜') && I18N.ja['meta.title.days'].startsWith('日数計算・営業日計算｜') && I18N.en['meta.title'].startsWith('Percentage Calculator'));
-  }
-
   if (isLive) {
     // 独自ドメイン設定（CNAME）が有効なまま: github.io の URL は独自ドメインへ転送される
     const gh = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/');
     check('github.io URL redirects (301) to custom domain', gh.firstStatus === 301 && gh.firstLocation === SITE && gh.url === SITE && gh.status === 200, [gh.firstStatus, gh.firstLocation, gh.url]);
+    const ghp = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/en/days/');
+    check('github.io /en/days/ redirects to custom domain', ghp.url === SITE + 'en/days/' && ghp.status === 200, [ghp.url, ghp.status]);
     const ghs = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/sitemap.xml');
     check('github.io sitemap.xml redirects to custom-domain sitemap', ghs.url === SITE + 'sitemap.xml' && ghs.status === 200, [ghs.url, ghs.status]);
   }
