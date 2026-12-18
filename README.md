@@ -165,7 +165,7 @@ npm test
 
 ### 画面操作テスト（E2E）
 
-実際のブラウザ（Chromium）で画面を操作して確認するテストです。初回のみ `npm install` で Playwright を入れてください（ブラウザ本体が無い場合は `npx playwright install chromium` も必要です）。
+実際のブラウザ（Chromium）で画面を操作して確認するテストです。初回のみ `npm ci` で Playwright を入れてください。`package.json` と `package-lock.json` で固定したバージョン（現在 1.66.0）が入ります。ブラウザ本体が無い場合は `npx playwright install chromium` も必要です。Playwright を更新するときは、両方のファイルを一緒に更新し、全テストが通ることを確認してください。
 
 ```bash
 npm run test:e2e

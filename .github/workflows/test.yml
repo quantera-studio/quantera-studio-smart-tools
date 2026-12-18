@@ -24,10 +24,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Playwright
-        run: npm install --no-audit --no-fund
+      # package.json で固定し package-lock.json に記録したバージョンの Playwright を入れる（実行のたびに最新版が入らないように）
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      # 上で入れた Playwright に対応する Chromium を入れる（バージョンをログに残す）
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          npx playwright --version
+          npx playwright install --with-deps chromium
       - name: Unit tests
         run: npm test
       - name: E2E tests
