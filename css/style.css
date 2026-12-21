@@ -555,6 +555,9 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   background: linear-gradient(120deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.16) 50%, rgba(168, 85, 247, 0.2));
   box-shadow: 0 10px 30px -12px rgba(59, 130, 246, 0.8);
 }
+/* キーボード操作時のフォーカス：表示中のページのリンクは上の影で共通のフォーカス（:focus-visible の影）が
+   上書きされて見えなくなるため、影に左右されない outline で示す（他のツールリンクも同じ見た目にそろえる） */
+.tool-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .tool-link-icon {
   display: grid;
   place-items: center;
@@ -1139,5 +1142,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   .brand-accent { color: CanvasText; background: none; }
   .tab[aria-selected="true"] { outline: 2px solid Highlight; }
   .tool-link[aria-current="page"] { outline: 2px solid Highlight; }
+  /* 表示中のリンクは常に枠があるので、フォーカス時は太く・離して区別する */
+  .tool-link:focus-visible { outline: 3px solid CanvasText; outline-offset: 3px; }
   .stat--primary dd { color: CanvasText; background: none; }
 }
