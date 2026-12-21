@@ -139,6 +139,25 @@
     forms.push(state);
   }
 
+  /**
+   * 計算結果が画面に収まっていないとき（主にスマートフォン）だけ、結果が見える位置まで最小限スクロールする。
+   * フォーカスは動かさない（結果は aria-live で読み上げられ、続けて入力し直せる）。
+   * 余白は CSS の .result の scroll-margin（固定ヘッダー・下部の Cookie 帯）で確保する。
+   */
+  function revealResult(state) {
+    var box = state.el.querySelector('.result');
+    if (!box || typeof box.scrollIntoView !== 'function') return;
+    var r = box.getBoundingClientRect();
+    var header = document.querySelector('.site-header');
+    var top = header ? header.getBoundingClientRect().bottom : 0;
+    var banner = document.getElementById('consent-banner');
+    var bottom = window.innerHeight;
+    if (banner && !banner.hidden && getComputedStyle(banner).position === 'fixed') bottom = banner.getBoundingClientRect().top;
+    if (r.top >= top && r.bottom <= bottom) return; // すでに見えている
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }
+
   function calculate(state) {
     var def = state.def;
     var values = {};
@@ -172,6 +191,7 @@
     state.result = result;
     state.stale = false;
     renderForm(state);
+    revealResult(state);
     // アクセス解析用の通知（計算の種類だけ。入力値・結果は含めない）
     document.dispatchEvent(new CustomEvent('smart:tooluse', { detail: { tool: 'percent', mode: state.el.getAttribute('data-calc') } }));
   }
