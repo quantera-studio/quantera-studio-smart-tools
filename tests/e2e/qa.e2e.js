@@ -589,9 +589,45 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     await page.focus('[data-tool-link=days]');
     await Promise.all([page.waitForURL(PAGE.days), page.keyboard.press('Enter')]);
     check('U Enter on nav link', await page.isVisible('#tool-days'));
-    await page.focus('[data-tool-link=days]');
-    const focusVisible = await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow !== 'none');
-    check('U focus indicator visible', focusVisible);
+    // キーボード（Tab）で表示中のツールのリンク（aria-current）に移動したとき、フォーカスが見えること。
+    // 以前は表示中のリンクの影が共通のフォーカスの影を上書きして見えなかった（影の有無だけの判定では検出できなかった）ので、
+    // outline の有無と、フォーカスあり・なしの画面の違いで確認する。日本語・英語、通常表示・強制カラー（Windows ハイコントラスト）
+    const focusTargets = [['percent', PAGE.percent], ['days', PAGE.days], ['text-counter', PAGE['text-counter']], ['percent', PAGE_EN.percent], ['days', PAGE_EN.days]];
+    for (const forced of ['none', 'active']) {
+      await page.emulateMedia({ forcedColors: forced });
+      for (const [tool, url] of focusTargets) {
+        await page.goto(url);
+        let reached = false;
+        for (let i = 0; i < 20 && !reached; i++) {
+          await page.keyboard.press('Tab');
+          reached = await page.evaluate((t) => document.activeElement.getAttribute('data-tool-link') === t, tool);
+        }
+        const ring = reached && await page.evaluate(() => {
+          const e = document.activeElement; const cs = getComputedStyle(e);
+          return { current: e.getAttribute('aria-current') === 'page', visible: e.matches(':focus-visible'), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+        });
+        await page.waitForTimeout(300); // 色や影の切り替え（transition）が終わってから比べる
+        const box = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return { x: Math.max(0, r.left - 6), y: Math.max(0, r.top - 6), width: r.width + 12, height: r.height + 12 }; });
+        const focused = await page.screenshot({ clip: box });
+        await page.evaluate(() => document.activeElement.blur());
+        await page.waitForTimeout(300);
+        const blurred = await page.screenshot({ clip: box });
+        const minWidth = forced === 'active' ? 3 : 2;
+        check(`U keyboard focus visible on current tool link (${tool} ${url.includes('/en/') ? 'en' : 'ja'}, forced-colors ${forced})`,
+          reached && ring.current && ring.visible && ring.style === 'solid' && ring.width >= minWidth && !focused.equals(blurred), { reached, ring });
+      }
+    }
+    await page.emulateMedia({ forcedColors: 'none' });
+    // 表示中でないツールのリンクも、キーボードのフォーカスが outline で見える
+    await page.goto(PAGE.days);
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.evaluate(() => document.activeElement.getAttribute('data-tool-link') === 'percent')) break;
+    }
+    check('U keyboard focus visible on other tool link', await page.evaluate(() => {
+      const e = document.activeElement; const cs = getComputedStyle(e);
+      return e.getAttribute('data-tool-link') === 'percent' && !e.hasAttribute('aria-current') && e.matches(':focus-visible') && cs.outlineStyle === 'solid' && parseFloat(cs.outlineWidth) >= 2;
+    }));
     await page.screenshot({ path: shot('qa-desktop.png') });
     await ctx.close();
 
