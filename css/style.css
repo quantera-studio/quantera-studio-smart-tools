@@ -25,6 +25,7 @@
 
   --success: #34d399;
   --danger: #fb7185;
+  --danger-surface: #3b0a1a;        /* 警告の面（文字 --text に対して 14.46:1） */
 
   --radius-lg: 24px;
   --radius-md: 14px;
@@ -32,6 +33,11 @@
 
   --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--glass-border);
   --focus: 0 0 0 3px rgba(34, 211, 238, 0.55);
+  --focus-ring: #22d3ee;            /* フォーカスの輪郭（背景に対して約 10:1） */
+  --on-accent: #050816;             /* グラデーションの主ボタン上の文字（全区間で 4.88:1 以上） */
+  --field-border: #5c6aa5;          /* 入力欄の枠（周囲・内側の背景に対して 3:1 以上） */
+  --field-border-hover: #8090d0;
+  --field-placeholder: var(--text-dim); /* 入力欄の背景に対して 6.6:1 */
 
   --font: "Inter", "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, -apple-system, sans-serif;
@@ -182,6 +188,8 @@ main:focus { outline: none; }
   transition: color 0.2s, background 0.2s;
 }
 .lang-btn:hover { color: var(--text); }
+/* 選択中の言語も含めて、フォーカスを outline で示す（内側の影に上書きされない） */
+.lang-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* プライバシーポリシーのページでは言語切替をリンクで表示 */
 a.lang-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .lang-btn[aria-pressed="true"],
@@ -341,7 +349,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   height: 54px;
   padding: 0 16px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(148, 170, 255, 0.22);
+  border: 1px solid var(--field-border);
   background: rgba(5, 8, 22, 0.6);
   font-family: var(--font-num);
   font-size: 1.15rem;
@@ -349,8 +357,8 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 .input-wrap.has-unit input { padding-right: 44px; }
-.input-wrap input::placeholder { color: rgba(163, 172, 208, 0.38); }
-.input-wrap input:hover { border-color: rgba(148, 170, 255, 0.38); }
+.input-wrap input::placeholder { color: var(--field-placeholder); opacity: 1; }
+.input-wrap input:hover { border-color: var(--field-border-hover); }
 .input-wrap input:focus {
   outline: none;
   border-color: var(--cyan);
@@ -398,7 +406,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .btn-primary {
   flex: 1;
   border: 0;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--grad);
   background-size: 160% 100%;
   box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.9);
@@ -424,6 +432,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 /* 結果 */
 .result {
   position: relative;
+  scroll-margin: 80px 0 16px;
   margin-top: 22px;
   padding: 24px;
   border-radius: var(--radius-lg);
@@ -585,6 +594,8 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   transition: box-shadow 0.25s, transform 0.2s;
 }
 .tool-card:hover { box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(34, 211, 238, 0.5), 0 10px 30px -12px rgba(59, 130, 246, 0.8); }
+/* キーボード操作時のフォーカス：.panel の影に上書きされない outline で、はっきり示す */
+.tool-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 .tool-card .tool-card-icon { width: 44px; height: 44px; font-size: 1.1rem; border-radius: 13px; background: var(--grad); }
 .tool-card .tool-link-icon--days { background: linear-gradient(120deg, var(--cyan), var(--purple)); font-size: 1rem; }
 .tool-card-body { display: grid; gap: 6px; }
@@ -651,15 +662,15 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   min-height: 220px;
   padding: 14px 16px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(148, 170, 255, 0.22);
+  border: 1px solid var(--field-border);
   background: rgba(5, 8, 22, 0.6);
   font-size: 1rem;
   line-height: 1.75;
   resize: vertical;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
-.textarea::placeholder { color: rgba(163, 172, 208, 0.45); }
-.textarea:hover { border-color: rgba(148, 170, 255, 0.38); }
+.textarea::placeholder { color: var(--field-placeholder); opacity: 1; }
+.textarea:hover { border-color: var(--field-border-hover); }
 .textarea:focus {
   outline: none;
   border-color: var(--cyan);
@@ -1000,14 +1011,16 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .consent-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--cyan); font-size: 0.88rem; text-underline-offset: 3px; padding: 4px 2px; }
 
 .noscript {
-  position: fixed;
+  position: sticky; /* fixed だとページ末尾でフッターを覆うため、sticky で最後はフッターの下に収める */
   bottom: 0;
   left: 0;
   right: 0;
   padding: 12px;
   text-align: center;
-  background: var(--danger);
-  color: #fff;
+  /* 暗い面＋赤の上辺で警告を示す（JavaScript 無効時のみ表示） */
+  background: var(--danger-surface);
+  border-top: 2px solid var(--danger);
+  color: var(--text);
 }
 
 /* ---------- レスポンシブ ---------- */
@@ -1048,6 +1061,58 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   .policy-body { padding: 22px 16px; }
   .policy-title { font-size: 1.35rem; }
   .consent-btn { flex: 1 1 120px; min-width: 0; }
+}
+
+/* Cookie の案内：画面下部のコンパクトな帯にして、ツールの入力欄を押し下げない。
+   画面の高さが足りないとき（400% 拡大など、高さ 480px 未満）は帯が画面に収まらないため、従来どおりページの流れの中に置く */
+@media (max-width: 640px) and (min-height: 480px) {
+  .consent {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 0;
+  }
+  .consent .container { padding: 0; }
+  .consent-inner {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border: 0;
+    border-top: 1px solid rgba(34, 211, 238, 0.35);
+    border-radius: 0;
+    background: rgba(12, 19, 48, 0.97);
+    -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+    box-shadow: 0 -12px 32px -16px rgba(0, 0, 0, 0.8);
+  }
+  /* 見出しは画面上では省略（本文だけで内容が分かる）。読み上げ用の名前（aria-labelledby）としては残す */
+  .consent-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .consent-text { font-size: 0.8rem; line-height: 1.55; }
+  .consent-actions { margin-top: 10px; gap: 8px; }
+  /* 2つのボタンは同じ見た目・同じ幅。収まる幅ではプライバシーポリシーへのリンクも同じ行に置く */
+  .consent-btn { flex: 1 1 0; min-width: max-content; padding: 0 10px; font-size: 0.92rem; letter-spacing: 0.02em; }
+  .consent-link { flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 0 2px; font-size: 0.8rem; }
+  /* 帯が出ている間は、ページの最後（フッター）や、フォーカスした入力欄が帯の下に隠れないようにする */
+  /* :has() に対応していないブラウザでは常に余白が付く（帯に隠れない側に倒す）。対応ブラウザでは帯が非表示の間だけ外す */
+  body { padding-bottom: 220px; }
+  html { scroll-padding-bottom: 220px; }
+  body:has(#consent-banner[hidden]) { padding-bottom: 0; }
+  html:has(#consent-banner[hidden]) { scroll-padding-bottom: 0; }
+}
+/* 幅 374px 以下では帯の文章が折り返して高くなる（最大 約 290px） */
+@media (max-width: 374px) and (min-height: 480px) {
+  body { padding-bottom: 300px; }
+  html { scroll-padding-bottom: 300px; }
+  body:has(#consent-banner[hidden]) { padding-bottom: 0; }
+  html:has(#consent-banner[hidden]) { scroll-padding-bottom: 0; }
 }
 
 /* とても狭い画面（〜340px）：文字数の注記（空白・改行を除く）が枠からはみ出さないよう折り返す */
