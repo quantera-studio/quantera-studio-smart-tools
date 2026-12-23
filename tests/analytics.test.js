@@ -12,8 +12,8 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const SITE_PAGES = ['index.html', 'percent/index.html', 'text-counter/index.html', 'days/index.html',
-  'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html'];
+const SITE_PAGES = ['index.html', 'percent/index.html', 'text-counter/index.html', 'days/index.html', 'loan/index.html', 'qr-code/index.html',
+  'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html', 'en/loan/index.html', 'en/qr-code/index.html'];
 const PAGES = SITE_PAGES.concat(['privacy.html', 'privacy-en.html']);
 const deferred = (html) => [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1].replace(/^\//, ''));
 const csp = (html) => (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
@@ -66,7 +66,9 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
     hub: ['js/consent.js', 'js/analytics.js', 'js/lang-links.js'],
     percent: ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/app.js', 'js/lang-links.js', 'js/tools-nav.js'],
     'text-counter': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/text-count.js', 'js/text-counter.js', 'js/lang-links.js', 'js/tools-nav.js'],
-    days: ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/holidays-jp.js', 'js/date-calc.js', 'js/date-counter.js', 'js/lang-links.js', 'js/tools-nav.js']
+    days: ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/holidays-jp.js', 'js/date-calc.js', 'js/date-counter.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    loan: ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/loan-calc.js', 'js/loan.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    'qr-code': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/vendor/qrcode-generator.js', 'js/qr-content.js', 'js/qr-code.js', 'js/lang-links.js', 'js/tools-nav.js']
   };
   SITE_PAGES.forEach((p) => {
     const html = read(p);
@@ -84,14 +86,14 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
   assert.strictEqual((read('js/tools-nav.js').match(/new CustomEvent\('smart:toolview'/g) || []).length, 1);
   // 言語の切り替えの通知は lang-links.js だけ（byUser: true は 1 か所）
   assert.strictEqual((read('js/lang-links.js').match(/byUser: true \}/g) || []).length, 1);
-  ['js/app.js', 'js/tools-nav.js', 'js/text-counter.js', 'js/date-counter.js'].forEach((f) => assert.doesNotMatch(read(f), /byUser: true|smart:langchange', \{/, f));
+  ['js/app.js', 'js/tools-nav.js', 'js/text-counter.js', 'js/date-counter.js', 'js/loan.js', 'js/qr-code.js'].forEach((f) => assert.doesNotMatch(read(f), /byUser: true|smart:langchange', \{/, f));
   // 旧 URL から移動中のページでは計測を始めない
   assert.match(read('js/analytics.js'), /if \(window\.SmartRedirecting\) return;/);
   assert.match(read('js/legacy-redirect.js'), /window\.SmartRedirecting = true;[\s\S]*location\.replace\(/);
 });
 
 test('各画面からの通知に入力値・結果を含めない', () => {
-  ['js/app.js', 'js/text-counter.js', 'js/date-counter.js', 'js/tools-nav.js', 'js/lang-links.js'].forEach((f) => {
+  ['js/app.js', 'js/text-counter.js', 'js/date-counter.js', 'js/loan.js', 'js/qr-code.js', 'js/tools-nav.js', 'js/lang-links.js'].forEach((f) => {
     const js = read(f);
     const calls = [...js.matchAll(/new CustomEvent\('smart:(toolview|tooluse|langchange)', \{([\s\S]*?)\}\)\)/g)].map((m) => m[2]);
     assert.ok(calls.length > 0, f);

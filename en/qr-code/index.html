@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>QR Code Generator (URL, Text &amp; Wi-Fi) | SMART TOOLS</title>
+  <meta name="description" content="Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.">
+  <meta name="keywords" content="qr code generator,wifi qr code,qr code svg,qr code png">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/qr-code/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/qr-code/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/qr-code/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/qr-code/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/qr-code/">
+  <meta property="og:title" content="QR Code Generator (URL, Text &amp; Wi-Fi) | SMART TOOLS">
+  <meta property="og:description" content="Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "QR Code Generator",
+        "url": "https://tools.quanteraonline.com/en/qr-code/",
+        "description": "Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tools.quanteraonline.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "QR Code Generator",
+            "item": "https://tools.quanteraonline.com/en/qr-code/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/qr-code/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/qr-code/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="qr-code">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-current="page">QR Code</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="Tools" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/en/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">Percentage</span>
+      </a>
+      <a class="tool-link" href="/en/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">Character Counter</span>
+      </a>
+      <a class="tool-link" href="/en/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">Days</span>
+      </a>
+      <a class="tool-link" href="/en/loan/" data-tool-link="loan">
+        <span class="tool-link-icon" aria-hidden="true">$</span>
+        <span data-i18n="nav.loan">Loan</span>
+      </a>
+      <a class="tool-link" href="/en/qr-code/" data-tool-link="qr-code" aria-current="page">
+        <span class="tool-link-icon tool-link-icon--qr" aria-hidden="true">QR</span>
+        <span data-i18n="nav.qr">QR Code</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-qr-code" data-tool-panel="qr-code" aria-labelledby="qr-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--qr" aria-hidden="true">QR</div>
+        <div>
+          <h1 id="qr-title" class="tool-title" data-i18n="qr.title">QR Code Generator</h1>
+          <p class="tool-desc" data-i18n="qr.desc">Turn a URL, text or Wi-Fi details into a QR code and save it as PNG or SVG.</p>
+        </div>
+      </div>
+
+      <div class="tabs tabs--2" role="tablist" aria-label="QR code content" data-i18n-aria="qr.tabs">
+        <button type="button" class="tab" role="tab" id="qr-tab-text" aria-controls="qr-panel-text" aria-selected="true" data-i18n="qr.tab.text">URL / Text</button>
+        <button type="button" class="tab" role="tab" id="qr-tab-wifi" aria-controls="qr-panel-wifi" aria-selected="false" tabindex="-1" data-i18n="qr.tab.wifi">Wi-Fi</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <!-- ① URL・テキスト -->
+      <div class="tab-panel" role="tabpanel" id="qr-panel-text" aria-labelledby="qr-tab-text">
+        <form data-qr="text" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="qr.text.heading">From a URL or text</h2>
+          <p class="form-help" id="qr-text-help" data-i18n="qr.text.help">When scanned, a URL opens as a link and anything else appears as text.</p>
+          <div class="field qr-text-field">
+            <label for="qr-text" data-i18n="qr.text.label">URL or text</label>
+            <textarea id="qr-text" class="textarea textarea--short" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="qr-text-err qr-text-help" placeholder="https://example.com/" data-i18n-placeholder="qr.text.placeholder"></textarea>
+            <p class="field-error" id="qr-text-err" role="alert"></p>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" data-i18n="qr.create">Create QR code</button>
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ② Wi-Fi（入力内容は保存・送信しない。js/qr-code.js） -->
+      <div class="tab-panel" role="tabpanel" id="qr-panel-wifi" aria-labelledby="qr-tab-wifi" hidden>
+        <form data-qr="wifi" novalidate autocomplete="off">
+          <h2 class="form-heading" data-i18n="qr.wifi.heading">From Wi-Fi details</h2>
+          <p class="form-help" data-i18n="qr.wifi.help">Scan it to join the network without typing the password.</p>
+          <p class="notice notice--warn" id="qr-wifi-warn" data-i18n-html="qr.wifi.warn"><strong>The QR code will contain your Wi-Fi password in readable form.</strong> Anyone who scans it can see the password. Do not post the image publicly or share it with people you do not trust.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="qr-ssid" data-i18n="qr.wifi.ssid">Network name (SSID)</label>
+              <div class="input-wrap"><input id="qr-ssid" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="qr-ssid-err"></div>
+              <p class="field-error" id="qr-ssid-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="qr-security" data-i18n="qr.wifi.security">Security</label>
+              <div class="input-wrap"><select id="qr-security" class="select">
+                <option value="WPA" selected data-i18n="qr.wifi.wpa">WPA / WPA2 / WPA3</option>
+                <option value="WEP" data-i18n="qr.wifi.wep">WEP (legacy)</option>
+                <option value="nopass" data-i18n="qr.wifi.none">None (open network)</option>
+              </select></div>
+            </div>
+            <div class="field" data-qr-password>
+              <label for="qr-password" data-i18n="qr.wifi.password">Password</label>
+              <div class="input-wrap has-toggle">
+                <input id="qr-password" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="qr-password-err qr-wifi-warn">
+                <button type="button" class="input-toggle" data-qr-toggle aria-pressed="false" aria-label="Show password" data-i18n-aria="qr.wifi.showLabel" data-i18n="qr.wifi.show">Show</button>
+              </div>
+              <p class="field-error" id="qr-password-err" role="alert"></p>
+            </div>
+          </div>
+          <div class="option-row">
+            <label class="check"><input type="checkbox" id="qr-hidden"> <span data-i18n="qr.wifi.hidden">Hidden network</span></label>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" data-i18n="qr.create">Create QR code</button>
+            <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+          </div>
+          <p class="hint" data-i18n="qr.wifi.private">The network name and password are used only in this browser. They are never stored or sent.</p>
+        </form>
+      </div>
+
+      <div class="qr-design" role="group" aria-labelledby="qr-design-title">
+        <h2 class="form-heading" id="qr-design-title" data-i18n="qr.design">Colors and size</h2>
+        <div class="fields fields--3">
+          <div class="field">
+            <label for="qr-fg" data-i18n="qr.fg">Code color</label>
+            <input class="color-input" id="qr-fg" type="color" value="#000000">
+          </div>
+          <div class="field">
+            <label for="qr-bg" data-i18n="qr.bg">Background color</label>
+            <input class="color-input" id="qr-bg" type="color" value="#ffffff">
+          </div>
+          <div class="field">
+            <label for="qr-size" data-i18n="qr.size">Image size</label>
+            <div class="input-wrap"><select id="qr-size" class="select">
+              <option value="256" data-i18n="qr.size.256">Small (256 × 256 px)</option>
+              <option value="512" selected data-i18n="qr.size.512">Medium (512 × 512 px)</option>
+              <option value="1024" data-i18n="qr.size.1024">Large (1024 × 1024 px)</option>
+            </select></div>
+          </div>
+        </div>
+        <button type="button" class="btn-copy" data-qr-colors-reset data-i18n="qr.colorsReset">Reset colors</button>
+      </div>
+
+      <div class="result qr-result">
+        <p class="result-label" data-i18n="qr.result">Preview</p>
+        <div class="qr-preview" data-qr-preview hidden></div>
+        <div aria-live="polite">
+          <p class="result-formula" data-qr-note data-i18n="qr.placeholder">Enter the content and press “Create QR code”</p>
+          <div class="result-warn" data-qr-warn hidden></div>
+          <p class="notice notice--warn" data-qr-secret hidden data-i18n="qr.secret">This image contains your Wi-Fi password. Take care with the saved file.</p>
+        </div>
+        <div class="actions qr-downloads" data-qr-downloads hidden>
+          <button type="button" class="btn btn-primary" data-qr-save="png" data-i18n="qr.savePng">Save as PNG</button>
+          <button type="button" class="btn btn-ghost" data-qr-save="svg" data-i18n="qr.saveSvg">Save as SVG</button>
+        </div>
+        <p class="text-status" role="status" aria-live="polite" data-qr-status></p>
+      </div>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="qr-code">
+        <h2 class="info-title" data-i18n="about.title">Quick tips</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.qr.1"><strong>No expiry:</strong> The content is written directly into the code, so it keeps working without going through this site.</li>
+          <li data-i18n-html="about.qr.2"><strong>PNG or SVG:</strong> PNG suits screens and documents. SVG stays sharp at any size, so it suits large prints.</li>
+          <li data-i18n-html="about.qr.3"><strong>Saving:</strong> The image is downloaded to your device only when you press a save button.</li>
+        </ul>
+        <p class="info-note" data-i18n="about.qr.note">“QR Code” is a registered trademark of DENSO WAVE INCORPORATED.</p>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">Your input is never stored</span>
+        </h2>
+        <p data-i18n="privacy.body">All calculations and counts run entirely in your browser. Nothing you enter is sent to a server or saved on your device.</p>
+        <p class="info-note" data-i18n="privacy.analytics">Only if you accept cookies, we use Google Analytics to measure usage (such as which tool you used and the display language). Your input and results are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-qr" aria-labelledby="guide-qr-title">
+        <h2 class="guide-title" id="guide-qr-title" data-i18n="guide.qr.0">How to create a QR code, with examples</h2>
+        <p class="guide-lead" data-i18n="guide.qr.1">Turn a web address, a message or your Wi-Fi details into a code that phone cameras can read. The image is made inside your browser, so what you enter is never sent anywhere.</p>
+        <h3 class="guide-heading" data-i18n="guide.qr.2">How to use</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.qr.3.0">Choose “URL / Text” or “Wi-Fi” at the top and enter the content.</li>
+          <li data-i18n="guide.qr.3.1">Press “Create QR code” to see a preview.</li>
+          <li data-i18n="guide.qr.3.2">Change the colors or image size if you like. The preview and the saved image update right away.</li>
+          <li data-i18n="guide.qr.3.3">Check that your phone can read it, then press “Save as PNG” or “Save as SVG”.</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.qr.4">Examples</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.qr.5.0.q">Send people from a flyer to your website</dt>
+            <dd data-i18n-html="guide.qr.5.0.a">Enter the address starting with “https://” under <strong>URL / Text</strong>, then print the SVG.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.qr.5.1.q">Let guests join your Wi-Fi</dt>
+            <dd data-i18n-html="guide.qr.5.1.a">Enter the network name and password under <strong>Wi-Fi</strong>. A separate guest network is the safer choice.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.qr.5.2.q">Move a short note to another device</dt>
+            <dd data-i18n-html="guide.qr.5.2.a">Enter it under <strong>URL / Text</strong>. The text appears on the device that scans the code.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.qr.5.3.q">Add it to slides or a document</dt>
+            <dd data-i18n-html="guide.qr.5.3.a">Save it as <strong>PNG</strong>. Choose the large size if it will be shown on a big screen.</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.qr.6">Frequently asked questions</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.0.q">Can people see my password from a Wi-Fi QR code?</dt>
+            <dd data-i18n="guide.qr.7.0.a">Yes. The code contains the password in readable form, so anyone who scans it can see it. Do not post the image online or display it where strangers can scan it. If it does get out, change the password on your router.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.1.q">Is what I enter, including my password, sent anywhere?</dt>
+            <dd data-i18n="guide.qr.7.1.a">No. Creating the code and saving the image both happen inside your browser, and the site does not store what you enter. If you accept analytics, only the type of action is sent, such as “created a Wi-Fi code”.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.2.q">Do the QR codes expire?</dt>
+            <dd data-i18n="guide.qr.7.2.a">No. The content is stored in the code itself, so it works even without this site. If the linked page moves or you change your Wi-Fi password, create a new code.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.3.q">What if the QR code does not scan?</dt>
+            <dd data-i18n="guide.qr.7.3.a">Use a dark code on a light background, choose a larger size, or shorten the content. Keep the blank margin around the code, because scanners need it. For print, aim for at least 2 cm per side and test the actual printout.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.4.q">How much text can it hold?</dt>
+            <dd data-i18n="guide.qr.7.4.a">About 2,300 Latin characters, or fewer for other scripts and emoji. Longer content makes the squares smaller and harder to scan, so for long text it is better to put it on a web page and link to it.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.qr.7.5.q">Can I use the QR codes for business?</dt>
+            <dd data-i18n="guide.qr.7.5.a">Yes. You can use them on flyers, business cards, shop signs and so on for free, with no credit needed. “QR Code” is a registered trademark of DENSO WAVE INCORPORATED.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Please enable JavaScript to use this tool.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/vendor/qrcode-generator.js" defer></script>
+  <script src="/js/qr-content.js" defer></script>
+  <script src="/js/qr-code.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

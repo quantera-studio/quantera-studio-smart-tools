@@ -61,10 +61,10 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   }, xml);
   check('sitemap.xml parses as XML', !parsed.error, parsed.error);
   check('sitemap.xml root <urlset> in sitemap 0.9 namespace', parsed.root === 'urlset' && parsed.ns === 'http://www.sitemaps.org/schemas/sitemap/0.9');
-  // 8 ページ（日本語・英語 × トップ・3ツール）+ プライバシーポリシー日英
-  const TOOL_PAGES = ['', 'en/', 'percent/', 'en/percent/', 'text-counter/', 'en/text-counter/', 'days/', 'en/days/'];
+  // 12 ページ（日本語・英語 × トップ・5ツール）+ プライバシーポリシー日英
+  const TOOL_PAGES = ['', 'en/', 'percent/', 'en/percent/', 'text-counter/', 'en/text-counter/', 'days/', 'en/days/', 'loan/', 'en/loan/', 'qr-code/', 'en/qr-code/'];
   const PAGES = TOOL_PAGES.concat(['privacy.html', 'privacy-en.html']);
-  check('sitemap.xml lists exactly the 10 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
+  check('sitemap.xml lists exactly the 14 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
   check('sitemap.xml <url> has only <loc> and hreflang links (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => u.children.every((c) => c === 'loc' || c === 'xhtml:link') && u.children[0] === 'loc'), parsed.urls);
 
   // 登録 URL が実際に公開されているページで、canonical・hreflang がサイトマップと一致すること
@@ -116,8 +116,8 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     titles.add(h.title);
   }
   await noJs.close();
-  check('8 pages have 8 different titles', titles.size === 8, [...titles]);
-  check('hub ja keeps the previous title', [...titles][0] === I18N.ja['meta.title'], [...titles][0]);
+  check('12 pages have 12 different titles', titles.size === 12, [...titles]);
+  check('hub ja title matches i18n.js', [...titles][0] === I18N.ja['meta.title'], [...titles][0]);
 
   // ディレクトリの URL は末尾の / へ転送される（GitHub Pages と同じ。ローカルのテストサーバーも同じ動作）
   const noSlash = await get((isLive ? SITE : root) + 'percent');

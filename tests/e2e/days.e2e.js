@@ -37,7 +37,7 @@ const check = C.check;
   const set = async (id, v) => { await page.fill('#' + id, v); };
 
   // --- ツール切り替え ---
-  check('3 nav links', (await page.$$('[data-tool-link]')).length === 3);
+  check('5 nav links', (await page.$$('[data-tool-link]')).length === 5);
   check('days link current', (await page.getAttribute('[data-tool-link=days]', 'aria-current')) === 'page');
   check('days tool visible (only this tool)', await page.isVisible('#tool-days') && (await page.$$('#tool-percent, #tool-text-counter')).length === 0);
   check('title ja', (await page.title()) === '日付計算・日数計算（期間・あと何日・営業日）｜SMART TOOLS', await page.title());

@@ -10,8 +10,8 @@ const { chromium, devices } = require('playwright');
 const { BASE_URL, shot, createChecker, watch } = require('./lib');
 const at = (p) => new globalThis.URL(p, BASE_URL).href;
 const URL = at('');                  // トップページ（ツール一覧）
-const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/') };
-const PAGE_EN = { percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/') };
+const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/'), loan: at('loan/'), 'qr-code': at('qr-code/') };
+const PAGE_EN = { percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/'), loan: at('en/loan/'), 'qr-code': at('en/qr-code/') };
 const Calc = require('../../js/calc.js');
 const TC = require('../../js/text-count.js');
 const DC = require('../../js/date-calc.js');
@@ -460,7 +460,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     // 英語のページのツール切り替え・パンくず・ロゴは英語のページへ
     await page.goto(PAGE_EN.days);
     const enLinks = await page.$$eval('.brand, .breadcrumb a, [data-tool-link]', (e) => e.map((x) => x.getAttribute('href')));
-    check('X English pages link to English pages', JSON.stringify(enLinks) === JSON.stringify(['/en/', '/en/', '/en/percent/', '/en/text-counter/', '/en/days/']), enLinks);
+    check('X English pages link to English pages', JSON.stringify(enLinks) === JSON.stringify(['/en/', '/en/', '/en/percent/', '/en/text-counter/', '/en/days/', '/en/loan/', '/en/qr-code/']), enLinks);
     await ctx.close();
   }
 
@@ -473,10 +473,10 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     for (const [lang, hub, pages] of [['ja', URL, PAGE], ['en', at('en/'), PAGE_EN]]) {
       await page.goto(hub);
       const cards = await page.$$eval('.tool-card', (e) => e.map((x) => [x.dataset.toolCard, x.getAttribute('href'), x.querySelector('.tool-card-title').textContent]));
-      check(`noJS ${lang}: hub shows 3 tool cards first`, cards.length === 3 && cards.map((c) => c[0]).join() === 'percent,text-counter,days', cards);
+      check(`noJS ${lang}: hub shows 5 tool cards first`, cards.length === 5 && cards.map((c) => c[0]).join() === 'percent,text-counter,days,loan,qr-code', cards);
       const firstCardTop = await page.$eval('.tool-card', (e) => e.getBoundingClientRect().top);
       check(`noJS ${lang}: tool cards are visible on the first screen (1280x720)`, firstCardTop < 720, firstCardTop);
-      for (const tool of ['percent', 'text-counter', 'days']) {
+      for (const tool of ['percent', 'text-counter', 'days', 'loan', 'qr-code']) {
         await page.goto(hub);
         await Promise.all([page.waitForURL(pages[tool]), page.click(`[data-tool-card=${tool}]`)]);
         check(`noJS ${lang}: card -> ${tool} page`, page.url() === pages[tool] && (await page.isVisible('#tool-' + tool)) && (await page.getAttribute('html', 'lang')) === lang);
@@ -498,9 +498,9 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     const { ctx, page } = await newPage({ viewport: { width: 1280, height: 900 } });
     await page.goto(URL);
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    // 画面幅を連続変更（トップページ・3ツール）
+    // 画面幅を連続変更（トップページ・5ツール）
     const bad = [];
-    for (const tool of ['hub', 'percent', 'text-counter', 'days']) {
+    for (const tool of ['hub', 'percent', 'text-counter', 'days', 'loan', 'qr-code']) {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(tool === 'hub' ? URL : PAGE[tool]);
       for (let w = 1920; w >= 280; w -= 40) {
@@ -515,7 +515,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       const zc = await browser.newContext({ viewport: { width: Math.round(1280 / z), height: Math.round(800 / z) }, deviceScaleFactor: z, locale: 'ja-JP' });
       const zp = await zc.newPage();
       watch(zp, errors, requests);
-      for (const tool of ['hub', 'percent', 'text-counter', 'days']) {
+      for (const tool of ['hub', 'percent', 'text-counter', 'days', 'loan', 'qr-code']) {
         await zp.goto(tool === 'hub' ? URL : PAGE[tool]);
         if (await zp.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) zoomBad.push(tool + '@' + z);
       }
@@ -573,7 +573,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     check('U skip link moves focus to main', await page.evaluate(() => document.activeElement.id === 'main' || location.hash === '#main' || document.activeElement.closest('main') !== null));
     await page.goto(PAGE.percent);
     const order = [];
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 16; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => {
         const a = document.activeElement;
@@ -582,7 +582,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       }));
     }
     // 未選択のときは Cookie 同意の欄（同意する / 同意しない / プライバシーポリシー）がヘッダーの次に入る
-    const expectedStart = ['skip-link', 'brand', 'lang:ja', 'lang:en', 'btn consent-btn', 'btn consent-btn', 'consent-link', 'A:/', 'percent', 'text-counter', 'days', 'tab-percent', 'percent-value', 'percent-rate'];
+    const expectedStart = ['skip-link', 'brand', 'lang:ja', 'lang:en', 'btn consent-btn', 'btn consent-btn', 'consent-link', 'A:/', 'percent', 'text-counter', 'days', 'loan', 'qr-code', 'tab-percent', 'percent-value', 'percent-rate'];
     check('U Tab order', expectedStart.every((x, i) => order[i] === x), order);
     const hiddenFocus = await page.evaluate(() => [...document.querySelectorAll('[hidden] input, [hidden] button, [hidden] textarea')].some((e) => e === document.activeElement));
     check('U hidden panels never focused', !hiddenFocus);
@@ -592,7 +592,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     // キーボード（Tab）で表示中のツールのリンク（aria-current）に移動したとき、フォーカスが見えること。
     // 以前は表示中のリンクの影が共通のフォーカスの影を上書きして見えなかった（影の有無だけの判定では検出できなかった）ので、
     // outline の有無と、フォーカスあり・なしの画面の違いで確認する。日本語・英語、通常表示・強制カラー（Windows ハイコントラスト）
-    const focusTargets = [['percent', PAGE.percent], ['days', PAGE.days], ['text-counter', PAGE['text-counter']], ['percent', PAGE_EN.percent], ['days', PAGE_EN.days]];
+    const focusTargets = [['percent', PAGE.percent], ['days', PAGE.days], ['text-counter', PAGE['text-counter']], ['percent', PAGE_EN.percent], ['days', PAGE_EN.days], ['loan', PAGE.loan], ['qr-code', PAGE['qr-code']]];
     for (const forced of ['none', 'active']) {
       await page.emulateMedia({ forcedColors: forced });
       for (const [tool, url] of focusTargets) {
@@ -637,7 +637,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       const p = await c.newPage();
       watch(p, errors, requests);
       let devOk = true;
-      for (const tool of ['hub', 'percent', 'text-counter']) {
+      for (const tool of ['hub', 'percent', 'text-counter', 'loan', 'qr-code']) {
         await p.goto(tool === 'hub' ? URL : PAGE[tool]);
         if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) devOk = false;
       }
@@ -653,7 +653,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       // トップページのカードもタップしやすい大きさ
       await p.goto(URL);
       const cardH = await p.$$eval('.tool-card', (e) => e.map((x) => x.getBoundingClientRect().height));
-      check(`U ${dev} hub cards >= 44px tall`, cardH.length === 3 && cardH.every((h) => h >= 44), cardH);
+      check(`U ${dev} hub cards >= 44px tall`, cardH.length === 5 && cardH.every((h) => h >= 44), cardH);
       if (dev === 'iPhone SE') await p.screenshot({ path: shot('qa-hub-iphone-se.png'), fullPage: true });
       await c.close();
     }

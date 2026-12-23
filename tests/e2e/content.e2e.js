@@ -2,7 +2,7 @@
  * E2E: 使い方ガイド・FAQ（SEO コンテンツ）の表示・見出し構造・日英のページ・操作
  * 実行: node tests/e2e/run.js content.e2e.js   （公開サイト: node tests/e2e/run.js --live content.e2e.js）
  *
- * ガイドと FAQ は、それぞれのツールのページ（/percent/ /text-counter/ /days/ と英語の /en/…）に載せる。
+ * ガイドと FAQ は、それぞれのツールのページ（/percent/ /text-counter/ /days/ /loan/ /qr-code/ と英語の /en/…）に載せる。
  */
 'use strict';
 const { chromium, devices } = require('playwright');
@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
 const at = (p) => new globalThis.URL(p, BASE_URL).href;
 // ツールのページ: [ガイドの id, ページのパス]
-const TOOLS = [['percent', 'percent/'], ['text', 'text-counter/'], ['days', 'days/']];
+const TOOLS = [['percent', 'percent/'], ['text', 'text-counter/'], ['days', 'days/'], ['loan', 'loan/'], ['qr', 'qr-code/']];
 const prefix = (lang) => (lang === 'en' ? 'en/' : '');
 
 /** 見出し（h1〜h6）の一覧。visibleOnly なら表示中のものだけ */
@@ -35,7 +35,7 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
     const ctx = await browser.newContext({ javaScriptEnabled: false, locale: 'ja-JP' });
     const page = await ctx.newPage();
     for (const lang of ['ja', 'en']) {
-      // トップページ: ガイドは載せず、3つのツールへのリンクだけ
+      // トップページ: ガイドは載せず、各ツールへのリンクだけ
       await page.goto(at(prefix(lang)));
       const hub = await outline(page, false);
       check(`noJS ${lang} hub: one h1, no skipped levels`, hub.filter((h) => h.level === 1).length === 1 && noSkip(hub), hub);
@@ -51,7 +51,7 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
           const sec = document.getElementById('guide-' + gid);
           if (!sec) return null;
           return {
-            others: ['percent', 'text', 'days'].filter((x) => x !== gid && document.getElementById('guide-' + x)).length,
+            others: ['percent', 'text', 'days', 'loan', 'qr'].filter((x) => x !== gid && document.getElementById('guide-' + x)).length,
             visible: sec.getClientRects().length > 0 && !sec.closest('[hidden]'),
             h2: sec.querySelectorAll('h2').length, h3: [...sec.querySelectorAll('h3')].map((h) => h.textContent),
             steps: sec.querySelectorAll('.guide-steps li').length,

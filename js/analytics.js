@@ -18,9 +18,9 @@
   var THROTTLE_MS = 1000; // 同じ操作の連続送信をまとめる間隔
 
   // 送信してよい値の一覧（これ以外の値は送らない）
-  var TOOL_NAMES = { 'percent': 'percent', 'text-counter': 'text_counter', 'days': 'days' };
-  var MODES = { percent: 1, discount: 1, change: 1, between: 1, until: 1, since: 1, business: 1 };
-  var ACTIONS = { input: 1, copy: 1, clear: 1 };
+  var TOOL_NAMES = { 'percent': 'percent', 'text-counter': 'text_counter', 'days': 'days', 'loan': 'loan', 'qr-code': 'qr_code' };
+  var MODES = { percent: 1, discount: 1, change: 1, between: 1, until: 1, since: 1, business: 1, text: 1, wifi: 1 };
+  var ACTIONS = { input: 1, copy: 1, clear: 1, download_png: 1, download_svg: 1 };
   var LANGS = { ja: 1, en: 1 };
 
   var lang = LANGS[document.documentElement.lang] ? document.documentElement.lang : 'ja';
