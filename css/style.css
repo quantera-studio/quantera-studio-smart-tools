@@ -1043,6 +1043,12 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .footer-brand { font-weight: 800; letter-spacing: 0.14em; color: var(--text); margin-bottom: 4px; }
 .footer-copy { margin-top: 6px; }
 
+/* 不具合のご連絡（全ページ共通） */
+.footer-report { max-width: 720px; margin: 14px auto 0; text-wrap: balance; }
+.footer-report-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; color: var(--text); }
+.footer-report a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 2px; color: var(--cyan); text-underline-offset: 3px; }
+.footer-report a:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+
 /* フッターのリンク（プライバシーポリシー / Cookie 設定） */
 .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-top: 10px; }
 .footer-links a,

@@ -303,3 +303,23 @@ test('プライバシーポリシー: 5 つのツールと Wi-Fi 情報の扱い
   for (const w of ['percentage calculator', 'character counter', 'date calculator', 'loan calculator', 'QR code generator', 'Wi-Fi details', 'password in readable form']) assert.ok(sec('privacy-en.html', 'input').includes(w), w);
   assert.ok(sec('privacy.html', 'analytics').includes('Wi-Fi の接続情報') && sec('privacy-en.html', 'analytics').includes('Wi-Fi details'));
 });
+
+/* ---------------- 不具合のご連絡（フッター） ---------------- */
+test('不具合のご連絡: 全 14 ページのフッターに、ポリシーと同じ連絡先・その言語の同じ文言で 1 か所だけ載せる', () => {
+  const policyMail = read('privacy.html').match(/<dl class="policy-contact">[\s\S]*?href="(mailto:[^"]+)"/)[1];
+  const pages = { ja: ['index.html', 'privacy.html', ...Object.values(TOOL_PAGES.ja)], en: ['en/index.html', 'privacy-en.html', ...Object.values(TOOL_PAGES.en)] };
+  for (const lang of ['ja', 'en']) {
+    assert.equal(pages[lang].length, 7);
+    for (const f of pages[lang]) {
+      const html = read(f);
+      const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+      assert.equal((html.match(/class="footer-report"/g) || []).length, 1, f);
+      const block = footer.match(/<div class="footer-report">([\s\S]*?)<\/div>/)[1];
+      // 件名・本文などのパラメータは付けない（利用者の情報を自動で入れない）
+      assert.deepEqual([...block.matchAll(/href="([^"]+)"/g)].map((m) => m[1]), [policyMail], f);
+      assert.equal(block.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+        [I18N[lang]['footer.report'], policyMail.replace('mailto:', ''), I18N[lang]['footer.reportNote']].join(' '), f);
+      assert.doesNotMatch(block, /<(form|input|textarea|script)/, f);
+    }
+  }
+});
