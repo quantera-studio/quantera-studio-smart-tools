@@ -624,6 +624,9 @@ function parseHits(raw) {
       await page.click('#consent-banner [data-consent-accept]');
       rec.raw.length = 0;
       const r = await useNewTools(page, pages);
+      // 不具合の連絡先を押しても、計測イベントは増えない（下の「許可したイベントだけ」で確認）。
+      // 画面を動かすと GA4 の拡張計測「スクロール」が別に送られるので、動かさずに押す
+      await page.$eval('.footer-report a', (a) => a.click());
       await rec.waitFor(() => false, 7000);
       const params = (evs, name) => evs.filter((e) => e.name === name).map((e) => e.params);
       check(`new tools ${lang}: loan tool_view + 1 tool_use with the tool name only`, JSON.stringify([params(r.loanEvents, 'tool_view'), params(r.loanEvents, 'tool_use')]) === JSON.stringify([[{ tool_name: 'loan', site_language: lang }], [{ tool_name: 'loan', site_language: lang }]]), r.loanEvents);

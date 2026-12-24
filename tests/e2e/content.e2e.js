@@ -163,6 +163,41 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
     }
   }
 
+  /* ---------- 不具合のご連絡（全ページのフッター） ---------- */
+  {
+    const pages = ['ja', 'en'].flatMap((lang) => ['', ...TOOLS.map((x) => x[1])].map((p) => [lang, prefix(lang) + p]).concat([[lang, lang === 'en' ? 'privacy-en.html' : 'privacy.html']]));
+    const styles = new Set();
+    for (const w of [320, 1280]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 800 }, locale: 'ja-JP' });
+      const page = await ctx.newPage();
+      watch(page, errors);
+      for (const [lang, p] of pages) {
+        await page.goto(at(p));
+        // 同意の欄を閉じると、フッターの案内が隠れずに押せる
+        const reject = page.locator('#consent-banner [data-consent-reject]');
+        if (await reject.isVisible()) await reject.click();
+        const link = page.locator('.site-footer .footer-report a');
+        await link.scrollIntoViewIfNeeded();
+        const r = await link.evaluate((a) => {
+          const box = a.closest('.footer-report');
+          const b = a.getBoundingClientRect();
+          const cs = getComputedStyle(a);
+          return {
+            href: a.getAttribute('href'), text: a.textContent, label: box.querySelector('span').textContent, note: box.querySelector('p:last-child').textContent,
+            onTop: document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) === a, height: b.height,
+            fits: document.documentElement.scrollWidth <= window.innerWidth && [box, ...box.querySelectorAll('*')].every((e) => { const q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= window.innerWidth; }),
+            style: [cs.color, cs.fontSize, cs.textDecorationLine].join('|')
+          };
+        });
+        styles.add(r.style);
+        check(`report ${w} /${p}: same contact and wording in ${lang}`, r.href === 'mailto:support@quanteraonline.com' && r.text === 'support@quanteraonline.com' && r.label === I18N[lang]['footer.report'] && r.note === I18N[lang]['footer.reportNote'], r);
+        check(`report ${w} /${p}: clickable, not covered, fits the width`, r.onTop && r.height >= 32 && r.fits, r);
+      }
+      await ctx.close();
+    }
+    check('report: same style on every page', styles.size === 1, [...styles]);
+  }
+
   check('no console errors / warnings', errors.length === 0, errors);
   await browser.close();
   C.done();

@@ -462,6 +462,8 @@
       // guide:end
 
       'footer.tagline': '毎日の小さな作業をもっと簡単にする',
+      'footer.report': '不具合のご連絡',
+      'footer.reportNote': 'ページ名と症状をお知らせください。お名前は不要です。パスワードなどの個人情報は書かないでください。',
       'footer.copy': '© 2026 SMART TOOLS'
     },
 
@@ -920,6 +922,8 @@
       // guide:end
 
       'footer.tagline': 'Making everyday tasks a little easier',
+      'footer.report': 'Report a problem',
+      'footer.reportNote': 'Tell us the page and what happened. No name needed. Please leave out passwords and other personal information.',
       'footer.copy': '© 2026 SMART TOOLS'
     }
   };

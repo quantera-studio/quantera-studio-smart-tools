@@ -163,6 +163,17 @@ test('プライバシーポリシー：お問い合わせ情報・開示等の�
   }
 });
 
+test('プライバシーポリシー：お問い合わせ情報の利用目的（3 つ）が日英で一致する', () => {
+  const purpose = (f, label) => read(f).match(new RegExp('<dt>' + label + '</dt><dd>([^<]+)</dd>'))[1];
+  const ja = purpose('privacy.html', '利用目的');
+  const en = purpose('privacy-en.html', 'Purpose of use');
+  // 同じ順番で 3 つ。どちらも「これだけに使う」と限定する
+  assert.deepStrictEqual(ja.replace(/のみ$/, '').split('、'), ['お問い合わせへの回答', '不具合の調査と修正', '個人情報に関するご請求への対応']);
+  assert.deepStrictEqual(en.replace(/^Only /, '').split(/, (?:and )?/), ['to answer your inquiry', 'to investigate and fix problems', 'to handle requests about your personal information']);
+  assert.match(ja, /のみ$/);
+  assert.match(en, /^Only /);
+});
+
 test('プライバシーポリシー：日英で構成・リンク・問い合わせ先が一致する', () => {
   const ja = read('privacy.html');
   const en = read('privacy-en.html');
