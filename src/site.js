@@ -13,7 +13,9 @@ const ORIGIN = 'https://tools.quanteraonline.com';
 const TOOLS = [
   { id: 'percent', slug: 'percent/', icon: '%', iconClass: '', nav: 'nav.percent', desc: 'tool.desc' },
   { id: 'text-counter', slug: 'text-counter/', icon: 'Aa', iconClass: 'tool-link-icon--text', nav: 'nav.text', desc: 'text.desc' },
-  { id: 'days', slug: 'days/', icon: '31', iconClass: 'tool-link-icon--days', nav: 'nav.days', desc: 'days.desc' }
+  { id: 'days', slug: 'days/', icon: '31', iconClass: 'tool-link-icon--days', nav: 'nav.days', desc: 'days.desc' },
+  { id: 'loan', slug: 'loan/', icon: { ja: '¥', en: '$' }, iconClass: '', nav: 'nav.loan', desc: 'loan.desc' },
+  { id: 'qr-code', slug: 'qr-code/', icon: 'QR', iconClass: 'tool-link-icon--qr', nav: 'nav.qr', desc: 'qr.desc' }
 ];
 
 /** 言語ごとの URL の先頭（日本語はルート、英語は /en/） */
@@ -31,8 +33,8 @@ const TEXT = {
     noscriptTool: 'このツールを使うには JavaScript を有効にしてください。',
     pages: {
       hub: {
-        title: '無料オンラインツール｜パーセント計算・文字数カウント・日付計算',
-        description: 'パーセント計算（割合・割引・増減率）、文字数カウント（空白あり・なし、単語数）、日付計算（期間・あと何日・営業日）が無料で使えるオンラインツール集です。登録不要で、入力した内容はブラウザ内だけで処理します。'
+        title: '無料オンラインツール｜パーセント・文字数・日付・ローン計算・QRコード',
+        description: 'パーセント計算、文字数カウント、日付計算（日数・営業日）、ローン計算（返済予定表つき）、QRコード作成が無料で使えるオンラインツール集です。登録不要で、入力した内容はブラウザ内だけで処理します。'
       },
       percent: {
         title: 'パーセント計算（割合・割引・増減率）｜SMART TOOLS',
@@ -45,6 +47,14 @@ const TEXT = {
       days: {
         title: '日付計算・日数計算（期間・あと何日・営業日）｜SMART TOOLS',
         description: '2つの日付の間の日数、指定日まであと何日、経過日数、土日祝を除いた営業日数を計算できる無料の日付計算ツールです。うるう年や日本の祝日（振替休日を含む）にも対応。登録不要で、入力した日付は保存・送信されません。'
+      },
+      loan: {
+        title: 'ローン計算（毎月返済額・利息・返済予定表）｜SMART TOOLS',
+        description: '借入金額・年利・返済期間から、毎月の返済額、返済総額、利息総額と返済予定表を計算できる無料のローン計算ツールです。元利均等返済に対応し、計算式と端数処理も表示します。登録不要で、入力した金額は保存・送信されません。'
+      },
+      'qr-code': {
+        title: 'QRコード作成（URL・テキスト・Wi-Fi）｜SMART TOOLS',
+        description: 'URL・テキスト・Wi-Fiの接続情報から、QRコードを無料で作成できるツールです。色とサイズを変えて、PNG・SVG形式で保存できます。有効期限はありません。登録不要で、入力した内容やパスワードは保存・送信されません。'
       }
     }
   },
@@ -59,8 +69,8 @@ const TEXT = {
     noscriptTool: 'Please enable JavaScript to use this tool.',
     pages: {
       hub: {
-        title: 'Free Online Tools | Percentage Calculator, Character Counter & Date Calculator',
-        description: 'Free online tools: a percentage calculator, a character and word counter, and a date and business day calculator. No sign-up; your input stays in your browser.'
+        title: 'Free Online Calculators, Counters & QR Code Generator',
+        description: 'Free online tools: percentage, date and loan calculators, a character and word counter, and a QR code generator. No sign-up; your input stays in your browser.'
       },
       percent: {
         title: 'Percentage Calculator (Discount & Percent Change) | SMART TOOLS',
@@ -73,6 +83,14 @@ const TEXT = {
       days: {
         title: 'Date Calculator & Business Day Counter | SMART TOOLS',
         description: 'Free date calculator: days between dates, days until or since a date, and business days excluding weekends and Japanese holidays. Nothing you enter is stored.'
+      },
+      loan: {
+        title: 'Loan Calculator with Amortization Schedule | SMART TOOLS',
+        description: 'Free loan calculator: monthly payment, total interest and a full amortization schedule for fixed-rate loans. Formula included. Nothing you enter is stored.'
+      },
+      'qr-code': {
+        title: 'QR Code Generator (URL, Text & Wi-Fi) | SMART TOOLS',
+        description: 'Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.'
       }
     }
   }

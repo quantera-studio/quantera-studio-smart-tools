@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Loan Calculator with Amortization Schedule | SMART TOOLS</title>
+  <meta name="description" content="Free loan calculator: monthly payment, total interest and a full amortization schedule for fixed-rate loans. Formula included. Nothing you enter is stored.">
+  <meta name="keywords" content="loan calculator,monthly payment,amortization schedule,loan interest">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/loan/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/loan/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/loan/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/loan/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/loan/">
+  <meta property="og:title" content="Loan Calculator with Amortization Schedule | SMART TOOLS">
+  <meta property="og:description" content="Free loan calculator: monthly payment, total interest and a full amortization schedule for fixed-rate loans. Formula included. Nothing you enter is stored.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Loan Calculator",
+        "url": "https://tools.quanteraonline.com/en/loan/",
+        "description": "Free loan calculator: monthly payment, total interest and a full amortization schedule for fixed-rate loans. Formula included. Nothing you enter is stored.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tools.quanteraonline.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Loan Calculator",
+            "item": "https://tools.quanteraonline.com/en/loan/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/loan/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/loan/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="loan">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-current="page">Loan</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="Tools" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/en/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">Percentage</span>
+      </a>
+      <a class="tool-link" href="/en/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">Character Counter</span>
+      </a>
+      <a class="tool-link" href="/en/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">Days</span>
+      </a>
+      <a class="tool-link" href="/en/loan/" data-tool-link="loan" aria-current="page">
+        <span class="tool-link-icon" aria-hidden="true">$</span>
+        <span data-i18n="nav.loan">Loan</span>
+      </a>
+      <a class="tool-link" href="/en/qr-code/" data-tool-link="qr-code">
+        <span class="tool-link-icon tool-link-icon--qr" aria-hidden="true">QR</span>
+        <span data-i18n="nav.qr">QR Code</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-loan" data-tool-panel="loan" aria-labelledby="loan-title">
+      <div class="tool-head">
+        <div class="tool-icon" aria-hidden="true" data-i18n="loan.icon">$</div>
+        <div>
+          <h1 id="loan-title" class="tool-title" data-i18n="loan.title">Loan Calculator</h1>
+          <p class="tool-desc" data-i18n="loan.desc">Work out the monthly payment, total cost and a full repayment schedule.</p>
+        </div>
+      </div>
+
+      <form class="calc-form" id="loan-form" novalidate autocomplete="off">
+        <h2 class="form-heading" data-i18n="loan.heading">Calculate payments (equal monthly payments)</h2>
+        <p class="form-help" data-i18n="loan.help">For fixed-rate loans repaid in equal monthly installments, in any currency.</p>
+
+        <div class="fields">
+            <div class="field">
+              <label for="loan-principal" data-i18n="loan.principal">Loan amount</label>
+              <div class="input-wrap has-unit">
+                <input id="loan-principal" name="principal" type="text" inputmode="decimal" placeholder="3000000" aria-describedby="loan-principal-err">
+                <span class="unit" aria-hidden="true" data-i18n="loan.unitLabel"></span>
+              </div>
+              <p class="field-error" id="loan-principal-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="loan-rate" data-i18n="loan.rate">Annual interest rate</label>
+              <div class="input-wrap has-unit">
+                <input id="loan-rate" name="rate" type="text" inputmode="decimal" placeholder="1.5" aria-describedby="loan-rate-err">
+                <span class="unit" aria-hidden="true">%</span>
+              </div>
+              <p class="field-error" id="loan-rate-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="loan-years" data-i18n="loan.years">Term (years)</label>
+              <div class="input-wrap has-unit">
+                <input id="loan-years" name="years" type="text" inputmode="numeric" placeholder="5" aria-describedby="loan-years-err loan-term-hint">
+                <span class="unit" aria-hidden="true" data-i18n="loan.yearsUnit">yr</span>
+              </div>
+              <p class="field-error" id="loan-years-err" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="loan-months" data-i18n="loan.months">Term (months)</label>
+              <div class="input-wrap has-unit">
+                <input id="loan-months" name="months" type="text" inputmode="numeric" placeholder="0" aria-describedby="loan-months-err loan-term-hint">
+                <span class="unit" aria-hidden="true" data-i18n="loan.monthsUnit">mo</span>
+              </div>
+              <p class="field-error" id="loan-months-err" role="alert"></p>
+            </div>
+        </div>
+        <p class="hint field-hint" id="loan-term-hint" data-i18n="loan.termHint">Up to 50 years. For 18 months, enter 1 year and 6 months. For a single payment, enter 1 month.</p>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" data-i18n="btn.calc">Calculate</button>
+          <button type="reset" class="btn btn-ghost" data-i18n="btn.reset">Reset</button>
+        </div>
+
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <p class="result-label" data-i18n="loan.result">Monthly payment</p>
+          <p class="result-value" data-out="main">—</p>
+          <p class="result-formula" data-out="note" data-i18n="result.placeholder">Enter values and press “Calculate”</p>
+          <dl class="result-sub result-sub--wrap" data-out="sub" hidden>
+            <div><dt data-i18n="loan.total">Total paid</dt><dd data-out="total"></dd></div>
+            <div><dt data-i18n="loan.interest">Total interest</dt><dd data-out="interest"></dd></div>
+          </dl>
+          <p class="result-stale" data-out="stale" hidden></p>
+          <p class="result-estimate" data-i18n="loan.estimate">This is an estimate. The amount your lender charges may differ.</p>
+        </div>
+      </form>
+
+      <div class="schedule" id="loan-schedule" hidden>
+        <div class="schedule-head">
+          <h2 class="form-heading" id="loan-schedule-title" data-i18n="loan.schedule.title">Repayment schedule</h2>
+          <p class="schedule-unit" data-i18n="loan.schedule.unit">Amounts in your currency</p>
+        </div>
+        <div class="schedule-scroll" role="region" aria-labelledby="loan-schedule-title" tabindex="0">
+          <table class="schedule-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="loan.schedule.no">No.</th>
+                <th scope="col" data-i18n="loan.schedule.payment">Payment</th>
+                <th scope="col" data-i18n="loan.schedule.principal">Principal</th>
+                <th scope="col" data-i18n="loan.schedule.interest">Interest</th>
+                <th scope="col" data-i18n="loan.schedule.balance">Balance</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-ghost schedule-more" data-loan-more aria-expanded="false" hidden></button>
+      </div>
+
+      <section class="method" aria-labelledby="loan-method-title">
+        <h2 class="form-heading" id="loan-method-title" data-i18n="loan.method.title">Formula and assumptions</h2>
+        <p class="method-formula" data-i18n-html="loan.method.formula">Monthly payment = amount × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1)</p>
+        <ul class="method-list">
+          <li data-i18n="loan.method.1">r is the annual rate ÷ 12 and n is the number of payments. Interest is not calculated daily. At 0%, the payment is the amount ÷ n.</li>
+          <li data-i18n="loan.method.2">Interest each month is the remaining balance × r. The rest of the payment reduces the principal.</li>
+          <li data-i18n="loan.method.3">Payments and interest are rounded to the nearest 0.01.</li>
+          <li data-i18n="loan.method.4">The final payment absorbs rounding differences so the balance ends at exactly 0.</li>
+          <li data-i18n="loan.method.5">The first payment is due one month after borrowing, and the rate stays the same throughout.</li>
+          <li data-i18n="loan.method.6">Fees, insurance, taxes, extra payments and early repayment are not included.</li>
+        </ul>
+        <p class="notice" data-i18n="loan.method.note">Lenders differ in how they count days and round amounts, so your actual payments may not match. Always check the schedule from your lender before signing.</p>
+      </section>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="loan">
+        <h2 class="info-title" data-i18n="about.title">Quick tips</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.loan.1"><strong>Equal payments:</strong> You pay the same amount each month. Early payments are mostly interest; later ones are mostly principal.</li>
+          <li data-i18n-html="about.loan.2"><strong>Term:</strong> For the same amount and rate, a longer term lowers each payment but raises the total interest.</li>
+        </ul>
+        <p class="info-note" data-i18n="about.loan.note">Results are estimates, not financial advice. Check the actual terms with your lender.</p>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="privacy.title">Your input is never stored</span>
+        </h2>
+        <p data-i18n="privacy.body">All calculations and counts run entirely in your browser. Nothing you enter is sent to a server or saved on your device.</p>
+        <p class="info-note" data-i18n="privacy.analytics">Only if you accept cookies, we use Google Analytics to measure usage (such as which tool you used and the display language). Your input and results are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-loan" aria-labelledby="guide-loan-title">
+        <h2 class="guide-title" id="guide-loan-title" data-i18n="guide.loan.0">How to use the loan calculator, with examples</h2>
+        <p class="guide-lead" data-i18n="guide.loan.1">Enter the amount, annual rate and term to see the monthly payment, the total interest and a payment-by-payment schedule. Handy for comparing mortgages, car loans and installment plans.</p>
+        <h3 class="guide-heading" data-i18n="guide.loan.2">How to use</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.loan.3.0">Enter the loan amount. Thousands separators such as “20,000” are fine.</li>
+          <li data-i18n="guide.loan.3.1">Enter the annual rate in percent. Decimals such as 5.25 and 0 for interest-free loans both work.</li>
+          <li data-i18n="guide.loan.3.2">Enter the term in years and months, then press “Calculate” or the Enter key.</li>
+          <li data-i18n="guide.loan.3.3">Below the result, the schedule shows the principal, interest and balance for each payment. Use the button to go beyond the first 12.</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.loan.4">Examples</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.loan.5.0.q">20,000 at 5% for 5 years?</dt>
+            <dd data-i18n-html="guide.loan.5.0.a"><strong>377.42 a month</strong> (total interest 2,645.52)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.loan.5.1.q">300,000 at 6% for 30 years?</dt>
+            <dd data-i18n-html="guide.loan.5.1.a"><strong>1,798.65 a month</strong> (total interest 347,515.44)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.loan.5.2.q">1,200 at 0% for 1 year?</dt>
+            <dd data-i18n-html="guide.loan.5.2.a"><strong>100.00 a month</strong> (no interest)</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.loan.5.3.q">1,000 at 0% for 3 months?</dt>
+            <dd data-i18n-html="guide.loan.5.3.a"><strong>333.33 a month</strong>, with a final payment of 333.34 to settle rounding</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.loan.5.4.q">1,000 at 12%, repaid once after 1 month?</dt>
+            <dd data-i18n-html="guide.loan.5.4.a"><strong>1,010.00</strong> (interest 10.00)</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.loan.6">Frequently asked questions</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.0.q">What does “equal monthly payments” mean?</dt>
+            <dd data-i18n="guide.loan.7.0.a">You pay the same amount every month, covering both interest and principal. Early on the balance is large, so more of each payment is interest. As the balance falls, more goes toward the principal.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.1.q">Why is the final payment slightly different?</dt>
+            <dd data-i18n="guide.loan.7.1.a">Each payment and each month’s interest is rounded to the nearest 0.01. Those small differences add up, so the final payment covers whatever principal and interest remain, bringing the balance to exactly 0.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.2.q">Why doesn’t this match my lender’s figure?</dt>
+            <dd data-i18n="guide.loan.7.2.a">Lenders may charge interest by the day, round differently, have a longer or shorter first period, or add fees and insurance. Treat this result as an estimate and check the schedule from your lender before signing.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.3.q">Can it handle variable rates or extra payments?</dt>
+            <dd data-i18n="guide.loan.7.3.a">No. It covers fixed-rate loans with equal monthly payments only. Extra payments and early repayment are not supported. For a variable rate, try a few different rates to see how the payment would change.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.4.q">Does it work for 0% installment plans?</dt>
+            <dd data-i18n="guide.loan.7.4.a">Yes. Enter 0 as the rate and the amount is divided by the number of payments. If it does not divide evenly, the final payment settles the difference. Any plan fees are not included.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.loan.7.5.q">What happens if I choose a longer term?</dt>
+            <dd data-i18n="guide.loan.7.5.a">Each payment gets smaller, but you pay interest for longer, so the total interest goes up. Keep the amount and rate the same and change only the term to compare.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Please enable JavaScript to use this tool.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/calc.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/loan-calc.js" defer></script>
+  <script src="/js/loan.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

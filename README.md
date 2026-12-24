@@ -3,7 +3,7 @@
 > 毎日の小さな作業をもっと簡単にする、無料オンライン便利ツール集
 > *Free online tools that make everyday tasks a little easier.*
 
-現在、次の 3 つのツールを搭載しています。ツールごとに独立したページで、トップページ（ツール一覧）や画面上部のリンクから移動できます。
+現在、次の 5 つのツールを搭載しています。ツールごとに独立したページで、トップページ（ツール一覧）や画面上部のリンクから移動できます。
 
 | ページ | 日本語 | 英語 |
 | --- | --- | --- |
@@ -11,6 +11,8 @@
 | 割合計算 | `/percent/` | `/en/percent/` |
 | 文字数カウント | `/text-counter/` | `/en/text-counter/` |
 | 日数計算 | `/days/` | `/en/days/` |
+| ローン計算機 | `/loan/` | `/en/loan/` |
+| QRコード作成 | `/qr-code/` | `/en/qr-code/` |
 
 ### 割合計算ツール（`/percent/`）
 
@@ -35,6 +37,26 @@
 - 全角スペース・タブも「空白」として扱います。Windows の改行（CRLF）も 1 改行です。
 - ワンクリックでコピー・全消去ができます。
 - 日本語の単語数はブラウザ内蔵の辞書（`Intl.Segmenter`）による目安で、ブラウザによって多少異なる場合があります。
+
+### ローン計算機（`/loan/`）
+
+借入金額・年利・返済期間（最長 50 年）から、元利均等返済の毎月の返済額・返済総額・利息総額と返済予定表を計算します。
+
+- 毎月の返済額 = 借入金額 × 月利 × (1 + 月利)^回数 ÷ ((1 + 月利)^回数 − 1)。月利は年利 ÷ 12。年利 0% は借入金額 ÷ 回数。
+- 端数処理：日本語版は 1 円未満を切り捨て、英語版は通貨を決めずに 0.01 未満を四捨五入。差は最終回で調整し、残高をちょうど 0 にします。
+- 金額は最小単位の整数（BigInt）で計算するので、浮動小数点の誤差で 1 円ずれることはありません。
+- 端数の影響で意味のない結果になる条件（少額 × 長期間など）は、返済額を出さずにエラーにします。
+- 元金均等返済・ボーナス払い・繰上返済・手数料・日割り計算には対応していません。結果は目安で、金融機関の実際の返済額とは異なる場合があります（画面にも表示）。
+
+### QRコード作成（`/qr-code/`）
+
+URL・テキスト、または Wi-Fi の接続情報から QRコードを作り、色とサイズを変えて PNG・SVG で保存できます。
+
+- 生成から保存まですべてブラウザ内で行います。入力内容と Wi-Fi のパスワードは、保存・送信・ログ出力・URL への付加をせず、アクセス解析にもファイル名（`qr-code.png` / `qr-code.svg` 固定）にも含めません。
+- Wi-Fi の QRコードにはパスワードがそのまま入るため、入力欄の前とプレビューの下で注意を表示します。
+- 文字コードは UTF-8、誤り訂正レベルは M、余白は 4 マス以上です。読み取りにくい配色・細かさのときは警告します。
+- 生成には [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4（MIT ライセンス）を `js/vendor/qrcode-generator.js` に同梱しています。外部からは読み込みません。更新するときは npm の `dist/qrcode.js` に置き換え、`tests/qr-content.test.js` のハッシュも更新してください。
+- 「QRコード」は株式会社デンソーウェーブの登録商標です。
 
 ### 日数計算（`/days/`）
 
@@ -90,9 +112,9 @@
 
 | イベント | いつ | パラメータ |
 | --- | --- | --- |
-| `page_view` | 8 ページとプライバシーポリシーのそれぞれで、同意後（または同意済みで開いたとき）に 1 回。gtag の config による自動送信で、撤回後に再同意しても同じページでは再送しない。以前の URL から移動する途中のページでは送らない | GA 標準 |
-| `tool_view` | ツールのページ（`/percent/` など 6 ページ）を開いたときに 1 回。トップページ（`/`・`/en/`）とプライバシーポリシーでは送らない | `tool_name`（`percent` / `text_counter` / `days`）、`site_language` |
-| `tool_use` | 計算が成功したとき・文字数カウントの入力開始 / コピー / クリア（同じ操作は 1 秒以内なら 1 回。日数計算は入力が落ち着いてから 1 回） | `tool_name`、`tool_mode`（`percent` / `discount` / `change` / `between` / `until` / `since` / `business`）または `action`（`input` / `copy` / `clear`）、`site_language` |
+| `page_view` | 12 ページとプライバシーポリシーのそれぞれで、同意後（または同意済みで開いたとき）に 1 回。gtag の config による自動送信で、撤回後に再同意しても同じページでは再送しない。以前の URL から移動する途中のページでは送らない | GA 標準 |
+| `tool_view` | ツールのページ（`/percent/` など 10 ページ）を開いたときに 1 回。トップページ（`/`・`/en/`）とプライバシーポリシーでは送らない | `tool_name`（`percent` / `text_counter` / `days` / `loan` / `qr_code`）、`site_language` |
+| `tool_use` | 計算が成功したとき・文字数カウントの入力開始 / コピー / クリア・QRコードの作成と保存（同じ操作は 1 秒以内なら 1 回。日数計算は入力が落ち着いてから 1 回） | `tool_name`、`tool_mode`（`percent` / `discount` / `change` / `between` / `until` / `since` / `business` / `text` / `wifi`）、`action`（`input` / `copy` / `clear` / `download_png` / `download_svg`）、`site_language` |
 | `language_change` | ヘッダーの言語のリンクを押して、もう一方の言語のページへ移動する直前に 1 回。送信は移動元のページを離れるときにまとめて行われる。移動先では、そのページの page_view・tool_view を通常どおり送る。新しいタブで開いた場合・表示中の言語のリンクでは送らない | `site_language`（切替後）、`previous_language` |
 
 - 各ツールの画面は `smart:toolview`（`js/tools-nav.js`）/ `smart:tooluse` / `smart:langchange`（`js/lang-links.js`）を document に通知するだけで、GA4 のことは知りません。新しいツールを追加したら `js/analytics.js` の `TOOL_NAMES`（必要なら `MODES`）にも追加してください。
@@ -104,11 +126,12 @@
 ```
 smart-tools/
 ├── index.html          … トップページ（ツール一覧・日本語）※ scripts/build-pages.js で生成
-├── percent/ text-counter/ days/ … 各ツールのページ（日本語）※ 生成
+├── percent/ text-counter/ days/ loan/ qr-code/ … 各ツールのページ（日本語）※ 生成
 ├── en/                 … 英語のページ（/en/ と /en/percent/ など）※ 生成
 ├── src/partials/*.tpl  … ページの部品（ツール画面・説明・使い方ガイド・FAQ など。日本語で記述）
 ├── src/site.js         … ページごとのタイトル・説明文・トップページのカードの文言（日本語 / 英語）
-├── scripts/build-pages.js … 8 ページと sitemap.xml を生成（依存ライブラリなし）
+├── scripts/build-pages.js … 12 ページと sitemap.xml を生成（依存ライブラリなし）
+├── scripts/set-policy-date.js … プライバシーポリシーの改定日を公開日に合わせて確定（日英まとめて）
 ├── css/style.css       … デザイン
 ├── js/calc.js          … 計算ロジック（画面に依存しない関数。テスト対象）
 ├── js/i18n.js          … 日本語 / 英語の文言
@@ -117,6 +140,11 @@ smart-tools/
 ├── js/text-counter.js  … 文字数カウントの画面の動き
 ├── js/date-calc.js     … 日数計算のロジック（画面に依存しない関数。テスト対象）
 ├── js/date-counter.js  … 日数計算の画面の動き
+├── js/loan-calc.js     … ローン計算のロジック（画面に依存しない関数。テスト対象）
+├── js/loan.js          … ローン計算機の画面の動き
+├── js/qr-content.js    … QRコードの内容・画像のロジック（画面に依存しない関数。テスト対象）
+├── js/qr-code.js       … QRコード作成の画面の動き
+├── js/vendor/qrcode-generator.js … QRコード生成ライブラリ（MIT・同梱）
 ├── js/holidays-jp.js   … 日本の祝日データ（自動生成）
 ├── js/tools-nav.js     … ツールのページを開いたことの通知（アクセス解析の tool_view 用）
 ├── js/lang-links.js    … 言語のリンクで移動する直前の通知（アクセス解析の language_change 用）
@@ -129,9 +157,12 @@ smart-tools/
 ├── tests/calc.test.js  … 割合計算のテスト
 ├── tests/text-count.test.js … 文字数カウントのテスト
 ├── tests/date-calc.test.js  … 日数計算・祝日データのテスト
-├── tests/seo.test.js        … 8 ページの title・description・canonical・hreflang・構造化データ・sitemap の静的チェック（生成済みページが最新かも確認）
+├── tests/seo.test.js        … 12 ページの title・description・canonical・hreflang・構造化データ・sitemap の静的チェック（生成済みページが最新かも確認）
 ├── tests/content.test.js    … 使い方ガイド・FAQ・画面の文言が i18n.js と一致すること、計算例の数値の照合
 ├── tests/analytics.test.js  … アクセス解析・同意まわりの静的チェック（CSP・読み込み順・測定 ID・ページごとのスクリプト）
+├── tests/loan-calc.test.js  … ローン計算のテスト（年利 0%・1 回払い・端数処理・最終回の調整）
+├── tests/qr-content.test.js … QRコードの内容・画像のテスト
+├── tests/policy-date.test.js … プライバシーポリシーの改定日の確認
 ├── tests/jp-holiday-rules.js … テスト用：祝日法の規則から祝日を算出（照合用）
 ├── tests/e2e/          … 実ブラウザ（Playwright）による画面操作テスト
 ├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
@@ -161,7 +192,7 @@ npm run build
 npm test
 ```
 
-（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js tests/analytics.test.js` と同じです。）
+（`npm test` は `node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js tests/analytics.test.js tests/loan-calc.test.js tests/qr-content.test.js tests/policy-date.test.js` と同じです。）
 
 ### 画面操作テスト（E2E）
 
@@ -215,7 +246,7 @@ GitHub Pages を使うと、無料でこのサイトをインターネットに�
    （見つからない場合は **Add file** → **Upload files**）
 2. この `smart-tools` フォルダの **中身** をすべて選んで、画面にドラッグ＆ドロップします。
    - `index.html` がリポジトリの一番上の階層に来るようにしてください（フォルダごと入れて `smart-tools/index.html` にならないよう注意）。
-   - `css` `js` `assets` `percent` `text-counter` `days` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
+   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
    - `.nojekyll` は「隠しファイル」なので見えない場合があります。
      Mac は Finder で `Command + Shift + .`、Windows はエクスプローラーの「表示」→「隠しファイル」で表示できます。
      アップロードできなくてもこのサイトは動作します。
@@ -269,7 +300,7 @@ git push -u origin main
 
 ## サイトマップと Google Search Console
 
-- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは公開中の 10 ページです：日本語・英語の 8 ページ（`/`・`/percent/`・`/text-counter/`・`/days/` と `/en/` 以下の同じページ。それぞれもう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
+- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは公開中の 14 ページです：日本語・英語の 12 ページ（`/`・`/percent/`・`/text-counter/`・`/days/`・`/loan/`・`/qr-code/` と `/en/` 以下の同じページ。それぞれもう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 

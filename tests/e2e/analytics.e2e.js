@@ -16,10 +16,10 @@ const { chromium, devices } = require('playwright');
 const { BASE_URL, shot, createChecker, watch, startFakeGA, fakeGALaunchOptions } = require('./lib');
 const at = (p) => new globalThis.URL(p, BASE_URL).href;
 const URL = at('');
-const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/') };
-const PAGE_EN = { hub: at('en/'), percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/') };
+const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/'), loan: at('loan/'), 'qr-code': at('qr-code/') };
+const PAGE_EN = { hub: at('en/'), percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/'), loan: at('en/loan/'), 'qr-code': at('en/qr-code/') };
 // 計測してよいページの URL（page_location はこのどれか。入力値やクエリを含まない）
-const SITE_URLS = [URL, PAGE.percent, PAGE['text-counter'], PAGE.days, PAGE_EN.hub, PAGE_EN.percent, PAGE_EN['text-counter'], PAGE_EN.days, at('privacy.html'), at('privacy-en.html')]
+const SITE_URLS = [URL, PAGE.percent, PAGE['text-counter'], PAGE.days, PAGE_EN.hub, PAGE_EN.percent, PAGE_EN['text-counter'], PAGE_EN.days, PAGE.loan, PAGE['qr-code'], PAGE_EN.loan, PAGE_EN['qr-code'], at('privacy.html'), at('privacy-en.html')]
   .map((u) => u.replace(/^https?:\/\/[^/]+/, ''));
 
 const C = createChecker('analytics');
@@ -572,9 +572,81 @@ function parseHits(raw) {
   }
 
   // ------------------------------------------------------------------
+  // 9b. ローン計算機・QR コード：選択前・拒否後は送信なし。同意後もツール名・種類・操作だけで、
+  //     金額・URL・Wi-Fi のネットワーク名とパスワードはどこにも（計測・dataLayer・URL・保存領域）含まれない
+  // ------------------------------------------------------------------
+  {
+    const LOAN = ['7654321', '13.57', '7,654,321'];
+    const QR = ['https://secret.example/path?token=Zx81', 'secret.example', 'Zx81', 'MySecretSsid', 'P@ssw0rd;Zq77', 'Zq77', 'WIFI:T'];
+    /** 両方のツールをひと通り使う（保存ボタンも押す） */
+    const useNewTools = async (page, pages) => {
+      await page.goto(pages.loan);
+      await page.fill('#loan-principal', LOAN[0]);
+      await page.fill('#loan-rate', LOAN[1]);
+      await page.fill('#loan-years', '3');
+      await page.press('#loan-years', 'Enter');
+      const payment = (await page.textContent('#loan-form [data-out=main]')).replace(/[^\d,.]/g, '');
+      const loanEvents = await layerEvents(page);
+      await sleep(300);
+      await page.goto(pages['qr-code']);
+      await page.fill('#qr-text', QR[0]);
+      await page.click('#qr-panel-text button[type=submit]');
+      const names = [];
+      for (const ext of ['png', 'svg']) {
+        const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-qr-save=${ext}]`)]);
+        names.push(d.suggestedFilename());
+      }
+      await page.click('#qr-tab-wifi');
+      await page.fill('#qr-ssid', QR[3]);
+      await page.fill('#qr-password', QR[4]);
+      await page.click('[data-qr-toggle]');
+      await page.click('#qr-panel-wifi button[type=submit]');
+      for (const ext of ['png', 'svg']) {
+        const [d] = await Promise.all([page.waitForEvent('download'), page.click(`[data-qr-save=${ext}]`)]);
+        names.push(d.suggestedFilename());
+      }
+      return { payment, names, loanEvents, qrEvents: await layerEvents(page) };
+    };
+    for (const lang of ['ja', 'en']) {
+      const pages = lang === 'en' ? PAGE_EN : PAGE;
+      const { ctx, page, rec } = await setup({ ctx: { acceptDownloads: true } });
+      const logs = [];
+      page.on('console', (m) => logs.push(m.text()));
+      await useNewTools(page, pages);
+      await sleep(1200);
+      check(`new tools ${lang}: zero external requests before choosing`, rec.google.length === 0 && rec.blocked.length === 0, [rec.google, rec.blocked]);
+      check(`new tools ${lang}: nothing stored, no cookies before choosing`, (await page.evaluate(() => localStorage.length + sessionStorage.length)) === 0 && (await ctx.cookies()).length === 0);
+      await page.click('#consent-banner [data-consent-reject]');
+      await useNewTools(page, pages);
+      await sleep(1200);
+      check(`new tools ${lang}: zero external requests after declining`, rec.google.length === 0 && rec.blocked.length === 0, [rec.google, rec.blocked]);
+      await page.click('.site-footer [data-consent-open]');
+      await page.click('#consent-banner [data-consent-accept]');
+      rec.raw.length = 0;
+      const r = await useNewTools(page, pages);
+      await rec.waitFor(() => false, 7000);
+      const params = (evs, name) => evs.filter((e) => e.name === name).map((e) => e.params);
+      check(`new tools ${lang}: loan tool_view + 1 tool_use with the tool name only`, JSON.stringify([params(r.loanEvents, 'tool_view'), params(r.loanEvents, 'tool_use')]) === JSON.stringify([[{ tool_name: 'loan', site_language: lang }], [{ tool_name: 'loan', site_language: lang }]]), r.loanEvents);
+      const use = params(r.qrEvents, 'tool_use').map((p) => [p.tool_name, p.tool_mode, p.action || 'create'].join('/'));
+      check(`new tools ${lang}: QR events carry the type and action only`, JSON.stringify(use) === JSON.stringify(['qr_code/text/create', 'qr_code/text/download_png', 'qr_code/text/download_svg', 'qr_code/wifi/create', 'qr_code/wifi/download_png', 'qr_code/wifi/download_svg']) && params(r.qrEvents, 'tool_view').length === 1, r.qrEvents);
+      check(`new tools ${lang}: hits received for both tools`, rec.events('tool_use').some((e) => e['ep.tool_name'] === 'loan') && rec.events('tool_use').some((e) => e['ep.tool_name'] === 'qr_code' && e['ep.tool_mode'] === 'wifi' && e['ep.action'] === 'download_png'), rec.hits().map((e) => [e.en, e['ep.tool_name']]));
+      const custom = [...new Set(rec.hits().flatMap((e) => Object.keys(e).filter((k) => /^epn?\./.test(k)).map((k) => k.replace(/^epn?\./, ''))))];
+      check(`new tools ${lang}: only allowed params, no automatic form / download events`, custom.every((k) => ALLOWED_PARAMS.includes(k)) && rec.hits().every((e) => ['page_view', 'tool_view', 'tool_use', 'user_engagement'].includes(e.en)), [custom, rec.hits().map((e) => e.en)]);
+      const state = await page.evaluate(() => JSON.stringify({ url: location.href, title: document.title, layer: Array.from(window.dataLayer || [], (a) => Array.from(a || [])), local: { ...localStorage }, session: { ...sessionStorage }, cookie: document.cookie, history: history.state }));
+      const everything = [JSON.stringify(rec.raw), JSON.stringify(rec.google), state, JSON.stringify(logs), r.names.join()].join('\n');
+      const decoded = (() => { try { return decodeURIComponent(everything); } catch (e) { return everything; } })();
+      const leaked = LOAN.concat(QR, r.payment).filter((v) => everything.includes(v) || decoded.includes(v) || everything.includes(encodeURIComponent(v)));
+      check(`new tools ${lang}: no amounts, URL, SSID or password in hits, dataLayer, URL, storage, logs or file names`, r.payment.length > 4 && leaked.length === 0, leaked);
+      check(`new tools ${lang}: fixed file names`, r.names.join() === 'qr-code.png,qr-code.svg,qr-code.png,qr-code.svg', r.names);
+      check(`new tools ${lang}: no unexpected external requests / errors`, rec.blocked.length === 0 && rec.errors.length === 0, [rec.blocked, rec.errors]);
+      await rec.close();
+    }
+  }
+
+  // ------------------------------------------------------------------
   // 10. スマートフォン：はみ出し・押しやすさ
   // ------------------------------------------------------------------
-  for (const [name, path] of [['index', ''], ['index en', 'en/'], ['percent', 'percent/'], ['text en', 'en/text-counter/'], ['days', 'days/'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {
+  for (const [name, path] of [['index', ''], ['index en', 'en/'], ['percent', 'percent/'], ['text en', 'en/text-counter/'], ['days', 'days/'], ['loan', 'loan/'], ['loan en', 'en/loan/'], ['qr', 'qr-code/'], ['qr en', 'en/qr-code/'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {
     const { ctx, page, rec } = await setup({ ctx: { ...devices['iPhone SE'] } });
     await page.goto(new globalThis.URL(path, URL).href);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

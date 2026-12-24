@@ -49,6 +49,30 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/days/"/>
   </url>
   <url>
+    <loc>https://tools.quanteraonline.com/loan/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/loan/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/loan/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/loan/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/loan/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/loan/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/loan/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/loan/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/qr-code/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/qr-code/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/qr-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/qr-code/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/qr-code/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/qr-code/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/qr-code/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/qr-code/"/>
+  </url>
+  <url>
     <loc>https://tools.quanteraonline.com/privacy.html</loc>
   </url>
   <url>

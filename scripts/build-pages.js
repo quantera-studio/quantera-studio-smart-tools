@@ -2,13 +2,13 @@
 /**
  * SMART TOOLS - 静的ページの生成（依存ライブラリなし）
  *
- *   node scripts/build-pages.js           … 8ページを書き出す
+ *   node scripts/build-pages.js           … 12ページと sitemap.xml を書き出す
  *   node scripts/build-pages.js --check   … 書き出し済みのページが最新か確認（CI 用・書き込みなし）
  *
  * src/partials/*.tpl（ツール画面・説明・FAQ などの部品）と js/i18n.js（日本語・英語の辞書）、
  * src/site.js（ページごとのタイトル・説明文など）から、次のページを作ります。
- *   日本語: /  /percent/  /text-counter/  /days/
- *   英語  : /en/  /en/percent/  /en/text-counter/  /en/days/
+ *   日本語: /  /percent/  /text-counter/  /days/  /loan/  /qr-code/
+ *   英語  : /en/  /en/percent/  /en/text-counter/  /en/days/  /en/loan/  /en/qr-code/
  * data-i18n / data-i18n-html / data-i18n-aria / data-i18n-placeholder の付いた要素は、
  * ビルド時にその言語の文言へ置き換えます（JavaScript が無効でも正しい言語で表示されるように）。
  * 生成したファイルはリポジトリにコミットします。部品や辞書を変えたら、このスクリプトを実行してください。
@@ -147,14 +147,18 @@ const KEYWORDS = {
   hub: { ja: '無料ツール,オンラインツール,パーセント計算,文字数カウント,日付計算,日数計算', en: 'free online tools,percentage calculator,character counter,word counter,date calculator' },
   percent: { ja: 'パーセント計算,割合計算,割引計算,増減率,何パーセント', en: 'percentage calculator,discount calculator,percent change,percent of a number' },
   'text-counter': { ja: '文字数カウント,文字数,単語数,改行数,空白なし', en: 'character counter,word counter,letter count,characters without spaces' },
-  days: { ja: '日付計算,日数計算,営業日計算,あと何日,経過日数', en: 'date calculator,days between dates,business day calculator,days until' }
+  days: { ja: '日付計算,日数計算,営業日計算,あと何日,経過日数', en: 'date calculator,days between dates,business day calculator,days until' },
+  loan: { ja: 'ローン計算,ローンシミュレーション,元利均等返済,返済予定表,利息計算', en: 'loan calculator,monthly payment,amortization schedule,loan interest' },
+  'qr-code': { ja: 'QRコード作成,QRコード生成,Wi-Fi QRコード,QRコード SVG,無料', en: 'qr code generator,wifi qr code,qr code svg,qr code png' }
 };
 
 const SCRIPTS = {
   hub: ['consent', 'analytics', 'lang-links'],
   percent: ['consent', 'analytics', 'calc', 'i18n', 'app', 'lang-links', 'tools-nav'],
   'text-counter': ['consent', 'analytics', 'i18n', 'text-count', 'text-counter', 'lang-links', 'tools-nav'],
-  days: ['consent', 'analytics', 'i18n', 'holidays-jp', 'date-calc', 'date-counter', 'lang-links', 'tools-nav']
+  days: ['consent', 'analytics', 'i18n', 'holidays-jp', 'date-calc', 'date-counter', 'lang-links', 'tools-nav'],
+  loan: ['consent', 'analytics', 'calc', 'i18n', 'loan-calc', 'loan', 'lang-links', 'tools-nav'],
+  'qr-code': ['consent', 'analytics', 'i18n', 'vendor/qrcode-generator', 'qr-content', 'qr-code', 'lang-links', 'tools-nav']
 };
 
 function jsonLd(lang, toolId) {
@@ -169,7 +173,7 @@ function jsonLd(lang, toolId) {
       description: page.description
     });
   } else {
-    const toolName = t(lang, { percent: 'tool.title', 'text-counter': 'text.title', days: 'days.title' }[toolId]);
+    const toolName = t(lang, { percent: 'tool.title', 'text-counter': 'text.title', days: 'days.title', loan: 'loan.title', 'qr-code': 'qr.title' }[toolId]);
     data = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -281,13 +285,16 @@ function header(lang, toolId) {
   ].join('\n');
 }
 
+/** アイコンの文字（言語ごとに違うツールは { ja, en }） */
+const iconOf = (tool, lang) => (typeof tool.icon === 'string' ? tool.icon : tool.icon[lang]);
+
 /** ツール切り替え（ツールのページ間を移動する通常のリンク） */
 function toolNav(lang, current) {
   const items = TOOLS.map((tool) => {
     const iconClass = 'tool-link-icon' + (tool.iconClass ? ' ' + tool.iconClass : '');
     return [
       '<a class="tool-link" href="' + pagePath(lang, tool.id) + '" data-tool-link="' + tool.id + '"' + (tool.id === current ? ' aria-current="page"' : '') + '>',
-      '  <span class="' + iconClass + '" aria-hidden="true">' + tool.icon + '</span>',
+      '  <span class="' + iconClass + '" aria-hidden="true">' + iconOf(tool, lang) + '</span>',
       '  <span data-i18n="' + tool.nav + '">' + escapeText(t('ja', tool.nav)) + '</span>',
       '</a>'
     ].join('\n');
@@ -297,7 +304,7 @@ function toolNav(lang, current) {
 
 function breadcrumb(lang, toolId) {
   const text = TEXT[lang];
-  const nav = { percent: 'nav.percent', 'text-counter': 'nav.text', days: 'nav.days' }[toolId];
+  const nav = TOOLS.find((x) => x.id === toolId).nav;
   return [
     '<nav class="breadcrumb" aria-label="' + (lang === 'ja' ? 'パンくずリスト' : 'Breadcrumb') + '">',
     '  <ol>',
@@ -316,7 +323,7 @@ function toolCards(lang) {
     return [
       '<li>',
       '  <a class="tool-card panel" href="' + pagePath(lang, tool.id) + '" data-tool-card="' + tool.id + '">',
-      '    <span class="' + iconClass + ' tool-card-icon" aria-hidden="true">' + tool.icon + '</span>',
+      '    <span class="' + iconClass + ' tool-card-icon" aria-hidden="true">' + iconOf(tool, lang) + '</span>',
       '    <span class="tool-card-body">',
       '      <span class="tool-card-title">' + escapeText(t(lang, tool.nav)) + '</span>',
       '      <span class="tool-card-desc">' + escapeText(t(lang, tool.desc)) + '</span>',
@@ -354,7 +361,6 @@ function mainContent(lang, toolId) {
       '</main>'
     ].join('\n');
   }
-  const guide = { percent: 'guide-percent', 'text-counter': 'guide-text-counter', days: 'guide-days' }[toolId];
   return [
     '<main id="main" class="container" tabindex="-1" data-tool-page="' + toolId + '">',
     indent(breadcrumb(lang, toolId), 2),
@@ -370,7 +376,7 @@ function mainContent(lang, toolId) {
     '  </section>',
     '  <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->',
     '  <div class="guide">',
-    indent(partial(guide), 4),
+    indent(partial('guide-' + toolId), 4),
     '  </div>',
     '</main>'
   ].join('\n');
@@ -422,7 +428,7 @@ function buildPage(lang, toolId) {
   return html;
 }
 
-/** sitemap.xml（8ページ + プライバシーポリシー2ページ。各ページの言語版も記載） */
+/** sitemap.xml（12ページ + プライバシーポリシー2ページ。各ページの言語版も記載） */
 function sitemap() {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',

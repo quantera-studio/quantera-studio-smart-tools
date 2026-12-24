@@ -16,14 +16,16 @@ const ROOT = path.join(__dirname, '..');
 const Calc = require('../js/calc.js');
 const TC = require('../js/text-count.js');
 const DC = require('../js/date-calc.js');
+const Loan = require('../js/loan-calc.js');
+const Qr = require('../js/qr-content.js');
 const HOLIDAYS = require('../js/holidays-jp.js');
 const CAL = DC.createHolidayCalendar(HOLIDAYS);
 const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 /** ツールのページ（ガイド・FAQ はそのツールのページだけに載せる） */
 const TOOL_PAGES = {
-  ja: { percent: 'percent/index.html', text: 'text-counter/index.html', days: 'days/index.html' },
-  en: { percent: 'en/percent/index.html', text: 'en/text-counter/index.html', days: 'en/days/index.html' }
+  ja: { percent: 'percent/index.html', text: 'text-counter/index.html', days: 'days/index.html', loan: 'loan/index.html', qr: 'qr-code/index.html' },
+  en: { percent: 'en/percent/index.html', text: 'en/text-counter/index.html', days: 'en/days/index.html', loan: 'en/loan/index.html', qr: 'en/qr-code/index.html' }
 };
 
 const ja = (k) => { assert.ok(k in I18N.ja, k); return I18N.ja[k]; };
@@ -244,4 +246,60 @@ test('日数計算: FAQ の回答が仕様と一致', () => {
     assert.ok(ja('guide.days.3.0').includes('「' + ja(k) + '」') && en('guide.days.3.0').includes('“' + en(k) + '”'), k);
   }
   assert.ok(ja('guide.days.3.1').includes('「' + ja('days.setToday') + '」') && en('guide.days.3.1').includes('“' + en('days.setToday') + '”'));
+});
+
+/* ---------------- ローン計算機 ---------------- */
+test('ローン計算: 計算例の数値がロジックと一致（日本語 = 円・切り捨て、英語 = 0.01・四捨五入）', () => {
+  const yen = (p, r, y, m) => Loan.calculate({ principal: p, rate: r, years: y, months: m }, { decimals: 0, rounding: 'floor' });
+  const cent = (p, r, y, m) => Loan.calculate({ principal: p, rate: r, years: y, months: m }, { decimals: 2, rounding: 'round' });
+  const j = (n) => n.toLocaleString('ja-JP') + ' 円';
+  const e = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2 });
+  const both = (i, a, b, jaVals, enVals) => {
+    jaVals(a).forEach((v) => assert.ok(ja(`guide.loan.5.${i}.a`).includes(j(v)), `ja ${i}: ${v}`));
+    enVals(b).forEach((v) => assert.ok(en(`guide.loan.5.${i}.a`).includes(e(v)), `en ${i}: ${v}`));
+  };
+  const pi = (r) => [r.payment, r.interest];
+  both(0, yen(3000000, 3, 5, 0), cent(20000, 5, 5, 0), pi, pi);
+  both(1, yen(35000000, 1.5, 35, 0), cent(300000, 6, 30, 0), pi, pi);
+  both(2, yen(1200000, 0, 1, 0), cent(1200, 0, 1, 0), (r) => [r.payment], (r) => [r.payment]);
+  both(3, yen(1000000, 0, 0, 3), cent(1000, 0, 0, 3), (r) => [r.payment, r.last], (r) => [r.payment, r.last]);
+  both(4, yen(100000, 12, 0, 1), cent(1000, 12, 0, 1), pi, pi);
+});
+
+test('ローン計算: 計算式・前提条件・実際の返済額と異なる場合があることを、日英の画面に常に表示する', () => {
+  for (const [lang, words] of [['ja', ['元利均等返済', '月利は「年利 ÷ 12」', '1 円未満を切り捨て', '最終回で調整', '手数料', '実際の返済額と異なる場合があります', 'この結果は目安です']],
+    ['en', ['equal monthly payments', 'annual rate ÷ 12', 'nearest 0.01', 'final payment absorbs rounding', 'Fees', 'actual payments may not match', 'This is an estimate']]]) {
+    const html = read(TOOL_PAGES[lang].loan);
+    const tool = html.slice(html.indexOf('id="tool-loan"'), html.indexOf('class="info-grid"'));
+    words.forEach((w) => assert.ok(tool.includes(w), lang + ': ' + w));
+    assert.match(tool, /class="method-formula"[^>]*>[^\n]*<sup>/);
+    assert.doesNotMatch(tool.match(/<section class="method"[^>]*>/)[0], /hidden/);
+  }
+  assert.equal(Loan.MAX_MONTHS, 600);
+  assert.equal(Loan.MAX_PRINCIPAL, 1e12);
+});
+
+/* ---------------- QR コード ---------------- */
+test('QR コード: 文字数の目安・商標・Wi-Fi パスワードの注意が仕様と一致', () => {
+  assert.ok(Qr.plainText('a'.repeat(2300)).ok && !Qr.plainText('a'.repeat(2400)).ok);
+  assert.ok(Qr.plainText('あ'.repeat(770)).ok && !Qr.plainText('あ'.repeat(780)).ok);
+  has('guide.qr.7.4.a', '2,300');
+  assert.ok(ja('guide.qr.7.4.a').includes('770') && ja('qr.err.textLong').includes('770'));
+  for (const k of ['qr.tab.text', 'qr.tab.wifi']) assert.ok(ja('guide.qr.3.0').includes('「' + ja(k) + '」') && en('guide.qr.3.0').includes('“' + en(k) + '”'), k);
+  assert.ok(ja('guide.qr.3.1').includes('「' + ja('qr.create') + '」') && en('guide.qr.3.1').includes('“' + en('qr.create') + '”'));
+  for (const k of ['qr.savePng', 'qr.saveSvg']) assert.ok(ja('guide.qr.3.3').includes('「' + ja(k) + '」') && en('guide.qr.3.3').includes('“' + en(k) + '”'), k);
+  for (const [lang, word, tm] of [['ja', 'パスワードがそのまま入ります', '登録商標'], ['en', 'will contain your Wi-Fi password', 'registered trademark']]) {
+    const html = read(TOOL_PAGES[lang].qr);
+    const panel = html.slice(html.indexOf('id="qr-panel-wifi"'), html.indexOf('class="qr-design"'));
+    assert.ok(panel.includes(word), lang + ': Wi-Fi の入力欄の前に注意がある');
+    assert.ok(panel.indexOf(word) < panel.indexOf('id="qr-password"'));
+    assert.ok(html.includes(tm), lang);
+  }
+});
+
+test('プライバシーポリシー: 5 つのツールと Wi-Fi 情報の扱いを日英に記載', () => {
+  const sec = (f, id) => { const h = read(f); const a = h.indexOf('id="' + id + '"'); return h.slice(a, h.indexOf('<h2', a + 1)); };
+  for (const w of ['パーセント計算', '文字数カウント', '日付計算', 'ローン計算', 'QRコード作成', 'Wi-Fi の接続情報', 'パスワードがそのまま含まれる']) assert.ok(sec('privacy.html', 'input').includes(w), w);
+  for (const w of ['percentage calculator', 'character counter', 'date calculator', 'loan calculator', 'QR code generator', 'Wi-Fi details', 'password in readable form']) assert.ok(sec('privacy-en.html', 'input').includes(w), w);
+  assert.ok(sec('privacy.html', 'analytics').includes('Wi-Fi の接続情報') && sec('privacy-en.html', 'analytics').includes('Wi-Fi details'));
 });
