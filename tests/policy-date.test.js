@@ -24,7 +24,7 @@ test('日英の改定日は、両方とも未確定（日付なし）か、両�
   assert.deepEqual(headJa, expected);
   assert.deepEqual(headEn, expected);
   // 未確定の間は、公開済みの改定以外の日付を書かない（仮の日付を確定した日付のように見せない）。次の改定が決まったら公開済みの日付を足す
-  if (isPending(ja)) assert.deepEqual(jaDates, ['2026-12-17', '2026-12-24']);
+  if (isPending(ja)) assert.deepEqual(jaDates, ['2026-12-17', '2026-12-24', '2026-12-24']);
 });
 
 test('2 回目以降の改定でも、前の改定履歴を残したまま冒頭の改定日だけが新しくなる', () => {

@@ -13,6 +13,8 @@
 | 日数計算 | `/days/` | `/en/days/` |
 | ローン計算機 | `/loan/` | `/en/loan/` |
 | QRコード作成 | `/qr-code/` | `/en/qr-code/` |
+| 画像→PDF 変換 | `/image-to-pdf/` | `/en/image-to-pdf/` |
+| 画像圧縮 | `/compress-image/`（`-100kb/` `-200kb/` `-500kb/`） | `/en/compress-image/`（同じく 3 ページ） |
 
 ### 割合計算ツール（`/percent/`）
 
@@ -57,6 +59,13 @@ URL・テキスト、または Wi-Fi の接続情報から QRコードを作り�
 - 文字コードは UTF-8、誤り訂正レベルは M、余白は 4 マス以上です。読み取りにくい配色・細かさのときは警告します。
 - 生成には [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4（MIT ライセンス）を `js/vendor/qrcode-generator.js` に同梱しています。外部からは読み込みません。更新するときは npm の `dist/qrcode.js` に置き換え、`tests/qr-content.test.js` のハッシュも更新してください。
 - 「QRコード」は株式会社デンソーウェーブの登録商標です。
+
+### 画像→PDF 変換（`/image-to-pdf/`）・画像圧縮（`/compress-image/`）
+
+- どちらも JPG・PNG・WebP が対象で、処理はすべてブラウザ内です（1 枚 30 MB、合計 200 MB、50 枚まで）。外部ライブラリは使っていません（PDF と ZIP は `js/image-core.js` で作成）。
+- 目標サイズ別のページは `src/site.js` の `VARIANTS` で増やします（タイトル・説明文は `TEXT.*.pages`、見出しと本文は `js/i18n.js` と `src/partials/preset-*.tpl`）。
+- この 2 つのツールは `tool_view`・`tool_use` を送りません（同意した場合のページビューのみ）。
+- 画像ツールのページだけ、CSP の `img-src` に `blob:`（選んだ画像の表示用）を追加しています。
 
 ### 日数計算（`/days/`）
 
@@ -127,7 +136,7 @@ URL・テキスト、または Wi-Fi の接続情報から QRコードを作り�
 ```
 smart-tools/
 ├── index.html          … トップページ（ツール一覧・日本語）※ scripts/build-pages.js で生成
-├── percent/ text-counter/ days/ loan/ qr-code/ … 各ツールのページ（日本語）※ 生成
+├── percent/ text-counter/ days/ loan/ qr-code/ image-to-pdf/ compress-image*/ … 各ツールのページ（日本語）※ 生成
 ├── en/                 … 英語のページ（/en/ と /en/percent/ など）※ 生成
 ├── src/partials/*.tpl  … ページの部品（ツール画面・説明・使い方ガイド・FAQ など。日本語で記述）
 ├── src/site.js         … ページごとのタイトル・説明文・トップページのカードの文言（日本語 / 英語）
@@ -145,6 +154,7 @@ smart-tools/
 ├── js/loan.js          … ローン計算機の画面の動き
 ├── js/qr-content.js    … QRコードの内容・画像のロジック（画面に依存しない関数。テスト対象）
 ├── js/qr-code.js       … QRコード作成の画面の動き
+├── js/image-core.js ほか image-*.js・compress-image.js … 画像ツール（image-core.js は画面に依存しない関数。テスト対象）
 ├── js/vendor/qrcode-generator.js … QRコード生成ライブラリ（MIT・同梱）
 ├── js/holidays-jp.js   … 日本の祝日データ（自動生成）
 ├── js/tools-nav.js     … ツールのページを開いたことの通知（アクセス解析の tool_view 用）
@@ -247,7 +257,7 @@ GitHub Pages を使うと、無料でこのサイトをインターネットに�
    （見つからない場合は **Add file** → **Upload files**）
 2. この `smart-tools` フォルダの **中身** をすべて選んで、画面にドラッグ＆ドロップします。
    - `index.html` がリポジトリの一番上の階層に来るようにしてください（フォルダごと入れて `smart-tools/index.html` にならないよう注意）。
-   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
+   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `image-to-pdf` `compress-image` `compress-image-100kb` `compress-image-200kb` `compress-image-500kb` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
    - `.nojekyll` は「隠しファイル」なので見えない場合があります。
      Mac は Finder で `Command + Shift + .`、Windows はエクスプローラーの「表示」→「隠しファイル」で表示できます。
      アップロードできなくてもこのサイトは動作します。
@@ -301,7 +311,7 @@ git push -u origin main
 
 ## サイトマップと Google Search Console
 
-- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは公開中の 14 ページです：日本語・英語の 12 ページ（`/`・`/percent/`・`/text-counter/`・`/days/`・`/loan/`・`/qr-code/` と `/en/` 以下の同じページ。それぞれもう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
+- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは 24 ページです：日本語・英語の 22 ページ（トップ、7 つのツール、画像圧縮の目標サイズ別 3 ページと、それぞれの `/en/` 版。もう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 

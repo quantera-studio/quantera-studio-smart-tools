@@ -460,7 +460,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     // 英語のページのツール切り替え・パンくず・ロゴは英語のページへ
     await page.goto(PAGE_EN.days);
     const enLinks = await page.$$eval('.brand, .breadcrumb a, [data-tool-link]', (e) => e.map((x) => x.getAttribute('href')));
-    check('X English pages link to English pages', JSON.stringify(enLinks) === JSON.stringify(['/en/', '/en/', '/en/percent/', '/en/text-counter/', '/en/days/', '/en/loan/', '/en/qr-code/']), enLinks);
+    check('X English pages link to English pages', JSON.stringify(enLinks) === JSON.stringify(['/en/', '/en/', '/en/percent/', '/en/text-counter/', '/en/days/', '/en/loan/', '/en/qr-code/', '/en/image-to-pdf/', '/en/compress-image/']), enLinks);
     await ctx.close();
   }
 
@@ -473,7 +473,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     for (const [lang, hub, pages] of [['ja', URL, PAGE], ['en', at('en/'), PAGE_EN]]) {
       await page.goto(hub);
       const cards = await page.$$eval('.tool-card', (e) => e.map((x) => [x.dataset.toolCard, x.getAttribute('href'), x.querySelector('.tool-card-title').textContent]));
-      check(`noJS ${lang}: hub shows 5 tool cards first`, cards.length === 5 && cards.map((c) => c[0]).join() === 'percent,text-counter,days,loan,qr-code', cards);
+      check(`noJS ${lang}: hub shows 7 tool cards first`, cards.length === 7 && cards.map((c) => c[0]).join() === 'percent,text-counter,days,loan,qr-code,image-to-pdf,compress-image', cards);
       const firstCardTop = await page.$eval('.tool-card', (e) => e.getBoundingClientRect().top);
       check(`noJS ${lang}: tool cards are visible on the first screen (1280x720)`, firstCardTop < 720, firstCardTop);
       for (const tool of ['percent', 'text-counter', 'days', 'loan', 'qr-code']) {
@@ -573,7 +573,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
     check('U skip link moves focus to main', await page.evaluate(() => document.activeElement.id === 'main' || location.hash === '#main' || document.activeElement.closest('main') !== null));
     await page.goto(PAGE.percent);
     const order = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 18; i++) {
       await page.keyboard.press('Tab');
       order.push(await page.evaluate(() => {
         const a = document.activeElement;
@@ -582,7 +582,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       }));
     }
     // 未選択のときは Cookie 同意の欄（同意する / 同意しない / プライバシーポリシー）がヘッダーの次に入る
-    const expectedStart = ['skip-link', 'brand', 'lang:ja', 'lang:en', 'btn consent-btn', 'btn consent-btn', 'consent-link', 'A:/', 'percent', 'text-counter', 'days', 'loan', 'qr-code', 'tab-percent', 'percent-value', 'percent-rate'];
+    const expectedStart = ['skip-link', 'brand', 'lang:ja', 'lang:en', 'btn consent-btn', 'btn consent-btn', 'consent-link', 'A:/', 'percent', 'text-counter', 'days', 'loan', 'qr-code', 'image-to-pdf', 'compress-image', 'tab-percent', 'percent-value', 'percent-rate'];
     check('U Tab order', expectedStart.every((x, i) => order[i] === x), order);
     const hiddenFocus = await page.evaluate(() => [...document.querySelectorAll('[hidden] input, [hidden] button, [hidden] textarea')].some((e) => e === document.activeElement));
     check('U hidden panels never focused', !hiddenFocus);
@@ -653,7 +653,7 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       // トップページのカードもタップしやすい大きさ
       await p.goto(URL);
       const cardH = await p.$$eval('.tool-card', (e) => e.map((x) => x.getBoundingClientRect().height));
-      check(`U ${dev} hub cards >= 44px tall`, cardH.length === 5 && cardH.every((h) => h >= 44), cardH);
+      check(`U ${dev} hub cards >= 44px tall`, cardH.length === 7 && cardH.every((h) => h >= 44), cardH);
       if (dev === 'iPhone SE') await p.screenshot({ path: shot('qa-hub-iphone-se.png'), fullPage: true });
       await c.close();
     }

@@ -18,14 +18,15 @@ const TC = require('../js/text-count.js');
 const DC = require('../js/date-calc.js');
 const Loan = require('../js/loan-calc.js');
 const Qr = require('../js/qr-content.js');
+const Img = require('../js/image-core.js');
 const HOLIDAYS = require('../js/holidays-jp.js');
 const CAL = DC.createHolidayCalendar(HOLIDAYS);
 const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 /** ツールのページ（ガイド・FAQ はそのツールのページだけに載せる） */
 const TOOL_PAGES = {
-  ja: { percent: 'percent/index.html', text: 'text-counter/index.html', days: 'days/index.html', loan: 'loan/index.html', qr: 'qr-code/index.html' },
-  en: { percent: 'en/percent/index.html', text: 'en/text-counter/index.html', days: 'en/days/index.html', loan: 'en/loan/index.html', qr: 'en/qr-code/index.html' }
+  ja: { percent: 'percent/index.html', text: 'text-counter/index.html', days: 'days/index.html', loan: 'loan/index.html', qr: 'qr-code/index.html', pdf: 'image-to-pdf/index.html', compress: 'compress-image/index.html' },
+  en: { percent: 'en/percent/index.html', text: 'en/text-counter/index.html', days: 'en/days/index.html', loan: 'en/loan/index.html', qr: 'en/qr-code/index.html', pdf: 'en/image-to-pdf/index.html', compress: 'en/compress-image/index.html' }
 };
 
 const ja = (k) => { assert.ok(k in I18N.ja, k); return I18N.ja[k]; };
@@ -305,11 +306,12 @@ test('プライバシーポリシー: 5 つのツールと Wi-Fi 情報の扱い
 });
 
 /* ---------------- 不具合のご連絡（フッター） ---------------- */
-test('不具合のご連絡: 全 14 ページのフッターに、ポリシーと同じ連絡先・その言語の同じ文言で 1 か所だけ載せる', () => {
+test('不具合のご連絡: 全 24 ページのフッターに、ポリシーと同じ連絡先・その言語の同じ文言で 1 か所だけ載せる', () => {
   const policyMail = read('privacy.html').match(/<dl class="policy-contact">[\s\S]*?href="(mailto:[^"]+)"/)[1];
-  const pages = { ja: ['index.html', 'privacy.html', ...Object.values(TOOL_PAGES.ja)], en: ['en/index.html', 'privacy-en.html', ...Object.values(TOOL_PAGES.en)] };
+  const variants = (l) => ['100', '200', '500'].map((n) => l + 'compress-image-' + n + 'kb/index.html');
+  const pages = { ja: ['index.html', 'privacy.html', ...Object.values(TOOL_PAGES.ja), ...variants('')], en: ['en/index.html', 'privacy-en.html', ...Object.values(TOOL_PAGES.en), ...variants('en/')] };
   for (const lang of ['ja', 'en']) {
-    assert.equal(pages[lang].length, 7);
+    assert.equal(pages[lang].length, 12);
     for (const f of pages[lang]) {
       const html = read(f);
       const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
@@ -321,5 +323,18 @@ test('不具合のご連絡: 全 14 ページのフッターに、ポリシー�
         [I18N[lang]['footer.report'], policyMail.replace('mailto:', ''), I18N[lang]['footer.reportNote']].join(' '), f);
       assert.doesNotMatch(block, /<(form|input|textarea|script)/, f);
     }
+  }
+});
+
+/* ---------------- 画像ツール ---------------- */
+test('画像ツール: 案内の上限・単位が実装と一致し、ポリシーにも記載', () => {
+  assert.deepEqual([Img.LIMITS.fileBytes, Img.LIMITS.totalBytes, Img.LIMITS.files, Img.LIMITS.canvasPixels], [30e6, 200e6, 50, 16e6]);
+  for (const s of [ja('img.formats'), en('img.formats')]) for (const w of ['30 MB', '200 MB', '50']) assert.ok(s.includes(w), s);
+  assert.equal(Img.formatBytes(100000), '100 KB');
+  assert.ok(ja('about.compress.1').includes('1,000 バイト') && en('about.compress.1').includes('1,000 bytes'));
+  for (const [f, words] of [['privacy.html', ['画像のPDF変換', '画像圧縮', 'ファイル名']], ['privacy-en.html', ['image to PDF converter', 'image compressor', 'file names']]]) {
+    const h = read(f);
+    const a = h.indexOf('id="input"');
+    for (const w of words) assert.ok(h.slice(a, h.indexOf('<h2', a + 1)).includes(w), f + ': ' + w);
   }
 });

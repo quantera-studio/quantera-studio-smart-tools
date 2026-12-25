@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();
 const at = (p) => new globalThis.URL(p, BASE_URL).href;
 // ツールのページ: [ガイドの id, ページのパス]
-const TOOLS = [['percent', 'percent/'], ['text', 'text-counter/'], ['days', 'days/'], ['loan', 'loan/'], ['qr', 'qr-code/']];
+const TOOLS = [['percent', 'percent/'], ['text', 'text-counter/'], ['days', 'days/'], ['loan', 'loan/'], ['qr', 'qr-code/'], ['pdf', 'image-to-pdf/'], ['compress', 'compress-image/']];
 const prefix = (lang) => (lang === 'en' ? 'en/' : '');
 
 /** 見出し（h1〜h6）の一覧。visibleOnly なら表示中のものだけ */
@@ -51,7 +51,7 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
           const sec = document.getElementById('guide-' + gid);
           if (!sec) return null;
           return {
-            others: ['percent', 'text', 'days', 'loan', 'qr'].filter((x) => x !== gid && document.getElementById('guide-' + x)).length,
+            others: ['percent', 'text', 'days', 'loan', 'qr', 'pdf', 'compress'].filter((x) => x !== gid && document.getElementById('guide-' + x)).length,
             visible: sec.getClientRects().length > 0 && !sec.closest('[hidden]'),
             h2: sec.querySelectorAll('h2').length, h3: [...sec.querySelectorAll('h3')].map((h) => h.textContent),
             steps: sec.querySelectorAll('.guide-steps li').length,
@@ -149,7 +149,7 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
       }
       await ctx.close();
     }
-    check('all 8 pages fit every width 280–1920 (ja/en)', bad.length === 0, bad);
+    check('all tool pages fit every width 280–1920 (ja/en)', bad.length === 0, bad);
     for (const dev of ['iPhone SE', 'Pixel 7']) {
       const ctx = await browser.newContext({ ...devices[dev], locale: 'ja-JP' });
       const page = await ctx.newPage();
