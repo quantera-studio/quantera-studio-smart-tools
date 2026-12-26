@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free date calculator: days between dates, days until or since a date, and business days excluding weekends and Japanese holidays. Nothing you enter is stored.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "Date Calculator",
             "item": "https://tools.quanteraonline.com/en/days/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are the start date and today included?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on the calculation. “Between” shows both the difference (Jan 1 → Jan 2 is 1 day) and the count including both dates. “Until” and “Since” do not count today (if the target is tomorrow, it shows “1 day to go”). “Business” includes both the start and end dates."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are leap years taken into account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Besides Feb 29 every four years, the calculator follows the rule that years divisible by 100 are not leap years unless they are divisible by 400 (2100 is not a leap year; 2000 was). Dates from Jan 1, 1000 to Dec 31, 9999 are supported."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are public holidays and substitute holidays excluded from business days?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "With “Also exclude Japanese public holidays” turned on (the default), Japan’s national holidays published by the Cabinet Office are excluded, including substitute holidays and “citizens’ holidays”. Holidays falling on a weekend are not subtracted twice. With it off, only Saturdays and Sundays are excluded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are holidays from 2028 onward supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The holiday data currently covers 1970 to 2027. The spring and autumn equinox holidays are officially set in February of the previous year, so years not yet announced are not included. If your period goes outside this range, a notice is shown and only weekends are excluded for that part."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can year-end holidays or company holidays be excluded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Only Saturdays, Sundays and national holidays are excluded. Days off that are not public holidays, such as Dec 29–31 or Jan 2–3 in Japan, are counted as business days, so subtract them yourself if your company is closed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can time zones or daylight saving time change the result?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Only the year, month and day are used, so the result is the same anywhere. “Today” in “Until” and “Since” is your device’s date."
+            }
           }
         ]
       }

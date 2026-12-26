@@ -177,6 +177,19 @@ const SCRIPTS = {
   'compress-image': ['consent', 'analytics', 'i18n', 'image-core', 'image-files', 'compress-image', 'lang-links', 'tools-nav']
 };
 
+/** 画面の「よくある質問」と同じ内容の構造化データ（FAQPage）。質問と回答は src/partials/guide-*.tpl・preset-*.tpl から取る */
+function faqPage(lang, toolId) {
+  const variant = variantOf(toolId);
+  const guide = translate(partial(variant ? 'preset-' + variant.preset : 'guide-' + toolId), lang, false);
+  const list = guide.slice(guide.indexOf('<dl class="faq">'));
+  const plain = (s) => decode(s.replace(/<[^>]+>/g, ''));
+  const items = [...list.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)];
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map((m) => ({ '@type': 'Question', name: plain(m[1]), acceptedAnswer: { '@type': 'Answer', text: plain(m[2]) } }))
+  };
+}
+
 function jsonLd(lang, toolId) {
   const text = TEXT[lang];
   const page = text.pages[toolId || 'hub'];
@@ -216,6 +229,7 @@ function jsonLd(lang, toolId) {
         }
       ]
     };
+    data['@graph'].push(faqPage(lang, toolId));
   }
   return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 }
@@ -256,7 +270,12 @@ function head(lang, toolId) {
     '<meta property="og:description" content="' + escapeAttr(page.description) + '">',
     '<meta property="og:locale" content="' + text.ogLocale + '">',
     '<meta property="og:locale:alternate" content="' + TEXT[other].ogLocale + '">',
-    '<meta name="twitter:card" content="summary">',
+    // SNS で共有したときの画像（scripts/make-og-images.js で作成）
+    '<meta property="og:image" content="' + abs('/assets/og-' + lang + '.png') + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="' + escapeAttr(text.ogImageAlt) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '',
     '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
     '<link rel="stylesheet" href="/css/style.css">',

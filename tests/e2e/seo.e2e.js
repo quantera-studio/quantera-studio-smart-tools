@@ -110,7 +110,7 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     check(`/${f}: hreflang ja/en/x-default in HTML match the sitemap`, JSON.stringify(h.alts) === JSON.stringify({ ja: jaUrl, en: enUrl, 'x-default': jaUrl }) && JSON.stringify(u.alts) === JSON.stringify(h.alts), [h.alts, u.alts]);
     check(`/${f}: html lang ${lang}, og:locale`, h.lang === lang && h.locale === (lang === 'ja' ? 'ja_JP' : 'en_US'), [h.lang, h.locale]);
     check(`/${f}: og:title/description = title/description, no QUANTERA`, h.ogT === h.title && h.ogD === h.desc && !/QUANTERA/i.test(h.title + h.desc + h.ogT + h.ogD), h);
-    check(`/${f}: Twitter Card summary (falls back to og)`, h.card === 'summary' && h.twT === null && h.robots === 'index,follow', h);
+    check(`/${f}: Twitter Card (falls back to og)`, h.card === 'summary_large_image' && h.twT === null && h.robots === 'index,follow', h);
     check(`/${f}: JSON-LD parses, url/description match`, h.ld && typeof h.ld === 'object' && (h.ld['@graph'] ? h.ld['@graph'][0].url === self && h.ld['@graph'][0].description === h.desc : h.ld.url === self && h.ld.description === h.desc), h.ld);
     check(`/${f}: one h1`, h.h1.length === 1, h.h1);
     check(`/${f}: JavaScript does not rewrite title / meta / JSON-LD / lang`, JSON.stringify(v) === JSON.stringify(h), [h, v]);

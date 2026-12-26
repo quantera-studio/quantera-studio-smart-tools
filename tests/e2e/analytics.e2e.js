@@ -550,7 +550,7 @@ function parseHits(raw) {
     check(`policy ${lang}: only the contact email is listed`, emails.join() === 'support@quanteraonline.com', emails);
     check(`policy ${lang}: contact is a mailto link`, (await page.getAttribute('.policy-contact a', 'href')) === 'mailto:support@quanteraonline.com');
     check(`policy ${lang}: no unfinished text`, !/TODO|準備中|being prepared|TBD/i.test(await page.content()));
-    check(`policy ${lang}: hreflang alternates`, (await page.$$eval('link[rel=alternate][hreflang]', (e) => e.map((x) => x.hreflang).sort().join())) === 'en,ja');
+    check(`policy ${lang}: hreflang alternates`, (await page.$$eval('link[rel=alternate][hreflang]', (e) => e.map((x) => x.hreflang).sort().join())) === 'en,ja,x-default');
     check(`policy ${lang}: language link`, (await page.getAttribute(`.lang-switch a[href="${other}"]`, 'href')) === other);
     check(`policy ${lang}: state "not chosen" shown`, await page.locator('main [data-consent-state=none]').isVisible());
     check(`policy ${lang}: banner shown`, await page.locator('#consent-banner').isVisible());

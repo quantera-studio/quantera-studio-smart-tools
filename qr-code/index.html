@@ -26,7 +26,11 @@
   <meta property="og:description" content="URL・テキスト・Wi-Fiの接続情報から、QRコードを無料で作成できるツールです。色とサイズを変えて、PNG・SVG形式で保存できます。有効期限はありません。登録不要で、入力した内容やパスワードは保存・送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "QRコード作成",
             "item": "https://tools.quanteraonline.com/qr-code/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wi-Fi の QRコードから、パスワードを知られてしまいますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。Wi-Fi の QRコードには、パスワードが読める形でそのまま入っています。読み取った人は誰でもパスワードを確認できるため、SNS への投稿や、外から見える場所への掲示は避けてください。知られてしまったときは、ルーターでパスワードを変更してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "入力した内容やパスワードは、どこかに送信されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "送信しません。QRコードの作成から画像の保存まで、すべてお使いのブラウザの中で行います。入力した内容をこのサイトに保存することもありません。アクセス解析に同意した場合も、送るのは「Wi-Fi の QRコードを作った」といった操作の種類だけです。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "作った QRコードに有効期限はありますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ありません。内容そのものを QRコードに書き込んでいるため、このサイトがなくても読み取れます。ただし、リンク先のページがなくなったり、Wi-Fi のパスワードを変えたりしたときは、作り直してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "QRコードが読み取れないときは、どうすればよいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "暗い色のコードと明るい背景にする、画像サイズを大きくする、内容を短くする、の順に試してください。まわりの余白も読み取りに必要なので、切り取らずに使ってください。印刷するときは、一辺 2cm 以上を目安に、実際の紙で確認すると確実です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "何文字まで入れられますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "半角の英数字で約 2,300 文字、日本語で約 770 文字までです。ただし、内容が長いほどマスが細かくなり、読み取りにくくなります。長い文章は Web ページに載せて、その URL を QRコードにするのがおすすめです。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "作った QRコードを仕事で使ってもよいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい、チラシ・名刺・店頭の掲示などに無料で使えます。このサイトの名前を表示する必要もありません。なお「QRコード」は株式会社デンソーウェーブの登録商標です。"
+            }
           }
         ]
       }

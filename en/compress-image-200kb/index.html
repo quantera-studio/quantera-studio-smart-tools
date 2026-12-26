@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free tool to compress JPG, PNG and WebP images to 200 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,35 @@
             "position": 2,
             "name": "Compress Images to 200 KB",
             "item": "https://tools.quanteraonline.com/en/compress-image-200kb/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can phone photos be brought under 200 KB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. If lowering the quality is not enough, the photo is also resized. The list shows the new dimensions."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the site accepts only JPG?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose JPG under “Save as” before saving. Transparent areas become white."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the compressed image keep location data?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Recompressed images do not. Images marked “original file kept” still contain their camera data."
+            }
           }
         ]
       }
@@ -281,14 +314,29 @@
     <div class="guide">
       <section class="panel guide-section" id="preset-200" aria-labelledby="preset-200-title">
         <h2 class="guide-title" id="preset-200-title" data-i18n="preset.200.head">Tips for compressing to 200 KB</h2>
-        <dl class="faq">
-          <div class="faq-item">
+        <dl class="guide-examples">
+          <div class="guide-example">
             <dt data-i18n="preset.200.0.q">For document photos and screenshots</dt>
             <dd data-i18n="preset.200.0.a">200 KB suits document photos read on screen. Before submitting, check that small text is still readable.</dd>
           </div>
-          <div class="faq-item">
+          <div class="guide-example">
             <dt data-i18n="preset.200.1.q">Each file is adjusted separately</dt>
             <dd data-i18n="preset.200.1.a">When you add several files, each one is brought under 200 KB. The limit is not for the total.</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="preset.faq">FAQ</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="preset.200.faq.0.q">Can phone photos be brought under 200 KB?</dt>
+            <dd data-i18n="preset.200.faq.0.a">Yes. If lowering the quality is not enough, the photo is also resized. The list shows the new dimensions.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.200.faq.1.q">What if the site accepts only JPG?</dt>
+            <dd data-i18n="preset.200.faq.1.a">Choose JPG under “Save as” before saving. Transparent areas become white.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.200.faq.2.q">Does the compressed image keep location data?</dt>
+            <dd data-i18n="preset.200.faq.2.a">Recompressed images do not. Images marked “original file kept” still contain their camera data.</dd>
           </div>
         </dl>
       </section>

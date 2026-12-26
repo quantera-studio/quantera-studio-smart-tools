@@ -26,7 +26,11 @@
   <meta property="og:description" content="借入金額・年利・返済期間から、毎月の返済額、返済総額、利息総額と返済予定表を計算できる無料のローン計算ツールです。元利均等返済に対応し、計算式と端数処理も表示します。登録不要で、入力した金額は保存・送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "ローン計算機",
             "item": "https://tools.quanteraonline.com/loan/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "元利均等返済とは何ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "元金と利息を合わせた毎月の返済額が、最後まで一定になる返し方です。はじめのうちは残高が多いため利息の割合が高く、返済が進むほど元金の割合が増えます。返済額が変わらないので、家計の計画を立てやすい方法です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "最終回の返済額だけ違うのはなぜですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "毎月の返済額と利息の 1 円未満を切り捨てているためです。切り捨てた分の差が少しずつたまるので、最終回に残りの元金と利息をすべて支払う形で調整し、残高をちょうど 0 円にしています。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "金融機関の返済額と合わないのはなぜですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "金融機関によって、利息を日割りで計算する、端数処理の方法が違う、初回の利息の期間が 1 か月ではない、保証料や手数料が加わる、といった違いがあるためです。このツールの結果は目安とし、契約の前に金融機関の返済予定表を確認してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "変動金利やボーナス払いは計算できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "できません。年利が最後まで変わらない元利均等返済だけに対応しています。元金均等返済、ボーナス払い、繰上返済も対象外です。変動金利の場合は、想定する年利をいくつか入れて比べると、金利が上がったときの目安になります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "年利 0% の分割払いも計算できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "できます。年利に 0 を入力すると、借入金額を回数で割った金額になります。割り切れないときは、1 円未満を切り捨てて最終回で調整します。分割手数料がかかる場合は、その分は含まれません。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "返済期間を長くすると、どうなりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "毎月の返済額は減りますが、利息を払う期間が延びるため利息総額は増えます。借入金額と年利を変えずに期間だけを変えて計算すると、違いを比べられます。"
+            }
           }
         ]
       }

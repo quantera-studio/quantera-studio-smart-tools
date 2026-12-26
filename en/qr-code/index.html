@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "QR Code Generator",
             "item": "https://tools.quanteraonline.com/en/qr-code/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can people see my password from a Wi-Fi QR code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The code contains the password in readable form, so anyone who scans it can see it. Do not post the image online or display it where strangers can scan it. If it does get out, change the password on your router."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is what I enter, including my password, sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Creating the code and saving the image both happen inside your browser, and the site does not store what you enter. If you accept analytics, only the type of action is sent, such as “created a Wi-Fi code”."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do the QR codes expire?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The content is stored in the code itself, so it works even without this site. If the linked page moves or you change your Wi-Fi password, create a new code."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the QR code does not scan?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use a dark code on a light background, choose a larger size, or shorten the content. Keep the blank margin around the code, because scanners need it. For print, aim for at least 2 cm per side and test the actual printout."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much text can it hold?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "About 2,300 Latin characters, or fewer for other scripts and emoji. Longer content makes the squares smaller and harder to scan, so for long text it is better to put it on a web page and link to it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the QR codes for business?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can use them on flyers, business cards, shop signs and so on for free, with no credit needed. “QR Code” is a registered trademark of DENSO WAVE INCORPORATED."
+            }
           }
         ]
       }

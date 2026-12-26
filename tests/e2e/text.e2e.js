@@ -126,7 +126,7 @@ const check = C.check;
 
   // --- 言語切替（英語のページへ移動） ---
   await Promise.all([page.waitForURL(URL_EN), page.click('.lang-switch a[hreflang=en]')]);
-  check('en heading', (await page.textContent('#text-tool-title')) === 'Character Counter');
+  check('en heading', (await page.textContent('#text-tool-title')) === 'Character & Word Counter');
   check('en nav', (await page.textContent('[data-tool-link=text-counter]')).includes('Character Counter'));
   check('en nav links stay in English', (await page.getAttribute('[data-tool-link=days]', 'href')) === '/en/days/');
   check('en labels', (await page.textContent('.stat--primary dt')) === 'Characters (with spaces)');

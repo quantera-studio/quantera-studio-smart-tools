@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free image compressor for JPG, PNG and WebP. Set quality or a target size, compare before and after, and save as ZIP. Images never leave your browser.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,51 @@
             "position": 2,
             "name": "Image Compressor",
             "item": "https://tools.quanteraonline.com/en/compress-image/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my images uploaded?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All compression happens inside your browser."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to PNG images?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "“Automatic” converts them to WebP. In browsers that cannot create WebP, opaque images become JPG, and images with transparency stay PNG and are only resized."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the target be missed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Very small targets may be out of reach. In that case the smallest result is shown with a note."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my original file changed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The result is saved as a separate file with -min added to its name."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do the dimensions change?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "They are reduced when quality alone cannot reach the target, or when the image exceeds about 16 megapixels. The list shows the size."
+            }
           }
         ]
       }
