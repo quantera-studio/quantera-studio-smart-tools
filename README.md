@@ -316,7 +316,7 @@ git push -u origin main
 公開先を Cloudflare Pages に移すためのファイルです。切り替えるまで、公開は GitHub Pages（`main` をそのまま配信）のままです。
 
 - Build command は `node scripts/make-dist.js`、Build output directory は `dist`、環境変数 `SKIP_DEPENDENCY_INSTALL=1`。`dist/` には公開するファイルだけが入ります（新しい公開フォルダは `src/site.js` から自動で含まれます。それ以外の公開ファイルを増やすときは `scripts/make-dist.js` に足してください）。
-- `_headers` は仮の URL（`*.pages.dev`）を検索結果に載せないための設定です。Project name を `smart-tools` 以外にする場合は直してください。
+- `_headers` は仮の URL（`*.pages.dev`）を検索結果に載せないための設定です。現在の仮の URL は `smart-tools-ebw.pages.dev` です。プロジェクトを作り直して URL が変わったら直してください。
 - `404.html` は存在しない URL の表示です（GitHub Pages でも使われます）。
 - プライバシーポリシーの URL は `/privacy`・`/privacy-en` です（以前の `.html` 付きの URL でも開けます）。
 
