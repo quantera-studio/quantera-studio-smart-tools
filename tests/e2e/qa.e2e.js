@@ -647,7 +647,8 @@ const fmt = (n, lang, o) => Calc.format(n, lang === 'en' ? 'en-US' : 'ja-JP', o)
       await p.fill('#days-business-start', '2026-05-01'); await p.fill('#days-business-end', '2026-05-31');
       check(`U ${dev} no overflow & calc`, devOk && (await p.textContent('#days-panel-business [data-out=main]')) === '18営業日');
       // チェックボックスはラベル全体がタップ対象なのでラベルの高さで判定
-      const small = await p.$$eval('button:not([hidden]), a.tool-link, a.lang-btn, input', (e) => e.filter((x) => x.offsetParent).map((x) => (x.type === 'checkbox' && x.closest('label')) || x).filter((x) => x.getBoundingClientRect().height < 32).map((x) => x.outerHTML.slice(0, 60)));
+      // 表示アニメーション中は 32px のボタンが 31.99997px と測定されることがあるので、基準は 31.9px
+      const small = await p.$$eval('button:not([hidden]), a.tool-link, a.lang-btn, input', (e) => e.filter((x) => x.offsetParent).map((x) => (x.type === 'checkbox' && x.closest('label')) || x).filter((x) => x.getBoundingClientRect().height < 31.9).map((x) => x.outerHTML.slice(0, 60)));
       check(`U ${dev} tap targets >= 32px`, small.length === 0, small);
       if (dev === 'iPhone SE') await p.screenshot({ path: shot('qa-iphone-se.png'), fullPage: true });
       // トップページのカードもタップしやすい大きさ
