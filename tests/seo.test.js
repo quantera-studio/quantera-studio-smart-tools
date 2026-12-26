@@ -223,7 +223,7 @@ test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   const expected = [];
   for (const tool of [null].concat(TOOLS)) for (const lang of ['ja', 'en']) expected.push(pageOf(lang, tool).url);
-  expected.push(...ALTERNATIVES.map((a) => SITE + a), SITE + 'privacy.html', SITE + 'privacy-en.html');
+  expected.push(...ALTERNATIVES.map((a) => SITE + a), SITE + 'privacy', SITE + 'privacy-en');
   assert.deepEqual(locs, expected);
   assert.equal((xml.match(/<url>/g) || []).length, 32);
   assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
@@ -274,7 +274,7 @@ test('SNS 共有用の画像は 1200×630 の PNG で、プライバシーポリ
     assert.equal(meta(html, 'property', 'og:image'), 'https://tools.quanteraonline.com/assets/og-' + lang + '.png');
     assert.equal(unesc(meta(html, 'property', 'og:title')), unesc(html.match(/<title>([^<]*)/)[1]));
     assert.equal(meta(html, 'property', 'og:description'), meta(html, 'name', 'description'));
-    assert.match(html, /hreflang="x-default" href="https:\/\/tools\.quanteraonline\.com\/privacy\.html"/);
+    assert.match(html, /hreflang="x-default" href="https:\/\/tools\.quanteraonline\.com\/privacy"/);
   }
 });
 

@@ -311,6 +311,15 @@ git push -u origin main
 - 計算例や FAQ に書いた数値は、`tests/content.test.js` が実際の計算ロジックで再計算して照合します。仕様を変えたら文章も更新してください。
 - FAQ は開閉式（`<details>`）にせず、常に表示しています。閉じた `<details>` があると、長文を入力したときの全選択・削除が極端に遅くなることを確認したためです。
 
+## Cloudflare Pages への移行の準備
+
+公開先を Cloudflare Pages に移すためのファイルです。切り替えるまで、公開は GitHub Pages（`main` をそのまま配信）のままです。
+
+- Build command は `node scripts/make-dist.js`、Build output directory は `dist`、環境変数 `SKIP_DEPENDENCY_INSTALL=1`。`dist/` には公開するファイルだけが入ります（新しい公開フォルダは `src/site.js` から自動で含まれます。それ以外の公開ファイルを増やすときは `scripts/make-dist.js` に足してください）。
+- `_headers` は仮の URL（`*.pages.dev`）を検索結果に載せないための設定です。Project name を `smart-tools` 以外にする場合は直してください。
+- `404.html` は存在しない URL の表示です（GitHub Pages でも使われます）。
+- プライバシーポリシーの URL は `/privacy`・`/privacy-en` です（以前の `.html` 付きの URL でも開けます）。
+
 ## サイトマップと Google Search Console
 
 - SNS 共有用の画像は `assets/og-ja.png`・`og-en.png`（`node scripts/make-og-images.js` で作り直せます）。構造化データの FAQPage は、各ツールのページの「よくある質問」から自動で作ります。

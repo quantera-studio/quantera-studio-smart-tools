@@ -66,7 +66,7 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     ...['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb',
     'compress-image-1mb', 'compress-image-2mb', 'compress-image-3mb'].flatMap((t) => [t + '/', 'en/' + t + '/'])];
   const ALTERNATIVES = ['alternatives/ilovepdf/', 'alternatives/tinypng/']; // 日本語のみ（hreflang なし）
-  const PAGES = TOOL_PAGES.concat(ALTERNATIVES, ['privacy.html', 'privacy-en.html']);
+  const PAGES = TOOL_PAGES.concat(ALTERNATIVES, ['privacy', 'privacy-en']);
   check('sitemap.xml lists exactly the 32 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
   check('sitemap.xml <url> has only <loc> and hreflang links (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => u.children.every((c) => c === 'loc' || c === 'xhtml:link') && u.children[0] === 'loc'), parsed.urls);
 

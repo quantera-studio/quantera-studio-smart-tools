@@ -1,0 +1,4 @@
+# Cloudflare Pages 用の設定。Project name を smart-tools 以外にした場合は、下の名前も直す。
+# 仮の URL（*.pages.dev）は検索結果に載せない。独自ドメインには影響しない。
+https://smart-tools.pages.dev/*
+  X-Robots-Tag: noindex

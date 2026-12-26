@@ -99,4 +99,4 @@
 
 - GitHub Pages では HTTP ヘッダーを設定できないため、CSP はページ内の `<meta>` で指定しています。HSTS・`X-Frame-Options`（`frame-ancestors`）・`X-Content-Type-Options` などのヘッダーは付けられません。
 - リポジトリの最上位をそのまま配信するため、README・`package.json`・`src/`・`tests/` などもサイト上の URL で閲覧できます（秘密情報は含めないこと）。
-- 存在しない URL では GitHub 標準の 404 ページが表示されます。
+- 存在しない URL では `404.html` が表示されます。

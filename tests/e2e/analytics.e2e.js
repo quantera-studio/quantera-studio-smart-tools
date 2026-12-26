@@ -19,7 +19,7 @@ const URL = at('');
 const PAGE = { percent: at('percent/'), 'text-counter': at('text-counter/'), days: at('days/'), loan: at('loan/'), 'qr-code': at('qr-code/') };
 const PAGE_EN = { hub: at('en/'), percent: at('en/percent/'), 'text-counter': at('en/text-counter/'), days: at('en/days/'), loan: at('en/loan/'), 'qr-code': at('en/qr-code/') };
 // 計測してよいページの URL（page_location はこのどれか。入力値やクエリを含まない）
-const SITE_URLS = [URL, PAGE.percent, PAGE['text-counter'], PAGE.days, PAGE_EN.hub, PAGE_EN.percent, PAGE_EN['text-counter'], PAGE_EN.days, PAGE.loan, PAGE['qr-code'], PAGE_EN.loan, PAGE_EN['qr-code'], at('privacy.html'), at('privacy-en.html')]
+const SITE_URLS = [URL, PAGE.percent, PAGE['text-counter'], PAGE.days, PAGE_EN.hub, PAGE_EN.percent, PAGE_EN['text-counter'], PAGE_EN.days, PAGE.loan, PAGE['qr-code'], PAGE_EN.loan, PAGE_EN['qr-code'], at('privacy'), at('privacy-en')]
   .map((u) => u.replace(/^https?:\/\/[^/]+/, ''));
 
 const C = createChecker('analytics');
@@ -169,9 +169,9 @@ function parseHits(raw) {
     const styles = await page.$$eval('#consent-banner .consent-btn', (els) => els.map((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return [s.backgroundColor, s.color, s.borderColor, s.fontWeight, Math.round(r.height)].join('|'); }));
     check(`none ${lang}: accept/reject equal prominence`, styles.length === 2 && styles[0] === styles[1], styles);
     const policyHref = await page.getAttribute('#consent-banner .consent-link', 'href');
-    check(`none ${lang}: policy link in ${lang}`, policyHref === (lang === 'en' ? '/privacy-en.html' : '/privacy.html'), policyHref);
+    check(`none ${lang}: policy link in ${lang}`, policyHref === (lang === 'en' ? '/privacy-en' : '/privacy'), policyHref);
     check(`none ${lang}: footer cookie settings button visible`, await page.locator('.site-footer [data-consent-open]').isVisible());
-    check(`none ${lang}: footer privacy link`, (await page.getAttribute('.site-footer [data-privacy-link]', 'href')) === (lang === 'en' ? '/privacy-en.html' : '/privacy.html'));
+    check(`none ${lang}: footer privacy link`, (await page.getAttribute('.site-footer [data-privacy-link]', 'href')) === (lang === 'en' ? '/privacy-en' : '/privacy'));
     await useAllTools(page, lang);
     check(`none ${lang}: banner still shown on every page until chosen`, await page.locator('#consent-banner').isVisible());
     await sleep(1500);
@@ -530,7 +530,7 @@ function parseHits(raw) {
   // ------------------------------------------------------------------
   // 9. プライバシーポリシー（日本語・英語）
   // ------------------------------------------------------------------
-  for (const [lang, path, other] of [['ja', 'privacy.html', 'privacy-en.html'], ['en', 'privacy-en.html', 'privacy.html']]) {
+  for (const [lang, path, other] of [['ja', 'privacy', '/privacy-en'], ['en', 'privacy-en', '/privacy']]) {
     const { ctx, page, rec } = await setup();
     const res = await page.goto(new globalThis.URL(path, URL).href);
     check(`policy ${lang}: 200`, res.status() === 200);
