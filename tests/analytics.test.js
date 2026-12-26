@@ -171,11 +171,11 @@ test('プライバシーポリシー：お問い合わせ情報・開示等の�
   for (const [f, secs] of Object.entries(items)) {
     const h = read(f);
     for (const [id, words] of Object.entries(secs)) words.forEach((w) => assert.ok(section(h, id).includes(w), f + ' #' + id + ': ' + w));
-    // 実態どおりの記述（GitHub Pages のアクセス情報、利用している外部サービス 4 つ、日本国外、GA4 は同意後のみ、広告なし・無料）
-    assert.ok(/GitHub Pages[\s\S]*IP/.test(section(h, 'services')), f + ': GitHub Pages のアクセス情報');
+    // 実態どおりの記述（Cloudflare Pages のアクセス情報、利用している外部サービス 4 つ、日本国外、GA4 は同意後のみ、広告なし・無料）
+    assert.ok(/Cloudflare Pages[\s\S]*IP/.test(section(h, 'services')), f + ': Cloudflare Pages のアクセス情報');
     assert.ok(/米国|United States/.test(section(h, 'services')), f + ': 日本国外での取り扱い');
     assert.ok(/同意した場合にのみ読み込みます|loaded only if you accept/.test(section(h, 'analytics')), f + ': GA4 は同意後のみ');
-    ['GitHub Pages', 'Google', 'Cloudflare Email Routing', 'Gmail'].forEach((w) => assert.ok(section(h, 'services').includes(w), f + ': services ' + w));
+    ['Cloudflare Pages', 'Google', 'Cloudflare Email Routing', 'Gmail'].forEach((w) => assert.ok(section(h, 'services').includes(w), f + ': services ' + w));
     assert.strictEqual((section(h, 'services').match(/<tr><th scope="row">/g) || []).length, 4, f + ': 外部サービスは 4 つ');
     const intro = h.slice(h.indexOf('class="policy-date"'), h.indexOf('<h2'));
     assert.ok(/広告は掲載していません|shows no advertising/.test(intro) && /無料|free/.test(intro), f + ': ads');
@@ -220,8 +220,7 @@ test('プライバシーポリシー：日英で構成・リンク・問い合�
   // 外部リンクは https の公式ページのみ、問い合わせ先は mailto の 1 種類
   const ext = shape(ja).links.filter((l) => /^(https?|mailto):/.test(l));
   assert.deepStrictEqual([...new Set(ext)].sort(), [
-    'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
-    'https://policies.google.com/privacy', 'https://policies.google.com/technologies/partner-sites', 'https://tools.google.com/dlpage/gaoptout', 'mailto:support@quanteraonline.com'
+    'https://policies.google.com/privacy', 'https://policies.google.com/technologies/partner-sites', 'https://tools.google.com/dlpage/gaoptout', 'https://www.cloudflare.com/privacypolicy/', 'mailto:support@quanteraonline.com'
   ]);
 });
 
