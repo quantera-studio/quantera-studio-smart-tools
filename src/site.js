@@ -24,7 +24,17 @@ const TOOLS = [
  * 同じツールを初期値だけ変えて表示するページ（目標サイズ別の画像圧縮）。
  * ツールの一覧・切り替えには出さず、ツール画面の中のリンクとサイトマップから移動します。
  */
-const VARIANTS = ['100', '200', '500'].map((kb) => ({ id: 'compress-image-' + kb + 'kb', base: 'compress-image', slug: 'compress-image-' + kb + 'kb/', preset: kb }));
+const VARIANTS = [['100kb', '100'], ['200kb', '200'], ['500kb', '500'], ['1mb', '1000'], ['2mb', '2000'], ['3mb', '3000']]
+  .map(([size, kb]) => ({ id: 'compress-image-' + size, base: 'compress-image', slug: 'compress-image-' + size + '/', preset: kb }));
+
+/**
+ * 「代わりに使える」比較ページ（日本語のみ。英語版は作らないので hreflang も付けない）。
+ * トップページやツール切り替えからはリンクせず、サイトマップに載せます。表と FAQ は src/partials/alt-*.tpl。
+ */
+const ALTERNATIVES = [
+  { id: 'alternatives-ilovepdf', base: 'image-to-pdf', slug: 'alternatives/ilovepdf/', partial: 'alt-ilovepdf', crumb: 'iLovePDFの代わりに', heading: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換' },
+  { id: 'alternatives-tinypng', base: 'compress-image', slug: 'alternatives/tinypng/', partial: 'alt-tinypng', crumb: 'TinyPNGの代わりに', heading: 'TinyPNGの代わりに使える、全機能無料の画像圧縮' }
+];
 
 /** 言語ごとの URL の先頭（日本語はルート、英語は /en/） */
 const LANG_BASE = { ja: '/', en: '/en/' };
@@ -84,6 +94,26 @@ const TEXT = {
       'compress-image-500kb': {
         title: '画像を500KB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
         description: 'JPG・PNG・WebPの画像を500KB以下に自動で圧縮できる無料ツールです。圧縮前後の見た目を比べて、1枚ずつまたはZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-1mb': {
+        title: '画像を1MB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を1MB以下に圧縮する無料ツールです。申し込みや本人確認の書類をアップロードするときなど、ファイルサイズに上限がある場面で使えます。画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-2mb': {
+        title: '画像を2MB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を2MB以下に圧縮する無料ツールです。応募フォームに写真を添付するときや、書類の画像を提出するときに使えます。圧縮前後を比べられ、画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-3mb': {
+        title: '画像を3MB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を3MB以下に圧縮する無料ツールです。スマートフォンで撮った大きな写真を、メールに添付したりフォームから送ったりするときに使えます。画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'alternatives-ilovepdf': {
+        title: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換｜SMART TOOLS',
+        description: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換です。JPG・PNG・WebPをブラウザ内で1つのPDFにまとめ、画像はサーバーに送りません。登録不要・1日の回数制限なしで、このページですぐに使えます。'
+      },
+      'alternatives-tinypng': {
+        title: 'TinyPNGの代わりに使える、全機能無料の画像圧縮｜SMART TOOLS',
+        description: 'TinyPNGの代わりに使える、全機能無料の画像圧縮です。JPG・PNG・WebPをブラウザ内で圧縮し、画像はサーバーに送りません。登録不要・1日の回数制限なしで、1枚30MB・50枚まで、このページですぐに使えます。'
       }
     }
   },
@@ -141,9 +171,21 @@ const TEXT = {
       'compress-image-500kb': {
         title: 'Compress Image to 500KB (JPG, PNG, WebP) | SMART TOOLS',
         description: 'Free tool to compress JPG, PNG and WebP images to 500 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.'
+      },
+      'compress-image-1mb': {
+        title: 'Compress Image to 1MB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to compress JPG, PNG and WebP images to 1 MB or less, for uploading application or ID documents. Images never leave your browser.'
+      },
+      'compress-image-2mb': {
+        title: 'Compress Image to 2MB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to compress images to 2 MB or less, for adding photos to application forms or submitting document images. Nothing leaves your browser.'
+      },
+      'compress-image-3mb': {
+        title: 'Compress Image to 3MB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to shrink large phone photos to 3 MB or less, for email attachments and online forms. Compression happens entirely in your browser.'
       }
     }
   }
 };
 
-module.exports = { ORIGIN, TOOLS, VARIANTS, LANG_BASE, TEXT };
+module.exports = { ORIGIN, TOOLS, VARIANTS, ALTERNATIVES, LANG_BASE, TEXT };

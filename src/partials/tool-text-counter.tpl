@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="text.desc">文章を入力・貼り付けると、文字数や単語数をリアルタイムで数えます。</p>
     </div>
   </div>
+{{promises}}
 
   <dl class="stats">
     <div class="stat stat--primary">

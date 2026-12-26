@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Compress Image to 1MB (JPG, PNG, WebP) | SMART TOOLS</title>
+  <meta name="description" content="Free tool to compress JPG, PNG and WebP images to 1 MB or less, for uploading application or ID documents. Images never leave your browser.">
+  <meta name="keywords" content="compress image to 1mb,reduce photo to 1mb">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/compress-image-1mb/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-1mb/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-1mb/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-1mb/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/compress-image-1mb/">
+  <meta property="og:title" content="Compress Image to 1MB (JPG, PNG, WebP) | SMART TOOLS">
+  <meta property="og:description" content="Free tool to compress JPG, PNG and WebP images to 1 MB or less, for uploading application or ID documents. Images never leave your browser.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Compress Images to 1 MB",
+        "url": "https://tools.quanteraonline.com/en/compress-image-1mb/",
+        "description": "Free tool to compress JPG, PNG and WebP images to 1 MB or less, for uploading application or ID documents. Images never leave your browser.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tools.quanteraonline.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Compress Images to 1 MB",
+            "item": "https://tools.quanteraonline.com/en/compress-image-1mb/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Will text in a document stay readable at 1 MB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Usually, for documents read on screen. Before submitting, use “Show at original size” to check small text such as names and numbers."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if a PDF is required?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This page saves images. To make a PDF, open the saved images in the Image to PDF tool."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many bytes is 1 MB here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "1,000,000 bytes, so the result also fits sites that allow 1,048,576 bytes."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/compress-image-1mb/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/compress-image-1mb/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="compress-image">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-current="page">Compress Images to 1 MB</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="Tools" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/en/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">Percentage</span>
+      </a>
+      <a class="tool-link" href="/en/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">Character Counter</span>
+      </a>
+      <a class="tool-link" href="/en/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">Days</span>
+      </a>
+      <a class="tool-link" href="/en/loan/" data-tool-link="loan">
+        <span class="tool-link-icon" aria-hidden="true">$</span>
+        <span data-i18n="nav.loan">Loan</span>
+      </a>
+      <a class="tool-link" href="/en/qr-code/" data-tool-link="qr-code">
+        <span class="tool-link-icon tool-link-icon--qr" aria-hidden="true">QR</span>
+        <span data-i18n="nav.qr">QR Code</span>
+      </a>
+      <a class="tool-link" href="/en/image-to-pdf/" data-tool-link="image-to-pdf">
+        <span class="tool-link-icon tool-link-icon--pdf" aria-hidden="true">PDF</span>
+        <span data-i18n="nav.pdf">Image to PDF</span>
+      </a>
+      <a class="tool-link" href="/en/compress-image/" data-tool-link="compress-image" aria-current="true">
+        <span class="tool-link-icon tool-link-icon--compress" aria-hidden="true">KB</span>
+        <span data-i18n="nav.compress">Compress</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-compress-image" data-tool-panel="compress-image" data-preset="1000" aria-labelledby="cmp-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--compress" aria-hidden="true">KB</div>
+        <div>
+          <h1 id="cmp-title" class="tool-title" data-i18n="preset.1000.title">Compress Images to 1 MB</h1>
+          <p class="tool-desc" data-i18n="preset.1000.lead">For uploading application or ID documents. Compress each JPG, PNG or WebP image to 1 MB or less in your browser.</p>
+        </div>
+      </div>
+      <nav class="preset-links" aria-label="Pages by target size" data-i18n-aria="cmp.presets">
+        <a class="preset-link" href="/en/compress-image/" data-i18n="nav.compress">Compress</a>
+        <a class="preset-link" href="/en/compress-image-100kb/" data-i18n="cmp.target.100">100 KB or less</a>
+        <a class="preset-link" href="/en/compress-image-200kb/" data-i18n="cmp.target.200">200 KB or less</a>
+        <a class="preset-link" href="/en/compress-image-500kb/" data-i18n="cmp.target.500">500 KB or less</a>
+        <a class="preset-link" href="/en/compress-image-1mb/" aria-current="page" data-i18n="cmp.target.1000">1 MB or less</a>
+        <a class="preset-link" href="/en/compress-image-2mb/" data-i18n="cmp.target.2000">2 MB or less</a>
+        <a class="preset-link" href="/en/compress-image-3mb/" data-i18n="cmp.target.3000">3 MB or less</a>
+      </nav>
+      <ul class="promises" aria-label="What this tool promises" data-i18n-aria="promise.label">
+        <li data-i18n="promise.free">All features free, no sign-up</li>
+        <li data-i18n="promise.files">Files never leave your device</li>
+        <li data-i18n="promise.nolimit">No daily limits</li>
+      </ul>
+      <div class="drop" data-drop>
+        <p class="drop-title" data-i18n="img.drop">Drag and drop images here</p>
+        <label class="btn btn-primary file-btn">
+          <span data-i18n="img.choose">Choose images</span>
+          <input type="file" class="file-input" data-file-input multiple accept="image/jpeg,image/png,image/webp">
+        </label>
+        <p class="hint" data-i18n="img.formats">JPG, PNG or WebP (up to 30 MB each, 200 MB in total, 50 images)</p>
+        <p class="hint" data-i18n="img.local">Your images are processed on your device and are never uploaded.</p>
+      </div>
+      <ul class="file-errors" role="alert" data-file-errors hidden></ul>
+      <div class="cmp-settings" role="group" aria-labelledby="cmp-settings-title">
+        <h2 class="form-heading" id="cmp-settings-title" data-i18n="cmp.settings">Compression settings</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="cmp-target" data-i18n="cmp.target">Target size</label>
+            <div class="input-wrap"><select id="cmp-target" class="select">
+              <option value="none" selected data-i18n="cmp.target.none">None (set quality)</option>
+              <option value="100" data-i18n="cmp.target.100">100 KB or less</option>
+              <option value="200" data-i18n="cmp.target.200">200 KB or less</option>
+              <option value="500" data-i18n="cmp.target.500">500 KB or less</option>
+              <option value="1000" data-i18n="cmp.target.1000">1 MB or less</option>
+              <option value="2000" data-i18n="cmp.target.2000">2 MB or less</option>
+              <option value="3000" data-i18n="cmp.target.3000">3 MB or less</option>
+              <option value="custom" data-i18n="cmp.target.custom">Custom</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="cmp-format" data-i18n="cmp.format">Save as</label>
+            <div class="input-wrap"><select id="cmp-format" class="select">
+              <option value="auto" selected data-i18n="cmp.format.auto">Automatic (recommended)</option>
+              <option value="image/jpeg" data-i18n="cmp.format.jpeg">JPG</option>
+              <option value="image/webp" data-i18n="cmp.format.webp">WebP</option>
+            </select></div>
+            <p class="hint" data-i18n="cmp.format.note">“Automatic” may change the format, for example of PNG images.</p>
+          </div>
+          <div class="field" data-custom hidden>
+            <label for="cmp-custom" data-i18n="cmp.custom">Target size (KB)</label>
+            <div class="input-wrap"><input id="cmp-custom" type="number" inputmode="numeric" min="10" max="30000" step="1" value="300" aria-describedby="cmp-custom-err"></div>
+            <p class="field-error" id="cmp-custom-err" role="alert"></p>
+          </div>
+        </div>
+        <div class="quality" data-quality>
+          <label for="cmp-quality"><span data-i18n="cmp.quality">Quality</span> <output data-quality-value>75</output></label>
+          <input id="cmp-quality" class="range" type="range" min="30" max="95" step="1" value="75">
+          <p class="hint" data-i18n="cmp.qualityHelp">Left is smaller, right looks better. It has no effect on images saved as PNG.</p>
+        </div>
+      </div>
+      <div data-panel hidden>
+        <p class="files-summary" data-summary></p>
+        <ul class="cmp-list" data-list></ul>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" data-zip data-i18n="cmp.zip">Save all as ZIP</button>
+          <button type="button" class="btn btn-ghost" data-clear data-i18n="img.clear">Remove all</button>
+        </div>
+        <div class="compare" data-compare hidden>
+          <h2 class="form-heading" data-i18n="cmp.compare">Before and after</h2>
+          <p class="form-help" data-compare-name></p>
+          <div class="compare-scroll">
+            <div class="compare-frame" data-compare-frame>
+              <img data-compare-after alt="">
+              <img data-compare-before alt="">
+              <span class="compare-line" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="compare-labels" aria-hidden="true"><span data-i18n="cmp.before">← Before</span><span data-i18n="cmp.after">After →</span></div>
+          <label class="compare-slider" for="cmp-position"><span data-i18n="cmp.position">Divider position</span></label>
+          <input id="cmp-position" class="range" type="range" min="0" max="100" value="50">
+          <div class="option-row">
+            <label class="check"><input type="checkbox" id="cmp-zoom"> <span data-i18n="cmp.zoom">Show at original size (zoom in)</span></label>
+          </div>
+        </div>
+      </div>
+      <p class="text-status" role="status" aria-live="polite" data-status></p>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="compress">
+        <h2 class="info-title" data-i18n="about.title">Quick tips</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.compress.1"><strong>Target size:</strong> if lowering quality is not enough, the image is also resized. 1 KB is 1,000 bytes.</li>
+          <li data-i18n-html="about.compress.2"><strong>Camera data:</strong> recompressed images no longer contain location or other camera data. Images marked “original file kept” still do.</li>
+          <li data-i18n-html="about.compress.3"><strong>Large images:</strong> images over about 16 megapixels are scaled down.</li>
+        </ul>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="imgPrivacy.title">Your images are not uploaded</span>
+        </h2>
+        <p data-i18n="imgPrivacy.body">Everything from opening to saving happens in your browser. Your images are not sent to any server or kept in browser storage.</p>
+        <p class="info-note" data-i18n="imgPrivacy.analytics">Only if you accept cookies, Google Analytics measures things such as page views. Images and file names are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="preset-1000" aria-labelledby="preset-1000-title">
+        <h2 class="guide-title" id="preset-1000-title" data-i18n="preset.1000.head">Tips for compressing to 1 MB</h2>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="preset.1000.0.q">Photograph documents in good light</dt>
+            <dd data-i18n="preset.1000.0.a">A photo without shadows or glare keeps text clearer within the same 1 MB.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="preset.1000.1.q">Front and back as two files</dt>
+            <dd data-i18n="preset.1000.1.a">The target applies to each image, so a front and a back photo are each brought under 1 MB.</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="preset.faq">FAQ</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="preset.1000.faq.0.q">Will text in a document stay readable at 1 MB?</dt>
+            <dd data-i18n="preset.1000.faq.0.a">Usually, for documents read on screen. Before submitting, use “Show at original size” to check small text such as names and numbers.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.1000.faq.1.q">What if a PDF is required?</dt>
+            <dd data-i18n="preset.1000.faq.1.a">This page saves images. To make a PDF, open the saved images in the Image to PDF tool.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.1000.faq.2.q">How many bytes is 1 MB here?</dt>
+            <dd data-i18n="preset.1000.faq.2.a">1,000,000 bytes, so the result also fits sites that allow 1,048,576 bytes.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <div class="footer-report">
+        <p class="footer-report-contact"><span data-i18n="footer.report">Report a problem</span> <a href="mailto:support@quanteraonline.com">support@quanteraonline.com</a></p>
+        <p data-i18n="footer.reportNote">Tell us the page and what happened. No name needed. Please leave out passwords and other personal information.</p>
+      </div>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Please enable JavaScript to use this tool.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/image-core.js" defer></script>
+  <script src="/js/image-files.js" defer></script>
+  <script src="/js/compress-image.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

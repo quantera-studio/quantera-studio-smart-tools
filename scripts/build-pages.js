@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { ORIGIN, TOOLS, VARIANTS, LANG_BASE, TEXT } = require('../src/site.js');
+const { ORIGIN, TOOLS, VARIANTS, ALTERNATIVES, LANG_BASE, TEXT } = require('../src/site.js');
 
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['ja', 'en'];
@@ -131,7 +131,7 @@ function translate(html, lang, verify) {
  * URL
  * ------------------------------------------------------------------ */
 function pagePath(lang, toolId) {
-  const tool = toolId && (TOOLS.find((x) => x.id === toolId) || variantOf(toolId));
+  const tool = toolId && (TOOLS.find((x) => x.id === toolId) || variantOf(toolId) || alternativeOf(toolId));
   return LANG_BASE[lang] + (tool ? tool.slug : '');
 }
 const abs = (p) => ORIGIN + p;
@@ -150,7 +150,8 @@ const IMAGE_CSP = CSP.replace("img-src 'self'", "img-src 'self' blob:");
 /** ツールのページと、初期値違いのページ（VARIANTS） */
 const PAGE_IDS = TOOLS.map((x) => x.id).concat(VARIANTS.map((x) => x.id));
 const variantOf = (id) => VARIANTS.find((x) => x.id === id);
-const baseOf = (id) => (variantOf(id) ? variantOf(id).base : id);
+const alternativeOf = (id) => ALTERNATIVES.find((x) => x.id === id);
+const baseOf = (id) => { const x = variantOf(id) || alternativeOf(id); return x ? x.base : id; };
 
 const KEYWORDS = {
   'image-to-pdf': { ja: '画像 PDF 変換,JPG PDF,PNG PDF,写真をPDFにする,無料', en: 'image to pdf,jpg to pdf,png to pdf,combine images into pdf' },
@@ -158,6 +159,11 @@ const KEYWORDS = {
   'compress-image-100kb': { ja: '画像圧縮 100KB,100KB以下,写真 容量を小さく', en: 'compress image to 100kb,reduce photo to 100kb' },
   'compress-image-200kb': { ja: '画像圧縮 200KB,200KB以下,写真 容量を小さく', en: 'compress image to 200kb,reduce photo to 200kb' },
   'compress-image-500kb': { ja: '画像圧縮 500KB,500KB以下,写真 容量を小さく', en: 'compress image to 500kb,reduce photo to 500kb' },
+  'compress-image-1mb': { ja: '画像圧縮 1MB,1MB以下,写真 容量を小さく', en: 'compress image to 1mb,reduce photo to 1mb' },
+  'compress-image-2mb': { ja: '画像圧縮 2MB,2MB以下,写真 容量を小さく', en: 'compress image to 2mb,reduce photo to 2mb' },
+  'compress-image-3mb': { ja: '画像圧縮 3MB,3MB以下,写真 容量を小さく', en: 'compress image to 3mb,reduce photo to 3mb' },
+  'alternatives-ilovepdf': { ja: 'iLovePDF 代わり,画像 PDF 変換,JPG PDF,無料' },
+  'alternatives-tinypng': { ja: 'TinyPNG 代わり,画像圧縮,PNG 圧縮,無料' },
   hub: { ja: '無料ツール,オンラインツール,パーセント計算,文字数カウント,日付計算,日数計算', en: 'free online tools,percentage calculator,character counter,word counter,date calculator' },
   percent: { ja: 'パーセント計算,割合計算,割引計算,増減率,何パーセント', en: 'percentage calculator,discount calculator,percent change,percent of a number' },
   'text-counter': { ja: '文字数カウント,文字数,単語数,改行数,空白なし', en: 'character counter,word counter,letter count,characters without spaces' },
@@ -180,7 +186,8 @@ const SCRIPTS = {
 /** 画面の「よくある質問」と同じ内容の構造化データ（FAQPage）。質問と回答は src/partials/guide-*.tpl・preset-*.tpl から取る */
 function faqPage(lang, toolId) {
   const variant = variantOf(toolId);
-  const guide = translate(partial(variant ? 'preset-' + variant.preset : 'guide-' + toolId), lang, false);
+  const alt = alternativeOf(toolId);
+  const guide = translate(partial(alt ? alt.partial : variant ? 'preset-' + variant.preset : 'guide-' + toolId), lang, false);
   const list = guide.slice(guide.indexOf('<dl class="faq">'));
   const plain = (s) => decode(s.replace(/<[^>]+>/g, ''));
   const items = [...list.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)];
@@ -202,7 +209,9 @@ function jsonLd(lang, toolId) {
       description: page.description
     });
   } else {
-    const toolName = variantOf(toolId)
+    const toolName = alternativeOf(toolId)
+      ? alternativeOf(toolId).heading
+      : variantOf(toolId)
       ? t(lang, 'preset.' + variantOf(toolId).preset + '.title')
       : t(lang, { percent: 'tool.title', 'text-counter': 'text.title', days: 'days.title', loan: 'loan.title', 'qr-code': 'qr.title', 'image-to-pdf': 'pdf.title', 'compress-image': 'cmp.title' }[toolId]);
     data = {
@@ -258,9 +267,8 @@ function head(lang, toolId) {
     '<meta name="color-scheme" content="dark">',
     '<meta name="robots" content="index,follow">',
     '<link rel="canonical" href="' + url + '">',
-    '<link rel="alternate" hreflang="ja" href="' + abs(pagePath('ja', toolId)) + '">',
-    '<link rel="alternate" hreflang="en" href="' + abs(pagePath('en', toolId)) + '">',
-    '<link rel="alternate" hreflang="x-default" href="' + abs(pagePath('ja', toolId)) + '">',
+    // 日本語だけのページ（比較ページ）には hreflang を付けない
+    ...(alternativeOf(toolId) ? [] : LANGS.concat('x-default').map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + abs(pagePath(l === 'x-default' ? 'ja' : l, toolId)) + '">')),
     '',
     '<!-- OGP / SNS 共有 -->',
     '<meta property="og:type" content="website">',
@@ -269,7 +277,7 @@ function head(lang, toolId) {
     '<meta property="og:title" content="' + escapeAttr(page.title) + '">',
     '<meta property="og:description" content="' + escapeAttr(page.description) + '">',
     '<meta property="og:locale" content="' + text.ogLocale + '">',
-    '<meta property="og:locale:alternate" content="' + TEXT[other].ogLocale + '">',
+    ...(alternativeOf(toolId) ? [] : ['<meta property="og:locale:alternate" content="' + TEXT[other].ogLocale + '">']),
     // SNS で共有したときの画像（scripts/make-og-images.js で作成）
     '<meta property="og:image" content="' + abs('/assets/og-' + lang + '.png') + '">',
     '<meta property="og:image:width" content="1200">',
@@ -290,9 +298,11 @@ function head(lang, toolId) {
 
 function header(lang, toolId) {
   const links = LANGS.map((l) => {
-    const href = pagePath(l, toolId);
+    // 比較ページは英語版が無いので、EN は同じツールの英語ページへ
+    const alt = alternativeOf(toolId);
+    const href = pagePath(l, alt && l !== 'ja' ? alt.base : toolId);
     if (l === lang) return '<a class="lang-btn" href="' + href + '" aria-current="page" lang="' + l + '">' + TEXT[l].langName + '</a>';
-    return '<a class="lang-btn" href="' + href + '" lang="' + l + '" hreflang="' + l + '" data-lang-link="' + l + '">' + TEXT[l].langName + '</a>';
+    return '<a class="lang-btn" href="' + href + '" lang="' + l + '"' + (alt ? '' : ' hreflang="' + l + '"') + ' data-lang-link="' + l + '">' + TEXT[l].langName + '</a>';
   });
   return [
     '<header class="site-header">',
@@ -342,7 +352,8 @@ function toolNav(lang, current) {
 function breadcrumb(lang, toolId) {
   const text = TEXT[lang];
   const variant = variantOf(toolId);
-  const name = variant ? t(lang, 'preset.' + variant.preset + '.title') : t(lang, TOOLS.find((x) => x.id === toolId).nav);
+  const alt = alternativeOf(toolId);
+  const name = alt ? alt.crumb : variant ? t(lang, 'preset.' + variant.preset + '.title') : t(lang, TOOLS.find((x) => x.id === toolId).nav);
   return [
     '<nav class="breadcrumb" aria-label="' + (lang === 'ja' ? 'パンくずリスト' : 'Breadcrumb') + '">',
     '  <ol>',
@@ -384,7 +395,16 @@ function toolCards(lang) {
 /** 画像圧縮の画面（見出し・説明・初期値・目標サイズ別ページへのリンク）を組み立てる */
 function toolPartial(lang, toolId) {
   const base = baseOf(toolId);
-  if (base !== 'compress-image') return partial('tool-' + base);
+  const promises = partial(IMAGE_TOOLS.indexOf(base) >= 0 ? 'promises-files' : 'promises-input');
+  let html = base === 'compress-image' ? compressPartial(lang, toolId) : partial('tool-' + base);
+  html = html.replace('{{promises}}', () => promises);
+  // 比較ページは、ツール画面の見出しをそのページの見出しにする（h1 は 1 つ）
+  const alt = alternativeOf(toolId);
+  if (alt) html = html.replace(/(<h1\b[^>]*?) data-i18n="[^"]*">[\s\S]*?<\/h1>/, (all, open) => open + '>' + escapeText(alt.heading) + '</h1>');
+  return html;
+}
+
+function compressPartial(lang, toolId) {
   const variant = variantOf(toolId);
   const h = variant ? 'preset.' + variant.preset + '.title' : 'cmp.title';
   const d = variant ? 'preset.' + variant.preset + '.lead' : 'cmp.desc';
@@ -407,6 +427,7 @@ function mainContent(lang, toolId) {
       '  <section class="hero" aria-labelledby="hero-title">',
       '    <p class="eyebrow" data-i18n="hero.eyebrow">' + escapeText(t('ja', 'hero.eyebrow')) + '</p>',
       '    <h1 id="hero-title" class="hero-title" data-i18n-html="hero.title">' + t('ja', 'hero.title') + '</h1>',
+      '    <p class="hero-free" data-i18n="hero.free">' + escapeText(t('ja', 'hero.free')) + '</p>',
       '    <p class="hero-lead" data-i18n="hero.lead">' + escapeText(t('ja', 'hero.lead')) + '</p>',
       '  </section>',
       '',
@@ -427,14 +448,17 @@ function mainContent(lang, toolId) {
     '',
     indent(toolPartial(lang, toolId), 2),
     '',
+    ...(alternativeOf(toolId) ? ['  <div class="guide">', indent(partial(alternativeOf(toolId).partial), 4), '  </div>', ''] : []),
     '  <section class="info-grid">',
     indent(partial('info-' + baseOf(toolId)), 4),
     indent(partial(IMAGE_TOOLS.indexOf(baseOf(toolId)) >= 0 ? 'info-privacy-image' : 'info-privacy'), 4),
     '  </section>',
-    '  <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->',
-    '  <div class="guide">',
-    indent(partial(variantOf(toolId) ? 'preset-' + variantOf(toolId).preset : 'guide-' + toolId), 4),
-    '  </div>',
+    ...(alternativeOf(toolId) ? [] : [
+      '  <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->',
+      '  <div class="guide">',
+      indent(partial(variantOf(toolId) ? 'preset-' + variantOf(toolId).preset : 'guide-' + toolId), 4),
+      '  </div>'
+    ]),
     '</main>'
   ].join('\n');
 }
@@ -501,6 +525,7 @@ function sitemap() {
       lines.push('  </url>');
     });
   });
+  ALTERNATIVES.forEach((x) => lines.push('  <url>', '    <loc>' + abs(pagePath('ja', x.id)) + '</loc>', '  </url>'));
   ['/privacy.html', '/privacy-en.html'].forEach((p) => lines.push('  <url>', '    <loc>' + abs(p) + '</loc>', '  </url>'));
   lines.push('</urlset>', '');
   return lines.join('\n');
@@ -513,6 +538,7 @@ function allPages() {
       pages.push({ lang, toolId, file: outFile(lang, toolId), path: pagePath(lang, toolId), html: buildPage(lang, toolId) });
     });
   });
+  ALTERNATIVES.forEach((x) => pages.push({ lang: 'ja', toolId: x.id, file: outFile('ja', x.id), path: pagePath('ja', x.id), html: buildPage('ja', x.id) }));
   pages.push({ file: path.join(ROOT, 'sitemap.xml'), html: sitemap() });
   return pages;
 }
@@ -538,4 +564,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { allPages, pagePath, translate, CSP, IMAGE_CSP, TOOLS, VARIANTS, TEXT, ORIGIN, LANG_BASE };
+module.exports = { allPages, pagePath, translate, CSP, IMAGE_CSP, TOOLS, VARIANTS, ALTERNATIVES, TEXT, ORIGIN, LANG_BASE };

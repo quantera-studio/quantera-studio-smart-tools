@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>画像を2MB以下に圧縮（JPG・PNG対応）｜SMART TOOLS</title>
+  <meta name="description" content="JPG・PNG・WebPの画像を2MB以下に圧縮する無料ツールです。応募フォームに写真を添付するときや、書類の画像を提出するときに使えます。圧縮前後を比べられ、画像はブラウザ内だけで処理し、送信されません。">
+  <meta name="keywords" content="画像圧縮 2MB,2MB以下,写真 容量を小さく">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/compress-image-2mb/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-2mb/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-2mb/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-2mb/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/compress-image-2mb/">
+  <meta property="og:title" content="画像を2MB以下に圧縮（JPG・PNG対応）｜SMART TOOLS">
+  <meta property="og:description" content="JPG・PNG・WebPの画像を2MB以下に圧縮する無料ツールです。応募フォームに写真を添付するときや、書類の画像を提出するときに使えます。圧縮前後を比べられ、画像はブラウザ内だけで処理し、送信されません。">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "画像を 2MB 以下に圧縮",
+        "url": "https://tools.quanteraonline.com/compress-image-2mb/",
+        "description": "JPG・PNG・WebPの画像を2MB以下に圧縮する無料ツールです。応募フォームに写真を添付するときや、書類の画像を提出するときに使えます。圧縮前後を比べられ、画像はブラウザ内だけで処理し、送信されません。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ホーム",
+            "item": "https://tools.quanteraonline.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "画像を 2MB 以下に圧縮",
+            "item": "https://tools.quanteraonline.com/compress-image-2mb/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "応募写真の縦横の大きさは変わりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "画質の調整だけで 2MB 以下になる場合は、約 1,600 万画素までの画像なら変わりません。仕上がりの大きさは一覧で確かめられます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "もともと 2MB より小さい写真はどうなりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "圧縮しても小さくならない場合は、元のファイルのまま残します。一覧に「元のファイルのまま」と表示します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "何枚かまとめて圧縮できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "50 枚まで読み込めます。1 枚ずつ 2MB 以下にして、ZIP でまとめて保存できます。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">メインコンテンツへ移動</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="言語" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/compress-image-2mb/" aria-current="page" lang="ja">日本語</a>
+        <a class="lang-btn" href="/en/compress-image-2mb/" lang="en" hreflang="en" data-lang-link="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">アクセス解析の Cookie について</p>
+        <p class="consent-text" data-i18n="consent.body">サイトの改善のため、同意いただいた場合に限り、Google アナリティクスで利用状況（表示したページ・使ったツールの種類・表示言語など）を計測します。計測には Cookie を使用します。入力した文章・数値・日付や計算結果は送信しません。同意しない場合も、すべての機能をご利用いただけます。</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">現在の設定：同意済み</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">現在の設定：同意しない</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">同意する</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">同意しない</button>
+          <a class="consent-link" href="/privacy.html" data-privacy-link data-i18n="consent.policy">プライバシーポリシー</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="compress-image">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="/">ホーム</a></li>
+        <li><span aria-current="page">画像を 2MB 以下に圧縮</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="ツール" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">割合計算</span>
+      </a>
+      <a class="tool-link" href="/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">文字数カウント</span>
+      </a>
+      <a class="tool-link" href="/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">日数計算</span>
+      </a>
+      <a class="tool-link" href="/loan/" data-tool-link="loan">
+        <span class="tool-link-icon" aria-hidden="true">¥</span>
+        <span data-i18n="nav.loan">ローン計算</span>
+      </a>
+      <a class="tool-link" href="/qr-code/" data-tool-link="qr-code">
+        <span class="tool-link-icon tool-link-icon--qr" aria-hidden="true">QR</span>
+        <span data-i18n="nav.qr">QRコード</span>
+      </a>
+      <a class="tool-link" href="/image-to-pdf/" data-tool-link="image-to-pdf">
+        <span class="tool-link-icon tool-link-icon--pdf" aria-hidden="true">PDF</span>
+        <span data-i18n="nav.pdf">画像→PDF</span>
+      </a>
+      <a class="tool-link" href="/compress-image/" data-tool-link="compress-image" aria-current="true">
+        <span class="tool-link-icon tool-link-icon--compress" aria-hidden="true">KB</span>
+        <span data-i18n="nav.compress">画像圧縮</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-compress-image" data-tool-panel="compress-image" data-preset="2000" aria-labelledby="cmp-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--compress" aria-hidden="true">KB</div>
+        <div>
+          <h1 id="cmp-title" class="tool-title" data-i18n="preset.2000.title">画像を 2MB 以下に圧縮</h1>
+          <p class="tool-desc" data-i18n="preset.2000.lead">応募フォームに写真を添付するときに。JPG・PNG・WebP の画像を、ブラウザ内で 1 枚ずつ 2MB 以下に圧縮します。</p>
+        </div>
+      </div>
+      <nav class="preset-links" aria-label="目標サイズ別のページ" data-i18n-aria="cmp.presets">
+        <a class="preset-link" href="/compress-image/" data-i18n="nav.compress">画像圧縮</a>
+        <a class="preset-link" href="/compress-image-100kb/" data-i18n="cmp.target.100">100KB 以下</a>
+        <a class="preset-link" href="/compress-image-200kb/" data-i18n="cmp.target.200">200KB 以下</a>
+        <a class="preset-link" href="/compress-image-500kb/" data-i18n="cmp.target.500">500KB 以下</a>
+        <a class="preset-link" href="/compress-image-1mb/" data-i18n="cmp.target.1000">1MB 以下</a>
+        <a class="preset-link" href="/compress-image-2mb/" aria-current="page" data-i18n="cmp.target.2000">2MB 以下</a>
+        <a class="preset-link" href="/compress-image-3mb/" data-i18n="cmp.target.3000">3MB 以下</a>
+      </nav>
+      <ul class="promises" aria-label="このツールの約束" data-i18n-aria="promise.label">
+        <li data-i18n="promise.free">すべての機能が無料・登録不要</li>
+        <li data-i18n="promise.files">ファイルをサーバーに送信しません</li>
+        <li data-i18n="promise.nolimit">1日の回数制限なし</li>
+      </ul>
+      <div class="drop" data-drop>
+        <p class="drop-title" data-i18n="img.drop">ここに画像をドラッグ＆ドロップ</p>
+        <label class="btn btn-primary file-btn">
+          <span data-i18n="img.choose">画像を選ぶ</span>
+          <input type="file" class="file-input" data-file-input multiple accept="image/jpeg,image/png,image/webp">
+        </label>
+        <p class="hint" data-i18n="img.formats">JPG・PNG・WebP（1 枚 30 MB、合計 200 MB、50 枚まで）</p>
+        <p class="hint" data-i18n="img.local">画像はお使いの端末の中だけで処理し、送信しません。</p>
+      </div>
+      <ul class="file-errors" role="alert" data-file-errors hidden></ul>
+      <div class="cmp-settings" role="group" aria-labelledby="cmp-settings-title">
+        <h2 class="form-heading" id="cmp-settings-title" data-i18n="cmp.settings">圧縮の設定</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="cmp-target" data-i18n="cmp.target">目標サイズ</label>
+            <div class="input-wrap"><select id="cmp-target" class="select">
+              <option value="none" selected data-i18n="cmp.target.none">指定しない（画質で調整）</option>
+              <option value="100" data-i18n="cmp.target.100">100KB 以下</option>
+              <option value="200" data-i18n="cmp.target.200">200KB 以下</option>
+              <option value="500" data-i18n="cmp.target.500">500KB 以下</option>
+              <option value="1000" data-i18n="cmp.target.1000">1MB 以下</option>
+              <option value="2000" data-i18n="cmp.target.2000">2MB 以下</option>
+              <option value="3000" data-i18n="cmp.target.3000">3MB 以下</option>
+              <option value="custom" data-i18n="cmp.target.custom">数値を指定</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="cmp-format" data-i18n="cmp.format">保存する形式</label>
+            <div class="input-wrap"><select id="cmp-format" class="select">
+              <option value="auto" selected data-i18n="cmp.format.auto">自動（おすすめ）</option>
+              <option value="image/jpeg" data-i18n="cmp.format.jpeg">JPG</option>
+              <option value="image/webp" data-i18n="cmp.format.webp">WebP</option>
+            </select></div>
+            <p class="hint" data-i18n="cmp.format.note">「自動」では、PNG などの形式が変わることがあります。</p>
+          </div>
+          <div class="field" data-custom hidden>
+            <label for="cmp-custom" data-i18n="cmp.custom">目標サイズ（KB）</label>
+            <div class="input-wrap"><input id="cmp-custom" type="number" inputmode="numeric" min="10" max="30000" step="1" value="300" aria-describedby="cmp-custom-err"></div>
+            <p class="field-error" id="cmp-custom-err" role="alert"></p>
+          </div>
+        </div>
+        <div class="quality" data-quality>
+          <label for="cmp-quality"><span data-i18n="cmp.quality">画質</span> <output data-quality-value>75</output></label>
+          <input id="cmp-quality" class="range" type="range" min="30" max="95" step="1" value="75">
+          <p class="hint" data-i18n="cmp.qualityHelp">左ほど軽く、右ほどきれいになります。PNG のまま保存する画像には効きません。</p>
+        </div>
+      </div>
+      <div data-panel hidden>
+        <p class="files-summary" data-summary></p>
+        <ul class="cmp-list" data-list></ul>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" data-zip data-i18n="cmp.zip">まとめて ZIP で保存</button>
+          <button type="button" class="btn btn-ghost" data-clear data-i18n="img.clear">すべて削除</button>
+        </div>
+        <div class="compare" data-compare hidden>
+          <h2 class="form-heading" data-i18n="cmp.compare">圧縮前後の見た目</h2>
+          <p class="form-help" data-compare-name></p>
+          <div class="compare-scroll">
+            <div class="compare-frame" data-compare-frame>
+              <img data-compare-after alt="">
+              <img data-compare-before alt="">
+              <span class="compare-line" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="compare-labels" aria-hidden="true"><span data-i18n="cmp.before">← 圧縮前</span><span data-i18n="cmp.after">圧縮後 →</span></div>
+          <label class="compare-slider" for="cmp-position"><span data-i18n="cmp.position">境目の位置</span></label>
+          <input id="cmp-position" class="range" type="range" min="0" max="100" value="50">
+          <div class="option-row">
+            <label class="check"><input type="checkbox" id="cmp-zoom"> <span data-i18n="cmp.zoom">元の大きさで表示（拡大して確認）</span></label>
+          </div>
+        </div>
+      </div>
+      <p class="text-status" role="status" aria-live="polite" data-status></p>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="compress">
+        <h2 class="info-title" data-i18n="about.title">使い方のポイント</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.compress.1"><strong>目標サイズ：</strong>画質を下げても届かない場合は、縦横も縮めます。1KB は 1,000 バイトです。</li>
+          <li data-i18n-html="about.compress.2"><strong>撮影情報：</strong>圧縮し直した画像には、位置情報などが残りません。「元のファイルのまま」と表示された画像には残ります。</li>
+          <li data-i18n-html="about.compress.3"><strong>大きな画像：</strong>約 1,600 万画素を超える画像は縮小します。</li>
+        </ul>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="imgPrivacy.title">画像は送信されません</span>
+        </h2>
+        <p data-i18n="imgPrivacy.body">画像の読み込みから保存まで、すべてお使いのブラウザ内で処理します。画像をサーバーへ送信したり、端末のブラウザに保存したりすることはありません。</p>
+        <p class="info-note" data-i18n="imgPrivacy.analytics">Cookie に同意いただいた場合のみ、Google アナリティクスでページの閲覧などを計測します。画像やファイル名は送信しません。</p>
+        <p class="info-note"><a href="/privacy.html" data-privacy-link data-i18n="privacy.link">プライバシーポリシー</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="preset-2000" aria-labelledby="preset-2000-title">
+        <h2 class="guide-title" id="preset-2000-title" data-i18n="preset.2000.head">2MB 以下に圧縮するときのポイント</h2>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="preset.2000.0.q">応募フォームに添付する写真に</dt>
+            <dd data-i18n="preset.2000.0.a">2MB 以下なら、人物や作品の写真も画面で見るには十分な画質を保ちやすくなります。</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="preset.2000.1.q">向きは保存前に確認</dt>
+            <dd data-i18n="preset.2000.1.a">「比較する」を押すと、保存する画像の向きと見た目を確かめられます。</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="preset.faq">よくある質問</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="preset.2000.faq.0.q">応募写真の縦横の大きさは変わりますか？</dt>
+            <dd data-i18n="preset.2000.faq.0.a">画質の調整だけで 2MB 以下になる場合は、約 1,600 万画素までの画像なら変わりません。仕上がりの大きさは一覧で確かめられます。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.2000.faq.1.q">もともと 2MB より小さい写真はどうなりますか？</dt>
+            <dd data-i18n="preset.2000.faq.1.a">圧縮しても小さくならない場合は、元のファイルのまま残します。一覧に「元のファイルのまま」と表示します。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.2000.faq.2.q">何枚かまとめて圧縮できますか？</dt>
+            <dd data-i18n="preset.2000.faq.2.a">50 枚まで読み込めます。1 枚ずつ 2MB 以下にして、ZIP でまとめて保存できます。</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">毎日の小さな作業をもっと簡単にする</p>
+      <div class="footer-report">
+        <p class="footer-report-contact"><span data-i18n="footer.report">不具合のご連絡</span> <a href="mailto:support@quanteraonline.com">support@quanteraonline.com</a></p>
+        <p data-i18n="footer.reportNote">ページ名と症状をお知らせください。お名前は不要です。パスワードなどの個人情報は書かないでください。</p>
+      </div>
+      <p class="footer-links">
+        <a href="/privacy.html" data-privacy-link data-i18n="footer.privacy">プライバシーポリシー</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie 設定</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/image-core.js" defer></script>
+  <script src="/js/image-files.js" defer></script>
+  <script src="/js/compress-image.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

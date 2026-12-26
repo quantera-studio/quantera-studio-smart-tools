@@ -9,6 +9,7 @@
   <nav class="preset-links" aria-label="目標サイズ別のページ" data-i18n-aria="cmp.presets">
 {{presets}}
   </nav>
+{{promises}}
   <div class="drop" data-drop>
     <p class="drop-title" data-i18n="img.drop">ここに画像をドラッグ＆ドロップ</p>
     <label class="btn btn-primary file-btn">
@@ -30,6 +31,8 @@
           <option value="200" data-i18n="cmp.target.200">200KB 以下</option>
           <option value="500" data-i18n="cmp.target.500">500KB 以下</option>
           <option value="1000" data-i18n="cmp.target.1000">1MB 以下</option>
+          <option value="2000" data-i18n="cmp.target.2000">2MB 以下</option>
+          <option value="3000" data-i18n="cmp.target.3000">3MB 以下</option>
           <option value="custom" data-i18n="cmp.target.custom">数値を指定</option>
         </select></div>
       </div>

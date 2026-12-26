@@ -231,6 +231,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   margin: 16px auto 0;
   color: var(--text-muted);
 }
+.hero-free { margin: 14px auto 0; font-weight: 700; color: #34d399; }
 .br-sp { display: none; }
 
 /* ---------- ガラスパネル ---------- */
@@ -1102,6 +1103,30 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .compare-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--cyan); box-shadow: 0 0 0 1px #000; }
 .compare-labels { display: flex; justify-content: space-between; margin-top: 8px; color: var(--text-muted); font-size: 0.82rem; }
 .compare-slider { display: block; margin-top: 8px; font-size: 0.85rem; color: var(--text-muted); }
+
+/* ---------- ツールの約束（送信しない・回数制限なし・無料） ---------- */
+.promises { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.08);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.promises li::before { content: "✓"; color: #34d399; }
+
+/* ---------- 比較ページの表 ---------- */
+.tool + .guide { margin-top: 24px; }
+.alt-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.85rem; overflow-wrap: anywhere; }
+.alt-table th, .alt-table td { padding: 10px 8px; border: 1px solid var(--glass-border); text-align: left; vertical-align: top; }
+.alt-table thead th, .alt-table tbody th { background: rgba(148, 170, 255, 0.08); }
+.alt-table th:first-child { width: 22%; }
+.alt-note { margin: 10px 0 0; color: var(--text-muted); font-size: 0.8rem; }
 
 /* ---------- 情報セクション ---------- */
 .info-grid {

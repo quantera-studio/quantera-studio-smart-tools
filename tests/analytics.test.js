@@ -14,8 +14,10 @@ const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SITE_PAGES = ['index.html', 'percent/index.html', 'text-counter/index.html', 'days/index.html', 'loan/index.html', 'qr-code/index.html',
   'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html', 'en/loan/index.html', 'en/qr-code/index.html']
-  .concat(...['', 'en/'].map((l) => ['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb'].map((t) => l + t + '/index.html')));
-const isImagePage = (p) => /(^|\/)(image-to-pdf|compress-image(-\d+kb)?)\//.test(p);
+  .concat(...['', 'en/'].map((l) => ['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb',
+    'compress-image-1mb', 'compress-image-2mb', 'compress-image-3mb'].map((t) => l + t + '/index.html')))
+  .concat('alternatives/ilovepdf/index.html', 'alternatives/tinypng/index.html');
+const isImagePage = (p) => /(^|\/)(image-to-pdf|compress-image(-\d+[km]b)?|alternatives\/[a-z]+)\//.test(p);
 const PAGES = SITE_PAGES.concat(['privacy.html', 'privacy-en.html']);
 const deferred = (html) => [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1].replace(/^\//, ''));
 const csp = (html) => (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
@@ -24,7 +26,7 @@ test('CSP は全ページ同じ（画像ツールは img-src に blob: だけを
   const list = PAGES.filter((p) => !isImagePage(p)).map((p) => csp(read(p)));
   list.forEach((c) => assert.strictEqual(c, list[0]));
   const images = PAGES.filter(isImagePage);
-  assert.strictEqual(images.length, 10);
+  assert.strictEqual(images.length, 18);
   images.forEach((p) => assert.strictEqual(csp(read(p)), list[0].replace("img-src 'self'", "img-src 'self' blob:"), p));
   const d = Object.fromEntries(list[0].split(';').map((x) => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
   assert.deepStrictEqual(d['default-src'], ["'none'"]);
@@ -79,8 +81,15 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
   };
   SITE_PAGES.forEach((p) => {
     const html = read(p);
+    const alternative = { 'alternatives/ilovepdf/index.html': 'image-to-pdf', 'alternatives/tinypng/index.html': 'compress-image' }[p];
+    if (alternative) {
+      assert.deepStrictEqual(deferred(html), expected[alternative], p);
+      assert.match(html, new RegExp('<main [^>]*data-tool-page="' + alternative + '"'), p);
+      assert.ok(html.includes('<a class="lang-btn" href="/en/' + alternative + '/" lang="en"'), p);
+      return;
+    }
     const m = p.match(/^(?:en\/)?(?:([a-z0-9-]+)\/)?index\.html$/);
-    const kind = (m[1] || 'hub').replace(/-\d+kb$/, ''); // 目標サイズ別ページは画像圧縮と同じ構成
+    const kind = (m[1] || 'hub').replace(/-\d+[km]b$/, ''); // 目標サイズ別ページは画像圧縮と同じ構成
     assert.deepStrictEqual(deferred(html), expected[kind], p);
     if (kind === 'hub') assert.doesNotMatch(html, /data-tool-page=/, p);
     else assert.match(html, new RegExp('<main [^>]*data-tool-page="' + kind + '"'), p);

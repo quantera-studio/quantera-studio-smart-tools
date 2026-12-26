@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="pdf.desc">JPG・PNG・WebP の画像を並べ替えて、1 つの PDF にまとめます。</p>
     </div>
   </div>
+{{promises}}
   <div class="drop" data-drop>
     <p class="drop-title" data-i18n="img.drop">ここに画像をドラッグ＆ドロップ</p>
     <label class="btn btn-primary file-btn">

@@ -14,7 +14,7 @@
 | ローン計算機 | `/loan/` | `/en/loan/` |
 | QRコード作成 | `/qr-code/` | `/en/qr-code/` |
 | 画像→PDF 変換 | `/image-to-pdf/` | `/en/image-to-pdf/` |
-| 画像圧縮 | `/compress-image/`（`-100kb/` `-200kb/` `-500kb/`） | `/en/compress-image/`（同じく 3 ページ） |
+| 画像圧縮 | `/compress-image/`（`-100kb/` `-200kb/` `-500kb/` `-1mb/` `-2mb/` `-3mb/`） | `/en/compress-image/`（同じく 6 ページ） |
 
 ### 割合計算ツール（`/percent/`）
 
@@ -64,6 +64,8 @@ URL・テキスト、または Wi-Fi の接続情報から QRコードを作り�
 
 - どちらも JPG・PNG・WebP が対象で、処理はすべてブラウザ内です（1 枚 30 MB、合計 200 MB、50 枚まで）。外部ライブラリは使っていません（PDF と ZIP は `js/image-core.js` で作成）。
 - 目標サイズ別のページは `src/site.js` の `VARIANTS` で増やします（タイトル・説明文は `TEXT.*.pages`、見出しと本文は `js/i18n.js` と `src/partials/preset-*.tpl`）。
+- 「代わりに使える」比較ページ（`/alternatives/ilovepdf/`・`/alternatives/tinypng/`）は日本語のみです。`src/site.js` の `ALTERNATIVES` と `src/partials/alt-*.tpl` で作り、hreflang は付けず、サイトマップだけに載せます（トップページからはリンクしません）。相手側の条件は 2026年12月時点の情報なので、定期的に公式サイトで確認してください。
+- ツール画面の「全機能無料・送信しない・回数制限なし」の表示は `src/partials/promises-*.tpl`、トップページの 1 行は `js/i18n.js` の `hero.free` です。有料プランや制限を追加する場合は、これらの表示と比較ページも直してください。「広告なし」とは書かない方針です。
 - この 2 つのツールは `tool_view`・`tool_use` を送りません（同意した場合のページビューのみ）。
 - 画像ツールのページだけ、CSP の `img-src` に `blob:`（選んだ画像の表示用）を追加しています。
 
@@ -257,7 +259,7 @@ GitHub Pages を使うと、無料でこのサイトをインターネットに�
    （見つからない場合は **Add file** → **Upload files**）
 2. この `smart-tools` フォルダの **中身** をすべて選んで、画面にドラッグ＆ドロップします。
    - `index.html` がリポジトリの一番上の階層に来るようにしてください（フォルダごと入れて `smart-tools/index.html` にならないよう注意）。
-   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `image-to-pdf` `compress-image` `compress-image-100kb` `compress-image-200kb` `compress-image-500kb` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
+   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `image-to-pdf` `compress-image` `compress-image-100kb` `compress-image-200kb` `compress-image-500kb` `compress-image-1mb` `compress-image-2mb` `compress-image-3mb` `alternatives` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
    - `.nojekyll` は「隠しファイル」なので見えない場合があります。
      Mac は Finder で `Command + Shift + .`、Windows はエクスプローラーの「表示」→「隠しファイル」で表示できます。
      アップロードできなくてもこのサイトは動作します。
@@ -312,7 +314,7 @@ git push -u origin main
 ## サイトマップと Google Search Console
 
 - SNS 共有用の画像は `assets/og-ja.png`・`og-en.png`（`node scripts/make-og-images.js` で作り直せます）。構造化データの FAQPage は、各ツールのページの「よくある質問」から自動で作ります。
-- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは 24 ページです：日本語・英語の 22 ページ（トップ、7 つのツール、画像圧縮の目標サイズ別 3 ページと、それぞれの `/en/` 版。もう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
+- `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは 32 ページです：日本語・英語の 28 ページ（トップ、7 つのツール、画像圧縮の目標サイズ別 6 ページと、それぞれの `/en/` 版。もう一方の言語のページを `xhtml:link` で記載）、日本語のみの比較 2 ページと、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 
