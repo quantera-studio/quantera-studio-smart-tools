@@ -1,5 +1,5 @@
 /**
- * SEO のテスト（22 ページ・sitemap.xml・robots.txt）
+ * SEO のテスト（28 ページ・sitemap.xml・robots.txt）
  * 実行: node --test tests/seo.test.js
  * （XML スキーマでの厳密な検証やブラウザでの表示は tests/e2e/seo.e2e.js で行います）
  *
@@ -18,7 +18,9 @@ const domain = read('CNAME').trim();          // 独自ドメイン（GitHub Pag
 const SITE = 'https://' + domain + '/';
 
 const TOOLS = ['percent', 'text-counter', 'days', 'loan', 'qr-code', 'image-to-pdf', 'compress-image',
-  'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb']; // 後ろの 3 つは画像圧縮の目標サイズ別ページ
+  'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb',
+  'compress-image-1mb', 'compress-image-2mb', 'compress-image-3mb']; // 後ろの 6 つは画像圧縮の目標サイズ別ページ
+const ALTERNATIVES = ['alternatives/ilovepdf/', 'alternatives/tinypng/']; // 日本語のみの比較ページ
 const PAGES = [];
 for (const lang of ['ja', 'en']) {
   for (const tool of [null].concat(TOOLS)) {
@@ -46,8 +48,8 @@ test('生成したページ・sitemap.xml は最新（node scripts/build-pages.j
   assert.match(out, /up to date/);
 });
 
-test('22 ページすべてが存在し、言語（html lang）が URL と一致', () => {
-  assert.equal(PAGES.length, 22);
+test('28 ページすべてが存在し、言語（html lang）が URL と一致', () => {
+  assert.equal(PAGES.length, 28);
   for (const p of PAGES) {
     const html = read(p.file);
     assert.match(html, new RegExp('<html lang="' + p.lang + '">'), p.file);
@@ -74,8 +76,8 @@ test('title / description: ページごとに固有で、ブランド名「QUANT
     }
     if (p.tool) assert.match(t, /SMART TOOLS$/, p.file + ': ツールのページはサイト名で終わる');
   }
-  assert.equal(titles.size, 22, 'title が重複していない');
-  assert.equal(descs.size, 22, 'description が重複していない');
+  assert.equal(titles.size, 28, 'title が重複していない');
+  assert.equal(descs.size, 28, 'description が重複していない');
   // トップページのタイトル（5 つのツールを表す）
   assert.equal(title(read('index.html')), '無料オンラインツール｜画像圧縮・PDF変換・計算・文字数・QRコード');
   assert.equal(unesc(title(read('en/index.html'))), 'Free Online Tools: Image Compressor, Image to PDF & Calculators');
@@ -85,6 +87,9 @@ test('ツールのページの title にツールの主なキーワードが入�
   const kw = {
     'ja image-to-pdf': ['PDF', 'JPG', 'PNG'],
     'ja compress-image': ['画像圧縮'],
+    'ja compress-image-1mb': ['1MB', '圧縮'],
+    'ja compress-image-3mb': ['3MB', '圧縮'],
+    'en compress-image-2mb': ['Compress Image to 2MB'],
     'ja compress-image-100kb': ['100KB', '圧縮'],
     'en image-to-pdf': ['Image to PDF'],
     'en compress-image': ['Image Compressor'],
@@ -168,7 +173,7 @@ test('JSON-LD（構造化データ）: 構文が正しく、ページの内容�
       const shown = [...html.slice(html.indexOf('<dl class="faq">')).matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)]
         .map((m) => [unesc(m[1].replace(/<[^>]+>/g, '')), unesc(m[2].replace(/<[^>]+>/g, ''))]);
       assert.ok(shown.length >= 3 && shown.length <= 7, p.file);
-      if (/kb\//.test(p.file)) assert.ok(shown.length <= 5, p.file);
+      if (/[km]b\//.test(p.file)) assert.ok(shown.length <= 5, p.file);
       assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), shown, p.file);
     }
     assert.equal(ld['@graph'].length, 3);
@@ -213,14 +218,14 @@ test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
   assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
 });
 
-test('sitemap.xml: 22 ページ + プライバシーポリシー日英の 24 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
+test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   const expected = [];
   for (const tool of [null].concat(TOOLS)) for (const lang of ['ja', 'en']) expected.push(pageOf(lang, tool).url);
-  expected.push(SITE + 'privacy.html', SITE + 'privacy-en.html');
+  expected.push(...ALTERNATIVES.map((a) => SITE + a), SITE + 'privacy.html', SITE + 'privacy-en.html');
   assert.deepEqual(locs, expected);
-  assert.equal((xml.match(/<url>/g) || []).length, 24);
+  assert.equal((xml.match(/<url>/g) || []).length, 32);
   assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
   for (const block of xml.split('<url>').slice(1)) {
     const loc = block.match(/<loc>([^<]*)<\/loc>/)[1];
@@ -270,5 +275,51 @@ test('SNS 共有用の画像は 1200×630 の PNG で、プライバシーポリ
     assert.equal(unesc(meta(html, 'property', 'og:title')), unesc(html.match(/<title>([^<]*)/)[1]));
     assert.equal(meta(html, 'property', 'og:description'), meta(html, 'name', 'description'));
     assert.match(html, /hreflang="x-default" href="https:\/\/tools\.quanteraonline\.com\/privacy\.html"/);
+  }
+});
+
+test('目標サイズ別ページ: そのサイズが最初から選ばれる値を持ち、サイズ別のリンクは 6 ページ分', () => {
+  const presets = { '100kb': '100', '200kb': '200', '500kb': '500', '1mb': '1000', '2mb': '2000', '3mb': '3000' };
+  for (const lang of ['ja', 'en']) {
+    for (const [size, value] of Object.entries(presets)) {
+      const html = read(pageOf(lang, 'compress-image-' + size).file);
+      assert.match(html, new RegExp('data-preset="' + value + '"'), lang + size);
+      assert.match(html, new RegExp('<option value="' + value + '"'), lang + size);
+      assert.equal([...html.matchAll(/class="preset-link"/g)].length, 7);
+    }
+  }
+});
+
+test('比較ページ（日本語のみ）: タイトル・canonical・hreflang なし・sitemap・h1・ツール本体・FAQ', () => {
+  const xml = read('sitemap.xml');
+  const titles = new Set(PAGES.map((p) => title(read(p.file))));
+  for (const [dir, tool, limit] of [['alternatives/ilovepdf/', 'image-to-pdf', '2時間以内'], ['alternatives/tinypng/', 'compress-image', '最大20枚、1枚5MBまで']]) {
+    const html = read(dir + 'index.html');
+    const t = unesc(title(html));
+    const d = unesc(meta(html, 'name', 'description'));
+    assert.ok(t.length <= 40 && /SMART TOOLS$/.test(t) && !titles.has(t), t);
+    assert.ok(d.length >= 80 && d.length <= 120, dir + d.length);
+    assert.doesNotMatch(t + d, /QUANTERA/i);
+    assert.ok(html.includes('<html lang="ja">') && html.includes('<link rel="canonical" href="' + SITE + dir + '">'), dir);
+    assert.doesNotMatch(html, /hreflang=/, dir);
+    assert.ok(xml.includes('<loc>' + SITE + dir + '</loc>'), dir);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, dir);
+    assert.ok(html.includes('data-tool-panel="' + tool + '"') && html.includes('class="promises"') && html.includes('data-file-input'), dir);
+    for (const s of ['1枚30MB・合計200MB・50枚', limit, '2026年12月時点の情報']) assert.ok(html.includes(s), dir + s);
+    assert.doesNotMatch(html, /<img[^>]+(ilovepdf|tinypng)/i, dir);
+    const graph = jsonLd(html)[0]['@graph'];
+    assert.equal(graph.find((x) => x['@type'] === 'FAQPage').mainEntity.length, 3, dir);
+    for (const other of ['index.html', 'en/index.html', tool + '/index.html']) assert.ok(!read(other).includes('/alternatives/'), other);
+  }
+});
+
+test('3 つの約束: すべてのツールのページに日英で表示し、画像ツールはファイル、他は入力内容について書く', () => {
+  const words = { ja: ['ファイルをサーバーに送信しません', '入力内容を送信しません', '1日の回数制限なし', '登録不要・無料'], en: ['Files never leave your device', 'Your input is never sent', 'No daily limits', 'Free, no sign-up'] };
+  for (const p of PAGES.filter((x) => x.tool)) {
+    const list = (read(p.file).match(/<ul class="promises"[\s\S]*?<\/ul>/) || [''])[0];
+    const image = /compress-image|image-to-pdf/.test(p.tool);
+    const [files, input, ...rest] = words[p.lang];
+    assert.deepEqual([...list.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]), [image ? files : input, ...rest], p.file);
+    assert.doesNotMatch(read(p.file), /機内モード|airplane mode/i, p.file);
   }
 });

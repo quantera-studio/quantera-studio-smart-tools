@@ -63,9 +63,11 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   check('sitemap.xml root <urlset> in sitemap 0.9 namespace', parsed.root === 'urlset' && parsed.ns === 'http://www.sitemaps.org/schemas/sitemap/0.9');
   // 12 ページ（日本語・英語 × トップ・5ツール）+ プライバシーポリシー日英
   const TOOL_PAGES = ['', 'en/', 'percent/', 'en/percent/', 'text-counter/', 'en/text-counter/', 'days/', 'en/days/', 'loan/', 'en/loan/', 'qr-code/', 'en/qr-code/',
-    ...['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb'].flatMap((t) => [t + '/', 'en/' + t + '/'])];
-  const PAGES = TOOL_PAGES.concat(['privacy.html', 'privacy-en.html']);
-  check('sitemap.xml lists exactly the 24 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
+    ...['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb',
+    'compress-image-1mb', 'compress-image-2mb', 'compress-image-3mb'].flatMap((t) => [t + '/', 'en/' + t + '/'])];
+  const ALTERNATIVES = ['alternatives/ilovepdf/', 'alternatives/tinypng/']; // 日本語のみ（hreflang なし）
+  const PAGES = TOOL_PAGES.concat(ALTERNATIVES, ['privacy.html', 'privacy-en.html']);
+  check('sitemap.xml lists exactly the 32 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
   check('sitemap.xml <url> has only <loc> and hreflang links (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => u.children.every((c) => c === 'loc' || c === 'xhtml:link') && u.children[0] === 'loc'), parsed.urls);
 
   // 登録 URL が実際に公開されているページで、canonical・hreflang がサイトマップと一致すること
@@ -88,6 +90,10 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     const u = parsed.urls.find((x) => x.loc === SITE + f) || { alts: {} };
     const pp = await get((isLive ? SITE : root) + f);
     check(`sitemap <loc> /${f} returns 200 without redirect`, pp.status === 200 && !pp.redirected && /text\/html/.test(pp.headers['content-type']), [f, pp.status, pp.url]);
+    if (ALTERNATIVES.includes(f)) {
+      check(`/${f}: canonical = self, no hreflang`, pp.text.includes(`<link rel="canonical" href="${SITE + f}">`) && !/hreflang=/.test(pp.text) && Object.keys(u.alts).length === 0);
+      continue;
+    }
     if (f.startsWith('privacy')) {
       check(`${f} canonical matches sitemap URL`, pp.text.includes(`<link rel="canonical" href="${SITE + f}">`));
       continue;
@@ -117,7 +123,7 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
     titles.add(h.title);
   }
   await noJs.close();
-  check('22 pages have 22 different titles', titles.size === 22, [...titles]);
+  check('28 pages have 28 different titles', titles.size === 28, [...titles]);
   check('hub ja title matches i18n.js', [...titles][0] === I18N.ja['meta.title'], [...titles][0]);
 
   // ディレクトリの URL は末尾の / へ転送される（GitHub Pages と同じ。ローカルのテストサーバーも同じ動作）

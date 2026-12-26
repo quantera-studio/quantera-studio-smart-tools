@@ -253,16 +253,16 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     await ctx.close();
 
     /* ---------- 目標サイズ別ページ ---------- */
-    for (const kb of ['100', '200', '500']) {
-      ({ ctx, page } = await open(at(prefix + `compress-image-${kb}kb/`), errors, requests));
-      check(`${lang} ${kb}kb page: preset is selected`, await page.inputValue('#cmp-target') === kb);
-      check(`${lang} ${kb}kb page: heading and current link`, (await page.textContent('h1')).includes(kb) && (await page.textContent('.preset-link[aria-current=page]')).includes(kb));
+    for (const [size, kb] of [['100kb', '100'], ['200kb', '200'], ['500kb', '500'], ['1mb', '1000'], ['2mb', '2000'], ['3mb', '3000']]) {
+      ({ ctx, page } = await open(at(prefix + `compress-image-${size}/`), errors, requests));
+      check(`${lang} ${size} page: preset is selected`, await page.inputValue('#cmp-target') === kb);
+      check(`${lang} ${size} page: heading and current link`, (await page.textContent('h1')).includes(size.toUpperCase().replace('MB', lang === 'en' ? ' MB' : 'MB').replace('KB', lang === 'en' ? ' KB' : 'KB')) && (await page.textContent('.preset-link[aria-current=page]')).includes(size.toUpperCase().replace('MB', lang === 'en' ? ' MB' : 'MB').replace('KB', lang === 'en' ? ' KB' : 'KB')));
       await page.setInputFiles('[data-file-input]', [F.noise]);
       await page.waitForFunction(() => !document.querySelector('[data-zip]').disabled, null, { timeout: 90000 });
       const d = await download(page, '.cmp-actions .btn-copy >> nth=1');
-      check(`${lang} ${kb}kb page: output is within ${kb} KB`, d.data.length <= +kb * 1000, d.data.length);
+      check(`${lang} ${size} page: output is within ${size}`, d.data.length <= +kb * 1000, d.data.length);
       const other = await page.getAttribute(`a.lang-btn[lang="${lang === 'ja' ? 'en' : 'ja'}"]`, 'href');
-      check(`${lang} ${kb}kb page: language link goes to the same page`, other === (lang === 'ja' ? '/en' : '') + `/compress-image-${kb}kb/`, other);
+      check(`${lang} ${size} page: language link goes to the same page`, other === (lang === 'ja' ? '/en' : '') + `/compress-image-${size}/`, other);
       await ctx.close();
     }
 
@@ -287,6 +287,27 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     check(`${lang}: no page errors / console errors / CSP violations`, errors.length === 0, errors);
     const external = requests.filter((u) => !u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:'));
     check(`${lang}: no external requests`, external.length === 0, external);
+  }
+
+  /* ---------- 比較ページ（日本語のみ） ---------- */
+  for (const [dir, tool] of [['alternatives/ilovepdf/', 'image-to-pdf'], ['alternatives/tinypng/', 'compress-image']]) {
+    const errors = [];
+    const requests = [];
+    for (const width of [1280, 390, 320]) {
+      const { ctx, page } = await open(at(dir), errors, requests, { width, height: 800 });
+      check(`${dir} ${width}px: 3 promises above the file area`, await page.$$eval('.promises li', (l) => l.length) === 3
+        && await page.evaluate(() => document.querySelector('.promises').getBoundingClientRect().bottom <= document.querySelector('[data-drop]').getBoundingClientRect().top));
+      await page.setInputFiles('[data-file-input]', [F.photo, F.alpha]);
+      await page.waitForFunction(() => document.querySelectorAll('.thumb, .cmp-item').length === 2);
+      if (tool === 'compress-image') await page.waitForFunction(() => !document.querySelector('[data-zip]').disabled, null, { timeout: 60000 });
+      const d = await download(page, tool === 'compress-image' ? '[data-zip]' : '[data-create]');
+      check(`${dir} ${width}px: the tool works on this page`, d.data.length > 100 && d.name === (tool === 'compress-image' ? 'images-compressed.zip' : 'images.pdf'), d.name);
+      check(`${dir} ${width}px: no horizontal scroll`, await overflow(page) <= 0, await overflow(page));
+      if (TYPE === 'chromium' && width !== 320) await page.screenshot({ path: shot(`alt-${tool}-${width}.png`), fullPage: true });
+      await ctx.close();
+    }
+    check(`${dir}: no errors`, errors.length === 0, errors);
+    check(`${dir}: no external requests`, requests.every((u) => u.startsWith(origin) || u.startsWith('blob:') || u.startsWith('data:')), requests);
   }
 
   await browser.close();

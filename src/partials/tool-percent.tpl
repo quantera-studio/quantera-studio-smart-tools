@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="tool.desc">割合・割引・増減率の3つの計算ができます。</p>
     </div>
   </div>
+{{promises}}
 
   <div class="tabs" role="tablist" aria-label="計算の種類" data-i18n-aria="tabs.label">
     <button type="button" class="tab" role="tab" id="tab-percent" aria-controls="panel-percent" aria-selected="true" data-i18n="tab.percent">割合</button>

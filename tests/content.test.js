@@ -306,12 +306,13 @@ test('プライバシーポリシー: 5 つのツールと Wi-Fi 情報の扱い
 });
 
 /* ---------------- 不具合のご連絡（フッター） ---------------- */
-test('不具合のご連絡: 全 24 ページのフッターに、ポリシーと同じ連絡先・その言語の同じ文言で 1 か所だけ載せる', () => {
+test('不具合のご連絡: 全 32 ページのフッターに、ポリシーと同じ連絡先・その言語の同じ文言で 1 か所だけ載せる', () => {
   const policyMail = read('privacy.html').match(/<dl class="policy-contact">[\s\S]*?href="(mailto:[^"]+)"/)[1];
-  const variants = (l) => ['100', '200', '500'].map((n) => l + 'compress-image-' + n + 'kb/index.html');
-  const pages = { ja: ['index.html', 'privacy.html', ...Object.values(TOOL_PAGES.ja), ...variants('')], en: ['en/index.html', 'privacy-en.html', ...Object.values(TOOL_PAGES.en), ...variants('en/')] };
+  const variants = (l) => ['100kb', '200kb', '500kb', '1mb', '2mb', '3mb'].map((n) => l + 'compress-image-' + n + '/index.html');
+  const alternatives = ['alternatives/ilovepdf/index.html', 'alternatives/tinypng/index.html'];
+  const pages = { ja: ['index.html', 'privacy.html', ...Object.values(TOOL_PAGES.ja), ...variants(''), ...alternatives], en: ['en/index.html', 'privacy-en.html', ...Object.values(TOOL_PAGES.en), ...variants('en/')] };
   for (const lang of ['ja', 'en']) {
-    assert.equal(pages[lang].length, 12);
+    assert.equal(pages[lang].length, lang === 'ja' ? 17 : 15);
     for (const f of pages[lang]) {
       const html = read(f);
       const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));

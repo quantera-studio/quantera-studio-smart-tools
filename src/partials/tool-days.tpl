@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="days.desc">期間の日数・残り日数・経過日数・営業日数を計算します。</p>
     </div>
   </div>
+{{promises}}
 
   <div class="tabs tabs--4" role="tablist" aria-label="日数計算の種類" data-i18n-aria="days.tabs" data-days-tablist>
     <button type="button" class="tab" role="tab" id="days-tab-between" aria-controls="days-panel-between" aria-selected="true" data-i18n="days.tab.between">期間</button>

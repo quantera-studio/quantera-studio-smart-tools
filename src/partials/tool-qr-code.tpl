@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="qr.desc">URL・テキスト・Wi-Fi 情報から QRコードを作り、PNG・SVG で保存できます。</p>
     </div>
   </div>
+{{promises}}
 
   <div class="tabs tabs--2" role="tablist" aria-label="QRコードの内容" data-i18n-aria="qr.tabs">
     <button type="button" class="tab" role="tab" id="qr-tab-text" aria-controls="qr-panel-text" aria-selected="true" data-i18n="qr.tab.text">URL・テキスト</button>

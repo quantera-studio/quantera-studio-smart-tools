@@ -6,6 +6,7 @@
       <p class="tool-desc" data-i18n="loan.desc">毎月の返済額・返済総額・利息総額と、返済予定表を計算します。</p>
     </div>
   </div>
+{{promises}}
 
   <form class="calc-form" id="loan-form" novalidate autocomplete="off">
     <h2 class="form-heading" data-i18n="loan.heading">返済額を計算（元利均等返済）</h2>
