@@ -4,7 +4,7 @@
   "description": "SMART TOOLS - free online everyday tools (static site for GitHub Pages)",
   "scripts": {
     "build": "node scripts/build-pages.js",
-    "test": "node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js tests/analytics.test.js tests/loan-calc.test.js tests/qr-content.test.js tests/policy-date.test.js tests/image-core.test.js",
+    "test": "node --test tests/calc.test.js tests/text-count.test.js tests/date-calc.test.js tests/seo.test.js tests/content.test.js tests/analytics.test.js tests/loan-calc.test.js tests/qr-content.test.js tests/policy-date.test.js tests/image-core.test.js tests/dist.test.js",
     "test:e2e": "node tests/e2e/run.js",
     "test:e2e:live": "node tests/e2e/run.js --live"
   },

@@ -526,7 +526,7 @@ function sitemap() {
     });
   });
   ALTERNATIVES.forEach((x) => lines.push('  <url>', '    <loc>' + abs(pagePath('ja', x.id)) + '</loc>', '  </url>'));
-  ['/privacy.html', '/privacy-en.html'].forEach((p) => lines.push('  <url>', '    <loc>' + abs(p) + '</loc>', '  </url>'));
+  ['/privacy', '/privacy-en'].forEach((p) => lines.push('  <url>', '    <loc>' + abs(p) + '</loc>', '  </url>'));
   lines.push('</urlset>', '');
   return lines.join('\n');
 }

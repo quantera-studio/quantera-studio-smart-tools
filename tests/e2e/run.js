@@ -26,6 +26,8 @@ function startServer(port) {
       // GitHub Pages と同じく、ディレクトリの URL は末尾に / を付けた URL へ転送する
       if (!urlPath.endsWith('/')) { res.writeHead(301, { Location: urlPath + '/' + new URL(req.url, 'http://x').search }); return res.end(); }
       file = path.join(file, 'index.html');
+    } else if (!path.extname(file) && fs.existsSync(file + '.html')) {
+      file += '.html'; // GitHub Pages・Cloudflare Pages と同じく /privacy は privacy.html
     }
     fs.readFile(file, (err, data) => {
       if (err) { res.writeHead(404); return res.end('not found'); }
