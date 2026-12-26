@@ -26,7 +26,11 @@
   <meta property="og:description" content="文章の文字数（空白・改行を含む／除く）、単語数、改行数をリアルタイムで数える無料の文字数カウントツールです。絵文字も見た目どおり1文字として数えます。登録不要で、入力した文章は保存・送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "文字数カウント",
             "item": "https://tools.quanteraonline.com/text-counter/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "スペースや改行は文字数に含まれますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "「文字数（空白・改行を含む）」では、半角・全角のスペース、タブ、改行をそれぞれ 1 文字として数えます。「文字数（空白・改行を除く）」では、これらを数えません。字数制限の数え方は提出先によって異なるため、ルールに合うほうの数値を使ってください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "絵文字や記号は何文字として数えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "見た目の 1 文字を 1 文字として数えます。👨‍👩‍👧‍👦 や 🇯🇵 のように複数の文字を組み合わせた絵文字や、濁点などを組み合わせた文字も 1 文字です。句読点や記号も 1 文字として数えます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "400字詰め原稿用紙で何枚分か分かりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "枚数を計算する機能はありません。目安として「文字数（空白・改行を除く）」を 400 で割る方法がありますが、原稿用紙では段落の頭の1マスや改行後の空きマスも使うため、実際に必要な枚数はこれより多くなることがあります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "X（旧Twitter）の文字数制限の確認にも使えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "目安としては使えます。ただし X では、全角文字と半角文字で数え方の重みが異なったり、URL を一定の長さとして数えたりするため、このツールの文字数とは一致しないことがあります。正確な残り文字数は、投稿画面で確認してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "単語数はどのように数えていますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "英語などは、空白や記号で区切られた語を 1 単語として数えます。日本語は単語の区切りに空白を使わないため、ブラウザの辞書機能を使って「今日 / は / 晴れ」のように語に分けて数えます（ブラウザによって多少異なる目安です）。URL とメールアドレスは、それぞれ 1 単語として数えます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "入力した文章は保存・送信されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "されません。集計はすべてお使いのブラウザの中で行われ、文章をサーバーへ送信したり、端末に保存したりすることはありません。"
+            }
           }
         ]
       }

@@ -135,7 +135,7 @@ const check = C.check;
   await page.click('.lang-switch a[lang=en]');
   check('current language link keeps the page', (await err('discount-rate')) === 'Please enter a value.' && page.url() === URL_EN);
   await Promise.all([page.waitForURL(URL), page.click('.lang-switch a[hreflang=ja]')]);
-  check('back to ja page', (await page.getAttribute('html', 'lang')) === 'ja' && (await page.textContent('#tool-title')) === '割合計算ツール');
+  check('back to ja page', (await page.getAttribute('html', 'lang')) === 'ja' && (await page.textContent('#tool-title')) === 'パーセント計算（割合計算）');
   await page.click('#tab-discount');
   await page.press('#discount-rate', 'Enter');
   check('error ja', (await err('discount-rate')) === '値を入力してください。', await err('discount-rate'));

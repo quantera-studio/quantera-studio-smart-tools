@@ -2,7 +2,7 @@
   <div class="tool-head">
     <div class="tool-icon tool-icon--days" aria-hidden="true">31</div>
     <div>
-      <h1 id="days-tool-title" class="tool-title" data-i18n="days.title">日数計算</h1>
+      <h1 id="days-tool-title" class="tool-title" data-i18n="days.title">日付計算・日数計算</h1>
       <p class="tool-desc" data-i18n="days.desc">期間の日数・残り日数・経過日数・営業日数を計算します。</p>
     </div>
   </div>

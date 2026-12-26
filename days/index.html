@@ -26,7 +26,11 @@
   <meta property="og:description" content="2つの日付の間の日数、指定日まであと何日、経過日数、土日祝を除いた営業日数を計算できる無料の日付計算ツールです。うるう年や日本の祝日（振替休日を含む）にも対応。登録不要で、入力した日付は保存・送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -38,7 +42,7 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "日数計算",
+        "name": "日付計算・日数計算",
         "url": "https://tools.quanteraonline.com/days/",
         "description": "2つの日付の間の日数、指定日まであと何日、経過日数、土日祝を除いた営業日数を計算できる無料の日付計算ツールです。うるう年や日本の祝日（振替休日を含む）にも対応。登録不要で、入力した日付は保存・送信されません。",
         "applicationCategory": "UtilitiesApplication",
@@ -68,8 +72,61 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "日数計算",
+            "name": "日付計算・日数計算",
             "item": "https://tools.quanteraonline.com/days/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "開始日や今日は日数に含まれますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "計算の種類によって異なります。「期間」は、終了日から開始日を引いた「日数の差」（1月1日→1月2日は 1日）と、両方の日を含めた日数の両方を表示します。「あと何日」「経過日数」は今日を含めずに数えます（明日が目標日なら「あと1日」）。「営業日」は、開始日と終了日の両方を含めて数えます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "うるう年は計算に反映されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "反映されます。4年に1度の2月29日に加えて、100で割り切れる年は平年、400で割り切れる年はうるう年という規則（2100年は平年、2000年はうるう年）にも従って計算します。入力できる日付は 1000年1月1日〜9999年12月31日です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "営業日の計算で、祝日や振替休日は除外されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "「日本の祝日も除外する」をオンにすると（初期設定はオン）、内閣府が公表している国民の祝日を、振替休日と国民の休日も含めて除外します。土日と重なった祝日は二重に数えません。オフにすると、土曜・日曜だけを除外します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2028年以降の祝日にも対応していますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "現在収録している祝日データは 1970年〜2027年です。春分の日と秋分の日は前年の2月に正式に決まるため、まだ公表されていない年は収録していません。収録範囲外の期間が含まれる場合は画面に注意を表示し、その期間は土曜・日曜だけを除外して計算します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "年末年始の休みや会社の休日も除外できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "できません。除外するのは土曜・日曜と国民の祝日だけです。12月29日〜31日や1月2日・3日のように法律上の祝日ではない休業日は営業日として数えるため、会社の休日に合わせたい場合は、その日数を結果から差し引いてください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "時差や夏時間で計算がずれることはありますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ありません。時刻を使わず年月日だけで計算するため、どの地域で使っても結果は同じです。なお「あと何日」「経過日数」の「今日」は、お使いの端末の日付です。"
+            }
           }
         ]
       }
@@ -175,7 +232,7 @@
       <div class="tool-head">
         <div class="tool-icon tool-icon--days" aria-hidden="true">31</div>
         <div>
-          <h1 id="days-tool-title" class="tool-title" data-i18n="days.title">日数計算</h1>
+          <h1 id="days-tool-title" class="tool-title" data-i18n="days.title">日付計算・日数計算</h1>
           <p class="tool-desc" data-i18n="days.desc">期間の日数・残り日数・経過日数・営業日数を計算します。</p>
         </div>
       </div>

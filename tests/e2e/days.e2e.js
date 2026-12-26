@@ -212,7 +212,7 @@ const check = C.check;
   check('EN error', (await err('days-until-target')) === 'Please select a date.', await err('days-until-target'));
   await page.screenshot({ path: shot('days-desktop-en.png'), fullPage: true });
   await Promise.all([page.waitForURL(URL), page.click('.lang-switch a[hreflang=ja]')]);
-  check('back to JA page', (await page.textContent('#days-tool-title')) === '日数計算' && (await formula('between')).includes('自動で計算'));
+  check('back to JA page', (await page.textContent('#days-tool-title')) === '日付計算・日数計算' && (await formula('between')).includes('自動で計算'));
 
   // --- 他のツールのページも動くこと ---
   await Promise.all([page.waitForURL(at('percent/')), page.click('[data-tool-link=percent]')]);

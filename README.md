@@ -311,6 +311,7 @@ git push -u origin main
 
 ## サイトマップと Google Search Console
 
+- SNS 共有用の画像は `assets/og-ja.png`・`og-en.png`（`node scripts/make-og-images.js` で作り直せます）。構造化データの FAQPage は、各ツールのガイドの「よくある質問」から自動で作ります（画像ツールのページは未対応）。
 - `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは 24 ページです：日本語・英語の 22 ページ（トップ、7 つのツール、画像圧縮の目標サイズ別 3 ページと、それぞれの `/en/` 版。もう一方の言語のページを `xhtml:link` で記載）と、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
 - `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。

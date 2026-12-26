@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free loan calculator: monthly payment, total interest and a full amortization schedule for fixed-rate loans. Formula included. Nothing you enter is stored.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,59 @@
             "position": 2,
             "name": "Loan Calculator",
             "item": "https://tools.quanteraonline.com/en/loan/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does “equal monthly payments” mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You pay the same amount every month, covering both interest and principal. Early on the balance is large, so more of each payment is interest. As the balance falls, more goes toward the principal."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is the final payment slightly different?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each payment and each month’s interest is rounded to the nearest 0.01. Those small differences add up, so the final payment covers whatever principal and interest remain, bringing the balance to exactly 0."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why doesn’t this match my lender’s figure?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Lenders may charge interest by the day, round differently, have a longer or shorter first period, or add fees and insurance. Treat this result as an estimate and check the schedule from your lender before signing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it handle variable rates or extra payments?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It covers fixed-rate loans with equal monthly payments only. Extra payments and early repayment are not supported. For a variable rate, try a few different rates to see how the payment would change."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work for 0% installment plans?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Enter 0 as the rate and the amount is divided by the number of payments. If it does not divide evenly, the final payment settles the difference. Any plan fees are not included."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if I choose a longer term?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each payment gets smaller, but you pay interest for longer, so the total interest goes up. Keep the amount and rate the same and change only the term to compare."
+            }
           }
         ]
       }

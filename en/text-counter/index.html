@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free real-time counter for characters (with and without spaces), words and line breaks. Emoji count as one character. Your text is never stored or sent.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -38,7 +42,7 @@
     "@graph": [
       {
         "@type": "WebApplication",
-        "name": "Character Counter",
+        "name": "Character & Word Counter",
         "url": "https://tools.quanteraonline.com/en/text-counter/",
         "description": "Free real-time counter for characters (with and without spaces), words and line breaks. Emoji count as one character. Your text is never stored or sent.",
         "applicationCategory": "UtilitiesApplication",
@@ -68,8 +72,61 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Character Counter",
+            "name": "Character & Word Counter",
             "item": "https://tools.quanteraonline.com/en/text-counter/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are spaces and line breaks counted?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "“Characters (with spaces)” counts each space (including full-width spaces), tab and line break as 1 character. “Characters (no spaces)” leaves them out. Rules differ between length limits, so use whichever count matches yours."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are emoji and symbols counted?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each visible character counts as 1. Emoji made of several code points, such as 👨‍👩‍👧‍👦 or 🇯🇵, and letters with combining marks are also 1 character. Punctuation and symbols count as 1 each."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can it tell how many manuscript sheets (400 characters each) I need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There is no sheet calculation. Dividing the “no spaces” count by 400 gives a rough idea, but Japanese manuscript paper also uses squares for paragraph indents and the empty space after line breaks, so you may need more sheets."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use it to check the X (Twitter) character limit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "As a rough guide, yes. X weights full-width and half-width characters differently and counts URLs as a fixed length, so its count may differ from this tool. Check the posting screen for the exact remaining count."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are words counted?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In English and similar languages, words separated by spaces or punctuation are counted. Japanese does not put spaces between words, so the browser’s dictionary splits text such as “今日 / は / 晴れ” (an estimate that may vary slightly between browsers). Each URL and email address counts as 1 word."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my text saved or sent anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Everything is counted inside your browser. Your text is never sent to a server or stored on your device."
+            }
           }
         ]
       }
@@ -175,7 +232,7 @@
       <div class="tool-head">
         <div class="tool-icon tool-icon--text" aria-hidden="true">Aa</div>
         <div>
-          <h1 id="text-tool-title" class="tool-title" data-i18n="text.title">Character Counter</h1>
+          <h1 id="text-tool-title" class="tool-title" data-i18n="text.title">Character &amp; Word Counter</h1>
           <p class="tool-desc" data-i18n="text.desc">Type or paste text to count characters and words in real time.</p>
         </div>
       </div>

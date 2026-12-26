@@ -2,7 +2,7 @@
   <div class="tool-head">
     <div class="tool-icon" aria-hidden="true">%</div>
     <div>
-      <h1 id="tool-title" class="tool-title" data-i18n="tool.title">割合計算ツール</h1>
+      <h1 id="tool-title" class="tool-title" data-i18n="tool.title">パーセント計算（割合計算）</h1>
       <p class="tool-desc" data-i18n="tool.desc">割合・割引・増減率の3つの計算ができます。</p>
     </div>
   </div>

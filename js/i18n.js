@@ -47,7 +47,7 @@
       'meta.title.days': "日数計算・営業日計算｜SMART TOOLS - 無料オンライン便利ツール",
       'meta.description.days': "2つの日付の間の日数、指定日まであと何日、経過日数、土日祝を除いた営業日数を計算できる無料ツール。うるう年や年末年始も正確に計算します。",
       'nav.days': "日数計算",
-      'days.title': "日数計算",
+      'days.title': "日付計算・日数計算",
       'days.desc': "期間の日数・残り日数・経過日数・営業日数を計算します。",
       'days.tabs': "日数計算の種類",
       'days.tab.between': "期間",
@@ -121,7 +121,7 @@
       'about.days.business': "<strong>営業日：</strong>開始日と終了日を含み、土日（と祝日）を除いた日数です。",
       'about.days.note': "日付は年月日のみで計算するため、時差や夏時間によるずれはありません。「今日」はお使いの端末の日付です。",
 
-      'tool.title': '割合計算ツール',
+      'tool.title': 'パーセント計算（割合計算）',
       'tool.desc': '割合・割引・増減率の3つの計算ができます。',
       'tabs.label': '計算の種類',
       'tab.percent': '割合',
@@ -661,7 +661,7 @@
       'nav.percent': 'Percentage',
       'nav.text': 'Character Counter',
 
-      'text.title': 'Character Counter',
+      'text.title': 'Character & Word Counter',
       'text.desc': 'Type or paste text to count characters and words in real time.',
       'text.chars': 'Characters <span class="stat-note">(with spaces)</span>',
       'text.charsNoSpace': 'Characters <span class="stat-note">(no spaces)</span>',

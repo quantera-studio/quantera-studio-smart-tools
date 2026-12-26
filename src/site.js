@@ -33,6 +33,7 @@ const TEXT = {
   ja: {
     langName: '日本語',
     ogLocale: 'ja_JP',
+    ogImageAlt: 'SMART TOOLS：無料で使えるオンラインツール集',
     privacyHref: '/privacy.html',
     homeName: 'ホーム',
     toolsHeading: 'ツールを選ぶ',
@@ -89,6 +90,7 @@ const TEXT = {
   en: {
     langName: 'EN',
     ogLocale: 'en_US',
+    ogImageAlt: 'SMART TOOLS: free online tools',
     privacyHref: '/privacy-en.html',
     homeName: 'Home',
     toolsHeading: 'Choose a tool',
