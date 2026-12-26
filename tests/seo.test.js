@@ -297,7 +297,7 @@ test('比較ページ（日本語のみ）: タイトル・canonical・hreflang 
     const html = read(dir + 'index.html');
     const t = unesc(title(html));
     const d = unesc(meta(html, 'name', 'description'));
-    assert.ok(t.length <= 40 && /SMART TOOLS$/.test(t) && !titles.has(t), t);
+    assert.ok(t.length <= 45 && /全機能無料/.test(t) && /SMART TOOLS$/.test(t) && !titles.has(t), t); // 指定の見出しをそのままタイトルにするので上限は 45
     assert.ok(d.length >= 80 && d.length <= 120, dir + d.length);
     assert.doesNotMatch(t + d, /QUANTERA/i);
     assert.ok(html.includes('<html lang="ja">') && html.includes('<link rel="canonical" href="' + SITE + dir + '">'), dir);
@@ -305,7 +305,7 @@ test('比較ページ（日本語のみ）: タイトル・canonical・hreflang 
     assert.ok(xml.includes('<loc>' + SITE + dir + '</loc>'), dir);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, dir);
     assert.ok(html.includes('data-tool-panel="' + tool + '"') && html.includes('class="promises"') && html.includes('data-file-input'), dir);
-    for (const s of ['1枚30MB・合計200MB・50枚', limit, '2026年12月時点の情報']) assert.ok(html.includes(s), dir + s);
+    for (const s of ['1枚30MB・合計200MB・50枚', 'すべての機能が無料。有料プランはありません', '有料プランがあります', limit, '2026年12月時点の情報']) assert.ok(html.includes(s), dir + s);
     assert.doesNotMatch(html, /<img[^>]+(ilovepdf|tinypng)/i, dir);
     const graph = jsonLd(html)[0]['@graph'];
     assert.equal(graph.find((x) => x['@type'] === 'FAQPage').mainEntity.length, 3, dir);
@@ -314,12 +314,26 @@ test('比較ページ（日本語のみ）: タイトル・canonical・hreflang 
 });
 
 test('3 つの約束: すべてのツールのページに日英で表示し、画像ツールはファイル、他は入力内容について書く', () => {
-  const words = { ja: ['ファイルをサーバーに送信しません', '入力内容を送信しません', '1日の回数制限なし', '登録不要・無料'], en: ['Files never leave your device', 'Your input is never sent', 'No daily limits', 'Free, no sign-up'] };
+  const words = { ja: ['ファイルをサーバーに送信しません', '入力内容を送信しません', '1日の回数制限なし', 'すべての機能が無料・登録不要'], en: ['Files never leave your device', 'Your input is never sent', 'No daily limits', 'All features free, no sign-up'] };
   for (const p of PAGES.filter((x) => x.tool)) {
     const list = (read(p.file).match(/<ul class="promises"[\s\S]*?<\/ul>/) || [''])[0];
     const image = /compress-image|image-to-pdf/.test(p.tool);
-    const [files, input, ...rest] = words[p.lang];
-    assert.deepEqual([...list.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]), [image ? files : input, ...rest], p.file);
+    const [files, input, nolimit, free] = words[p.lang];
+    assert.deepEqual([...list.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]), [free, image ? files : input, nolimit], p.file);
     assert.doesNotMatch(read(p.file), /機内モード|airplane mode/i, p.file);
+  }
+});
+
+test('無料の表示: トップページの 1 行、追加したサイズ別ページの「無料」、「広告なし」とは書かない', () => {
+  assert.ok(read('index.html').includes('data-i18n="hero.free">すべての機能が無料。有料プランはありません</p>'));
+  assert.ok(read('en/index.html').includes('data-i18n="hero.free">Every feature is free. There is no paid plan.</p>'));
+  for (const size of ['1mb', '2mb', '3mb']) {
+    for (const [lang, word] of [['ja', /無料/], ['en', /free/i]]) {
+      const html = read(pageOf(lang, 'compress-image-' + size).file);
+      assert.match(title(html) + meta(html, 'name', 'description'), word, lang + size);
+    }
+  }
+  for (const file of PAGES.map((p) => p.file).concat(ALTERNATIVES.map((a) => a + 'index.html'))) {
+    assert.doesNotMatch(read(file), /広告なし|広告は表示|ad-free|no ads/i, file);
   }
 });

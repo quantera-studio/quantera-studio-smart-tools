@@ -65,7 +65,7 @@ URL・テキスト、または Wi-Fi の接続情報から QRコードを作り�
 - どちらも JPG・PNG・WebP が対象で、処理はすべてブラウザ内です（1 枚 30 MB、合計 200 MB、50 枚まで）。外部ライブラリは使っていません（PDF と ZIP は `js/image-core.js` で作成）。
 - 目標サイズ別のページは `src/site.js` の `VARIANTS` で増やします（タイトル・説明文は `TEXT.*.pages`、見出しと本文は `js/i18n.js` と `src/partials/preset-*.tpl`）。
 - 「代わりに使える」比較ページ（`/alternatives/ilovepdf/`・`/alternatives/tinypng/`）は日本語のみです。`src/site.js` の `ALTERNATIVES` と `src/partials/alt-*.tpl` で作り、hreflang は付けず、サイトマップだけに載せます（トップページからはリンクしません）。相手側の条件は 2026年12月時点の情報なので、定期的に公式サイトで確認してください。
-- ツール画面の「送信しない・回数制限なし・無料」の表示は `src/partials/promises-*.tpl` です。
+- ツール画面の「全機能無料・送信しない・回数制限なし」の表示は `src/partials/promises-*.tpl`、トップページの 1 行は `js/i18n.js` の `hero.free` です。有料プランや制限を追加する場合は、これらの表示と比較ページも直してください。「広告なし」とは書かない方針です。
 - この 2 つのツールは `tool_view`・`tool_use` を送りません（同意した場合のページビューのみ）。
 - 画像ツールのページだけ、CSP の `img-src` に `blob:`（選んだ画像の表示用）を追加しています。
 

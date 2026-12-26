@@ -19,6 +19,7 @@
       'hero.eyebrow': '無料オンライン便利ツール集',
       'hero.title': '毎日の小さな作業を、<br class="br-sp">もっと簡単に。',
       'hero.lead': 'インストール不要・登録不要。ブラウザだけで使えるシンプルなツールを集めました。',
+      'hero.free': 'すべての機能が無料。有料プランはありません',
 
       'nav.tools': 'ツール',
       'nav.percent': '割合計算',
@@ -662,7 +663,7 @@
       'promise.files': 'ファイルをサーバーに送信しません',
       'promise.input': '入力内容を送信しません',
       'promise.nolimit': '1日の回数制限なし',
-      'promise.free': '登録不要・無料',
+      'promise.free': 'すべての機能が無料・登録不要',
       'cmp.target.2000': '2MB 以下',
       'cmp.target.3000': '3MB 以下',
       'preset.1000.title': '画像を 1MB 以下に圧縮',
@@ -722,6 +723,7 @@
       'hero.eyebrow': 'Free online everyday tools',
       'hero.title': 'Make everyday tasks<br class="br-sp"> a little easier.',
       'hero.lead': 'No install, no sign-up. Simple tools that run right in your browser.',
+      'hero.free': 'Every feature is free. There is no paid plan.',
 
       'nav.tools': 'Tools',
       'nav.percent': 'Percentage',
@@ -1365,7 +1367,7 @@
       'promise.files': 'Files never leave your device',
       'promise.input': 'Your input is never sent',
       'promise.nolimit': 'No daily limits',
-      'promise.free': 'Free, no sign-up',
+      'promise.free': 'All features free, no sign-up',
       'cmp.target.2000': '2 MB or less',
       'cmp.target.3000': '3 MB or less',
       'preset.1000.title': 'Compress Images to 1 MB',

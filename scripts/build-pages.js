@@ -427,6 +427,7 @@ function mainContent(lang, toolId) {
       '  <section class="hero" aria-labelledby="hero-title">',
       '    <p class="eyebrow" data-i18n="hero.eyebrow">' + escapeText(t('ja', 'hero.eyebrow')) + '</p>',
       '    <h1 id="hero-title" class="hero-title" data-i18n-html="hero.title">' + t('ja', 'hero.title') + '</h1>',
+      '    <p class="hero-free" data-i18n="hero.free">' + escapeText(t('ja', 'hero.free')) + '</p>',
       '    <p class="hero-lead" data-i18n="hero.lead">' + escapeText(t('ja', 'hero.lead')) + '</p>',
       '  </section>',
       '',

@@ -32,8 +32,8 @@ const VARIANTS = [['100kb', '100'], ['200kb', '200'], ['500kb', '500'], ['1mb', 
  * トップページやツール切り替えからはリンクせず、サイトマップに載せます。表と FAQ は src/partials/alt-*.tpl。
  */
 const ALTERNATIVES = [
-  { id: 'alternatives-ilovepdf', base: 'image-to-pdf', slug: 'alternatives/ilovepdf/', partial: 'alt-ilovepdf', crumb: 'iLovePDFの代わりに', heading: 'iLovePDFの代わりに使える無料の画像→PDF変換' },
-  { id: 'alternatives-tinypng', base: 'compress-image', slug: 'alternatives/tinypng/', partial: 'alt-tinypng', crumb: 'TinyPNGの代わりに', heading: 'TinyPNGの代わりに使える無料の画像圧縮' }
+  { id: 'alternatives-ilovepdf', base: 'image-to-pdf', slug: 'alternatives/ilovepdf/', partial: 'alt-ilovepdf', crumb: 'iLovePDFの代わりに', heading: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換' },
+  { id: 'alternatives-tinypng', base: 'compress-image', slug: 'alternatives/tinypng/', partial: 'alt-tinypng', crumb: 'TinyPNGの代わりに', heading: 'TinyPNGの代わりに使える、全機能無料の画像圧縮' }
 ];
 
 /** 言語ごとの URL の先頭（日本語はルート、英語は /en/） */
@@ -108,12 +108,12 @@ const TEXT = {
         description: 'JPG・PNG・WebPの画像を3MB以下に圧縮する無料ツールです。スマートフォンで撮った大きな写真を、メールに添付したりフォームから送ったりするときに使えます。画像はブラウザ内だけで処理し、送信されません。'
       },
       'alternatives-ilovepdf': {
-        title: 'iLovePDFの代わりに使える無料の画像→PDF変換｜SMART TOOLS',
-        description: 'iLovePDFの代わりに使える、無料の画像→PDF変換です。JPG・PNG・WebPをブラウザ内で1つのPDFにまとめ、画像はサーバーに送りません。登録不要・1日の回数制限なしで、このページですぐに使えます。'
+        title: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換｜SMART TOOLS',
+        description: 'iLovePDFの代わりに使える、全機能無料の画像→PDF変換です。JPG・PNG・WebPをブラウザ内で1つのPDFにまとめ、画像はサーバーに送りません。登録不要・1日の回数制限なしで、このページですぐに使えます。'
       },
       'alternatives-tinypng': {
-        title: 'TinyPNGの代わりに使える無料の画像圧縮｜SMART TOOLS',
-        description: 'TinyPNGの代わりに使える、無料の画像圧縮です。JPG・PNG・WebPをブラウザ内で圧縮し、画像はサーバーに送りません。登録不要・1日の回数制限なしで、1枚30MB・50枚まで、このページですぐに使えます。'
+        title: 'TinyPNGの代わりに使える、全機能無料の画像圧縮｜SMART TOOLS',
+        description: 'TinyPNGの代わりに使える、全機能無料の画像圧縮です。JPG・PNG・WebPをブラウザ内で圧縮し、画像はサーバーに送りません。登録不要・1日の回数制限なしで、1枚30MB・50枚まで、このページですぐに使えます。'
       }
     }
   },

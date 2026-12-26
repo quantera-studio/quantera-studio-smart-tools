@@ -231,6 +231,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   margin: 16px auto 0;
   color: var(--text-muted);
 }
+.hero-free { margin: 14px auto 0; font-weight: 700; color: #34d399; }
 .br-sp { display: none; }
 
 /* ---------- ガラスパネル ---------- */
