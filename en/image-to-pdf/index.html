@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<!-- このファイルは scripts/build-pages.js で生成しています。直接編集せず、src/ を変更して再生成してください。 -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- セキュリティ: 同じサイトのファイルと、Cookie に同意した場合の Google アナリティクス以外は読み込み・通信を禁止（フォーム送信も禁止） -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' blob: https://*.google-analytics.com https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Image to PDF Converter (JPG, PNG, WebP) | SMART TOOLS</title>
+  <meta name="description" content="Free image to PDF converter for JPG, PNG and WebP. Reorder pages, pick A4, Letter or image size, and set margins. Images never leave your browser.">
+  <meta name="keywords" content="image to pdf,jpg to pdf,png to pdf,combine images into pdf">
+  <meta name="theme-color" content="#070b1f">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://tools.quanteraonline.com/en/image-to-pdf/">
+  <link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/image-to-pdf/">
+  <link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/image-to-pdf/">
+  <link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/image-to-pdf/">
+
+  <!-- OGP / SNS 共有 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SMART TOOLS">
+  <meta property="og:url" content="https://tools.quanteraonline.com/en/image-to-pdf/">
+  <meta property="og:title" content="Image to PDF Converter (JPG, PNG, WebP) | SMART TOOLS">
+  <meta property="og:description" content="Free image to PDF converter for JPG, PNG and WebP. Reorder pages, pick A4, Letter or image size, and set margins. Images never leave your browser.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- 構造化データ（検索エンジン向け） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Image to PDF Converter",
+        "url": "https://tools.quanteraonline.com/en/image-to-pdf/",
+        "description": "Free image to PDF converter for JPG, PNG and WebP. Reorder pages, pick A4, Letter or image size, and set margins. Images never leave your browser.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "SMART TOOLS",
+          "url": "https://tools.quanteraonline.com/en/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tools.quanteraonline.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Image to PDF Converter",
+            "item": "https://tools.quanteraonline.com/en/image-to-pdf/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow--cyan"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="SMART TOOLS">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#22d3ee"/>
+              <stop offset=".5" stop-color="#3b82f6"/>
+              <stop offset="1" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="url(#brandGrad)" stroke-width="2.5"/>
+          <path d="M11 21 L21 11" stroke="url(#brandGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="11.5" cy="11.5" r="2.6" fill="#22d3ee"/>
+          <circle cx="20.5" cy="20.5" r="2.6" fill="#a855f7"/>
+        </svg>
+        <span class="brand-name">SMART <span class="brand-accent">TOOLS</span></span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="nav.lang">
+        <a class="lang-btn" href="/image-to-pdf/" lang="ja" hreflang="ja" data-lang-link="ja">日本語</a>
+        <a class="lang-btn" href="/en/image-to-pdf/" aria-current="page" lang="en">EN</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cookie の同意（アクセス解析）。同意するまで Google アナリティクスは読み込みません（js/consent.js） -->
+  <section id="consent-banner" class="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+    <div class="container">
+      <div class="consent-inner">
+        <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
+        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-status">
+          <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
+          <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
+        </p>
+        <div class="consent-actions">
+          <button type="button" class="btn consent-btn" data-consent-accept data-i18n="consent.accept">Accept</button>
+          <button type="button" class="btn consent-btn" data-consent-reject data-i18n="consent.reject">Decline</button>
+          <a class="consent-link" href="/privacy-en.html" data-privacy-link data-i18n="consent.policy">Privacy policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main" class="container" tabindex="-1" data-tool-page="image-to-pdf">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/en/">Home</a></li>
+        <li><span aria-current="page">Image to PDF</span></li>
+      </ol>
+    </nav>
+
+    <!-- ツール切り替え（各ツールのページへ移動） -->
+    <nav class="tool-nav" aria-label="Tools" data-i18n-aria="nav.tools">
+      <a class="tool-link" href="/en/percent/" data-tool-link="percent">
+        <span class="tool-link-icon" aria-hidden="true">%</span>
+        <span data-i18n="nav.percent">Percentage</span>
+      </a>
+      <a class="tool-link" href="/en/text-counter/" data-tool-link="text-counter">
+        <span class="tool-link-icon tool-link-icon--text" aria-hidden="true">Aa</span>
+        <span data-i18n="nav.text">Character Counter</span>
+      </a>
+      <a class="tool-link" href="/en/days/" data-tool-link="days">
+        <span class="tool-link-icon tool-link-icon--days" aria-hidden="true">31</span>
+        <span data-i18n="nav.days">Days</span>
+      </a>
+      <a class="tool-link" href="/en/loan/" data-tool-link="loan">
+        <span class="tool-link-icon" aria-hidden="true">$</span>
+        <span data-i18n="nav.loan">Loan</span>
+      </a>
+      <a class="tool-link" href="/en/qr-code/" data-tool-link="qr-code">
+        <span class="tool-link-icon tool-link-icon--qr" aria-hidden="true">QR</span>
+        <span data-i18n="nav.qr">QR Code</span>
+      </a>
+      <a class="tool-link" href="/en/image-to-pdf/" data-tool-link="image-to-pdf" aria-current="page">
+        <span class="tool-link-icon tool-link-icon--pdf" aria-hidden="true">PDF</span>
+        <span data-i18n="nav.pdf">Image to PDF</span>
+      </a>
+      <a class="tool-link" href="/en/compress-image/" data-tool-link="compress-image">
+        <span class="tool-link-icon tool-link-icon--compress" aria-hidden="true">KB</span>
+        <span data-i18n="nav.compress">Compress</span>
+      </a>
+    </nav>
+
+    <section class="panel tool" id="tool-image-to-pdf" data-tool-panel="image-to-pdf" aria-labelledby="pdf-title">
+      <div class="tool-head">
+        <div class="tool-icon tool-icon--pdf" aria-hidden="true">PDF</div>
+        <div>
+          <h1 id="pdf-title" class="tool-title" data-i18n="pdf.title">Image to PDF Converter</h1>
+          <p class="tool-desc" data-i18n="pdf.desc">Arrange JPG, PNG and WebP images and combine them into one PDF.</p>
+        </div>
+      </div>
+      <div class="drop" data-drop>
+        <p class="drop-title" data-i18n="img.drop">Drag and drop images here</p>
+        <label class="btn btn-primary file-btn">
+          <span data-i18n="img.choose">Choose images</span>
+          <input type="file" class="file-input" data-file-input multiple accept="image/jpeg,image/png,image/webp">
+        </label>
+        <p class="hint" data-i18n="img.formats">JPG, PNG or WebP (up to 30 MB each, 200 MB in total, 50 images)</p>
+        <p class="hint" data-i18n="img.local">Your images are processed on your device and are never uploaded.</p>
+      </div>
+      <ul class="file-errors" role="alert" data-file-errors hidden></ul>
+      <div data-panel hidden>
+        <h2 class="form-heading" data-i18n="pdf.order">Page order</h2>
+        <p class="form-help" data-i18n="pdf.orderHelp">Reorder with the arrow buttons or by dragging.</p>
+        <p class="files-summary" data-summary></p>
+        <ul class="thumbs" data-list></ul>
+        <div class="fields fields--3">
+          <div class="field">
+            <label for="pdf-size" data-i18n="pdf.size">Page size</label>
+            <div class="input-wrap"><select id="pdf-size" class="select">
+              <option value="a4" selected data-i18n="pdf.size.a4">A4</option>
+              <option value="letter" data-i18n="pdf.size.letter">Letter</option>
+              <option value="fit" data-i18n="pdf.size.fit">Fit to image</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="pdf-orientation" data-i18n="pdf.orientation">Orientation</label>
+            <div class="input-wrap"><select id="pdf-orientation" class="select">
+              <option value="portrait" selected data-i18n="pdf.portrait">Portrait</option>
+              <option value="landscape" data-i18n="pdf.landscape">Landscape</option>
+              <option value="auto" data-i18n="pdf.auto">Match each image</option>
+            </select></div>
+          </div>
+          <div class="field">
+            <label for="pdf-margin" data-i18n="pdf.margin">Margin</label>
+            <div class="input-wrap"><select id="pdf-margin" class="select">
+              <option value="none" data-i18n="pdf.margin.none">None</option>
+              <option value="small" selected data-i18n="pdf.margin.small">Small (about 6 mm)</option>
+              <option value="normal" data-i18n="pdf.margin.normal">Medium (about 13 mm)</option>
+              <option value="large" data-i18n="pdf.margin.large">Large (about 25 mm)</option>
+            </select></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" data-create data-i18n="pdf.create">Create and save PDF</button>
+          <button type="button" class="btn btn-ghost" data-clear data-i18n="img.clear">Remove all</button>
+        </div>
+      </div>
+      <p class="text-status" role="status" aria-live="polite" data-status></p>
+    </section>
+
+    <section class="info-grid">
+      <div class="panel info" data-tool-info="pdf">
+        <h2 class="info-title" data-i18n="about.title">Quick tips</h2>
+        <ul class="info-list">
+          <li data-i18n-html="about.pdf.1"><strong>JPG quality is kept:</strong> JPG files go into the PDF without recompression. Location and other camera data are removed.</li>
+          <li data-i18n-html="about.pdf.2"><strong>Transparency:</strong> transparent areas of PNG and WebP images become white.</li>
+          <li data-i18n-html="about.pdf.3"><strong>Large images:</strong> PNG and WebP images over about 16 megapixels are scaled down.</li>
+        </ul>
+      </div>
+      <div class="panel info info--privacy">
+        <h2 class="info-title">
+          <svg class="info-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="imgPrivacy.title">Your images are not uploaded</span>
+        </h2>
+        <p data-i18n="imgPrivacy.body">Everything from opening to saving happens in your browser. Your images are not sent to any server or kept in browser storage.</p>
+        <p class="info-note" data-i18n="imgPrivacy.analytics">Only if you accept cookies, Google Analytics measures things such as page views. Images and file names are never sent.</p>
+        <p class="info-note"><a href="/privacy-en.html" data-privacy-link data-i18n="privacy.link">Privacy policy</a></p>
+      </div>
+    </section>
+    <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->
+    <div class="guide">
+      <section class="panel guide-section" id="guide-pdf" aria-labelledby="guide-pdf-title">
+        <h2 class="guide-title" id="guide-pdf-title" data-i18n="guide.pdf.0">How to combine images into a PDF</h2>
+        <p class="guide-lead" data-i18n="guide.pdf.1">Turn phone photos and screenshots into a single PDF. Conversion happens in your browser, so photos of documents are never uploaded.</p>
+        <h3 class="guide-heading" data-i18n="guide.pdf.2">How to use</h3>
+        <ol class="guide-steps">
+          <li data-i18n="guide.pdf.3.0">Press “Choose images” or drag images onto the drop area.</li>
+          <li data-i18n="guide.pdf.3.1">Set the page order with the arrow buttons or by dragging.</li>
+          <li data-i18n="guide.pdf.3.2">Choose the page size, orientation and margin.</li>
+          <li data-i18n="guide.pdf.3.3">Press “Create and save PDF”.</li>
+        </ol>
+        <h3 class="guide-heading" data-i18n="guide.pdf.4">Examples</h3>
+        <dl class="guide-examples">
+          <div class="guide-example">
+            <dt data-i18n="guide.pdf.5.0.q">Submit several receipts at once</dt>
+            <dd data-i18n="guide.pdf.5.0.a">Put the photos in order and create the PDF on A4 in portrait.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.pdf.5.1.q">Mix portrait and landscape photos</dt>
+            <dd data-i18n="guide.pdf.5.1.a">Choose “Match each image” and wide photos get landscape pages.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.pdf.5.2.q">Make a PDF with no white borders</dt>
+            <dd data-i18n="guide.pdf.5.2.a">Choose “Fit to image” for the page size and “None” for the margin.</dd>
+          </div>
+          <div class="guide-example">
+            <dt data-i18n="guide.pdf.5.3.q">Prepare a document for North America</dt>
+            <dd data-i18n="guide.pdf.5.3.a">Choose “Letter” as the page size.</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="guide.pdf.6">FAQ</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="guide.pdf.7.0.q">Are my images uploaded?</dt>
+            <dd data-i18n="guide.pdf.7.0.a">No. The whole PDF is created inside your browser.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.pdf.7.1.q">Does the quality drop?</dt>
+            <dd data-i18n="guide.pdf.7.1.a">JPG files are embedded without recompression, PNG is stored losslessly, and WebP is converted to high-quality JPG. Very large PNG and WebP images are scaled down.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.pdf.7.2.q">Can I use HEIC photos from an iPhone?</dt>
+            <dd data-i18n="guide.pdf.7.2.a">Not as HEIC. Your device may convert them to JPG when you pick them; if it does not, convert them to JPG first.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.pdf.7.3.q">How many images can I combine?</dt>
+            <dd data-i18n="guide.pdf.7.3.a">Up to 50 images and 200 MB in total. On devices with little memory, split them into smaller batches.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="guide.pdf.7.4.q">Where is the PDF saved?</dt>
+            <dd data-i18n="guide.pdf.7.4.a">It is saved as images.pdf in your downloads. On iPhone and iPad, look in the Files app.</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">SMART <span class="brand-accent">TOOLS</span></p>
+      <p data-i18n="footer.tagline">Making everyday tasks a little easier</p>
+      <div class="footer-report">
+        <p class="footer-report-contact"><span data-i18n="footer.report">Report a problem</span> <a href="mailto:support@quanteraonline.com">support@quanteraonline.com</a></p>
+        <p data-i18n="footer.reportNote">Tell us the page and what happened. No name needed. Please leave out passwords and other personal information.</p>
+      </div>
+      <p class="footer-links">
+        <a href="/privacy-en.html" data-privacy-link data-i18n="footer.privacy">Privacy policy</a>
+        <button type="button" class="footer-link-btn" data-consent-open hidden data-i18n="footer.cookie">Cookie settings</button>
+      </p>
+      <p class="footer-copy"><small data-i18n="footer.copy">© 2026 SMART TOOLS</small></p>
+    </div>
+  </footer>
+
+  <noscript><p class="noscript">Please enable JavaScript to use this tool.</p></noscript>
+
+  <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
+  <script src="/js/consent.js" defer></script>
+  <script src="/js/analytics.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/image-core.js" defer></script>
+  <script src="/js/image-files.js" defer></script>
+  <script src="/js/image-to-pdf.js" defer></script>
+  <script src="/js/lang-links.js" defer></script>
+  <script src="/js/tools-nav.js" defer></script>
+</body>
+</html>

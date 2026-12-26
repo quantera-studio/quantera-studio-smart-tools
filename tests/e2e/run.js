@@ -14,7 +14,7 @@ const { spawn } = require('node:child_process');
 
 const LIVE_URL = 'https://tools.quanteraonline.com/'; // 独自ドメイン（CNAME）。github.io の URL はここへ転送される
 const ROOT = path.join(__dirname, '..', '..');
-const SUITES = ['percent.e2e.js', 'text.e2e.js', 'days.e2e.js', 'qa.e2e.js', 'seo.e2e.js', 'content.e2e.js', 'analytics.e2e.js', 'loan.e2e.js', 'qr.e2e.js'];
+const SUITES = ['percent.e2e.js', 'text.e2e.js', 'days.e2e.js', 'qa.e2e.js', 'seo.e2e.js', 'content.e2e.js', 'analytics.e2e.js', 'loan.e2e.js', 'qr.e2e.js', 'image.e2e.js'];
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.xml': 'application/xml' };
 
 function startServer(port) {

@@ -1,5 +1,5 @@
 /**
- * SEO のテスト（12 ページ・sitemap.xml・robots.txt）
+ * SEO のテスト（22 ページ・sitemap.xml・robots.txt）
  * 実行: node --test tests/seo.test.js
  * （XML スキーマでの厳密な検証やブラウザでの表示は tests/e2e/seo.e2e.js で行います）
  *
@@ -17,7 +17,8 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const domain = read('CNAME').trim();          // 独自ドメイン（GitHub Pages の CNAME）
 const SITE = 'https://' + domain + '/';
 
-const TOOLS = ['percent', 'text-counter', 'days', 'loan', 'qr-code'];
+const TOOLS = ['percent', 'text-counter', 'days', 'loan', 'qr-code', 'image-to-pdf', 'compress-image',
+  'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb']; // 後ろの 3 つは画像圧縮の目標サイズ別ページ
 const PAGES = [];
 for (const lang of ['ja', 'en']) {
   for (const tool of [null].concat(TOOLS)) {
@@ -45,8 +46,8 @@ test('生成したページ・sitemap.xml は最新（node scripts/build-pages.j
   assert.match(out, /up to date/);
 });
 
-test('12 ページすべてが存在し、言語（html lang）が URL と一致', () => {
-  assert.equal(PAGES.length, 12);
+test('22 ページすべてが存在し、言語（html lang）が URL と一致', () => {
+  assert.equal(PAGES.length, 22);
   for (const p of PAGES) {
     const html = read(p.file);
     assert.match(html, new RegExp('<html lang="' + p.lang + '">'), p.file);
@@ -73,15 +74,21 @@ test('title / description: ページごとに固有で、ブランド名「QUANT
     }
     if (p.tool) assert.match(t, /SMART TOOLS$/, p.file + ': ツールのページはサイト名で終わる');
   }
-  assert.equal(titles.size, 12, 'title が重複していない');
-  assert.equal(descs.size, 12, 'description が重複していない');
+  assert.equal(titles.size, 22, 'title が重複していない');
+  assert.equal(descs.size, 22, 'description が重複していない');
   // トップページのタイトル（5 つのツールを表す）
-  assert.equal(title(read('index.html')), '無料オンラインツール｜パーセント・文字数・日付・ローン計算・QRコード');
-  assert.equal(unesc(title(read('en/index.html'))), 'Free Online Calculators, Counters & QR Code Generator');
+  assert.equal(title(read('index.html')), '無料オンラインツール｜画像圧縮・PDF変換・計算・文字数・QRコード');
+  assert.equal(unesc(title(read('en/index.html'))), 'Free Online Tools: Image Compressor, Image to PDF & Calculators');
 });
 
 test('ツールのページの title にツールの主なキーワードが入っている', () => {
   const kw = {
+    'ja image-to-pdf': ['PDF', 'JPG', 'PNG'],
+    'ja compress-image': ['画像圧縮'],
+    'ja compress-image-100kb': ['100KB', '圧縮'],
+    'en image-to-pdf': ['Image to PDF'],
+    'en compress-image': ['Image Compressor'],
+    'en compress-image-500kb': ['Compress Image to 500KB'],
     'ja percent': ['パーセント計算', '割合', '割引', '増減率'],
     'ja text-counter': ['文字数カウント', '単語数'],
     'ja days': ['日付計算', '日数計算', '営業日'],
@@ -197,14 +204,14 @@ test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
   assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
 });
 
-test('sitemap.xml: 12 ページ + プライバシーポリシー日英の 14 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
+test('sitemap.xml: 22 ページ + プライバシーポリシー日英の 24 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   const expected = [];
   for (const tool of [null].concat(TOOLS)) for (const lang of ['ja', 'en']) expected.push(pageOf(lang, tool).url);
   expected.push(SITE + 'privacy.html', SITE + 'privacy-en.html');
   assert.deepEqual(locs, expected);
-  assert.equal((xml.match(/<url>/g) || []).length, 14);
+  assert.equal((xml.match(/<url>/g) || []).length, 24);
   assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
   for (const block of xml.split('<url>').slice(1)) {
     const loc = block.match(/<loc>([^<]*)<\/loc>/)[1];

@@ -73,6 +73,66 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/qr-code/"/>
   </url>
   <url>
+    <loc>https://tools.quanteraonline.com/image-to-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/image-to-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/image-to-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/image-to-pdf/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/image-to-pdf/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/image-to-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/image-to-pdf/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/image-to-pdf/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/compress-image/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/compress-image/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/compress-image-100kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-100kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-100kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-100kb/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/compress-image-100kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-100kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-100kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-100kb/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/compress-image-200kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-200kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-200kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-200kb/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/compress-image-200kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-200kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-200kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-200kb/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/compress-image-500kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-500kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-500kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-500kb/"/>
+  </url>
+  <url>
+    <loc>https://tools.quanteraonline.com/en/compress-image-500kb/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://tools.quanteraonline.com/compress-image-500kb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tools.quanteraonline.com/en/compress-image-500kb/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tools.quanteraonline.com/compress-image-500kb/"/>
+  </url>
+  <url>
     <loc>https://tools.quanteraonline.com/privacy.html</loc>
   </url>
   <url>

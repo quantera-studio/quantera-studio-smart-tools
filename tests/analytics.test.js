@@ -13,14 +13,19 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SITE_PAGES = ['index.html', 'percent/index.html', 'text-counter/index.html', 'days/index.html', 'loan/index.html', 'qr-code/index.html',
-  'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html', 'en/loan/index.html', 'en/qr-code/index.html'];
+  'en/index.html', 'en/percent/index.html', 'en/text-counter/index.html', 'en/days/index.html', 'en/loan/index.html', 'en/qr-code/index.html']
+  .concat(...['', 'en/'].map((l) => ['image-to-pdf', 'compress-image', 'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb'].map((t) => l + t + '/index.html')));
+const isImagePage = (p) => /(^|\/)(image-to-pdf|compress-image(-\d+kb)?)\//.test(p);
 const PAGES = SITE_PAGES.concat(['privacy.html', 'privacy-en.html']);
 const deferred = (html) => [...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map((m) => m[1].replace(/^\//, ''));
 const csp = (html) => (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
 
-test('CSP は全ページ同じで、外部は Google アナリティクスだけ', () => {
-  const list = PAGES.map((p) => csp(read(p)));
+test('CSP は全ページ同じ（画像ツールは img-src に blob: だけを追加）で、外部は Google アナリティクスだけ', () => {
+  const list = PAGES.filter((p) => !isImagePage(p)).map((p) => csp(read(p)));
   list.forEach((c) => assert.strictEqual(c, list[0]));
+  const images = PAGES.filter(isImagePage);
+  assert.strictEqual(images.length, 10);
+  images.forEach((p) => assert.strictEqual(csp(read(p)), list[0].replace("img-src 'self'", "img-src 'self' blob:"), p));
   const d = Object.fromEntries(list[0].split(';').map((x) => x.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
   assert.deepStrictEqual(d['default-src'], ["'none'"]);
   assert.deepStrictEqual(d['script-src'], ["'self'", 'https://www.googletagmanager.com']);
@@ -68,12 +73,14 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
     'text-counter': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/text-count.js', 'js/text-counter.js', 'js/lang-links.js', 'js/tools-nav.js'],
     days: ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/holidays-jp.js', 'js/date-calc.js', 'js/date-counter.js', 'js/lang-links.js', 'js/tools-nav.js'],
     loan: ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/loan-calc.js', 'js/loan.js', 'js/lang-links.js', 'js/tools-nav.js'],
-    'qr-code': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/vendor/qrcode-generator.js', 'js/qr-content.js', 'js/qr-code.js', 'js/lang-links.js', 'js/tools-nav.js']
+    'qr-code': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/vendor/qrcode-generator.js', 'js/qr-content.js', 'js/qr-code.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    'image-to-pdf': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/image-core.js', 'js/image-files.js', 'js/image-to-pdf.js', 'js/lang-links.js', 'js/tools-nav.js'],
+    'compress-image': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/image-core.js', 'js/image-files.js', 'js/compress-image.js', 'js/lang-links.js', 'js/tools-nav.js']
   };
   SITE_PAGES.forEach((p) => {
     const html = read(p);
-    const m = p.match(/^(?:en\/)?(?:([a-z-]+)\/)?index\.html$/);
-    const kind = m[1] || 'hub';
+    const m = p.match(/^(?:en\/)?(?:([a-z0-9-]+)\/)?index\.html$/);
+    const kind = (m[1] || 'hub').replace(/-\d+kb$/, ''); // 目標サイズ別ページは画像圧縮と同じ構成
     assert.deepStrictEqual(deferred(html), expected[kind], p);
     if (kind === 'hub') assert.doesNotMatch(html, /data-tool-page=/, p);
     else assert.match(html, new RegExp('<main [^>]*data-tool-page="' + kind + '"'), p);
@@ -90,6 +97,14 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
   // 旧 URL から移動中のページでは計測を始めない
   assert.match(read('js/analytics.js'), /if \(window\.SmartRedirecting\) return;/);
   assert.match(read('js/legacy-redirect.js'), /window\.SmartRedirecting = true;[\s\S]*location\.replace\(/);
+});
+
+test('画像ツール：通信・保存の処理が無く、アクセス解析へ画像の情報を渡さない', () => {
+  ['js/image-core.js', 'js/image-files.js', 'js/image-to-pdf.js', 'js/compress-image.js'].forEach((f) => {
+    const js = read(f);
+    assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|console\./, f);
+    assert.doesNotMatch(js, /smart:tool/, f);
+  });
 });
 
 test('各画面からの通知に入力値・結果を含めない', () => {

@@ -15,8 +15,16 @@ const TOOLS = [
   { id: 'text-counter', slug: 'text-counter/', icon: 'Aa', iconClass: 'tool-link-icon--text', nav: 'nav.text', desc: 'text.desc' },
   { id: 'days', slug: 'days/', icon: '31', iconClass: 'tool-link-icon--days', nav: 'nav.days', desc: 'days.desc' },
   { id: 'loan', slug: 'loan/', icon: { ja: '¥', en: '$' }, iconClass: '', nav: 'nav.loan', desc: 'loan.desc' },
-  { id: 'qr-code', slug: 'qr-code/', icon: 'QR', iconClass: 'tool-link-icon--qr', nav: 'nav.qr', desc: 'qr.desc' }
+  { id: 'qr-code', slug: 'qr-code/', icon: 'QR', iconClass: 'tool-link-icon--qr', nav: 'nav.qr', desc: 'qr.desc' },
+  { id: 'image-to-pdf', slug: 'image-to-pdf/', icon: 'PDF', iconClass: 'tool-link-icon--pdf', nav: 'nav.pdf', desc: 'pdf.desc' },
+  { id: 'compress-image', slug: 'compress-image/', icon: 'KB', iconClass: 'tool-link-icon--compress', nav: 'nav.compress', desc: 'cmp.desc' }
 ];
+
+/**
+ * 同じツールを初期値だけ変えて表示するページ（目標サイズ別の画像圧縮）。
+ * ツールの一覧・切り替えには出さず、ツール画面の中のリンクとサイトマップから移動します。
+ */
+const VARIANTS = ['100', '200', '500'].map((kb) => ({ id: 'compress-image-' + kb + 'kb', base: 'compress-image', slug: 'compress-image-' + kb + 'kb/', preset: kb }));
 
 /** 言語ごとの URL の先頭（日本語はルート、英語は /en/） */
 const LANG_BASE = { ja: '/', en: '/en/' };
@@ -33,8 +41,8 @@ const TEXT = {
     noscriptTool: 'このツールを使うには JavaScript を有効にしてください。',
     pages: {
       hub: {
-        title: '無料オンラインツール｜パーセント・文字数・日付・ローン計算・QRコード',
-        description: 'パーセント計算、文字数カウント、日付計算（日数・営業日）、ローン計算（返済予定表つき）、QRコード作成が無料で使えるオンラインツール集です。登録不要で、入力した内容はブラウザ内だけで処理します。'
+        title: '無料オンラインツール｜画像圧縮・PDF変換・計算・文字数・QRコード',
+        description: '画像圧縮、画像のPDF変換、パーセント計算、文字数カウント、日付計算、ローン計算、QRコード作成が無料で使えるオンラインツール集です。登録不要で、入力した内容や画像はブラウザ内だけで処理します。'
       },
       percent: {
         title: 'パーセント計算（割合・割引・増減率）｜SMART TOOLS',
@@ -55,6 +63,26 @@ const TEXT = {
       'qr-code': {
         title: 'QRコード作成（URL・テキスト・Wi-Fi）｜SMART TOOLS',
         description: 'URL・テキスト・Wi-Fiの接続情報から、QRコードを無料で作成できるツールです。色とサイズを変えて、PNG・SVG形式で保存できます。有効期限はありません。登録不要で、入力した内容やパスワードは保存・送信されません。'
+      },
+      'image-to-pdf': {
+        title: '画像→PDF変換（JPG・PNG・WebP対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を、並べ替えて1つのPDFにまとめられる無料ツールです。A4・レター・画像サイズ、向きと余白を選べます。登録不要で、画像はブラウザ内だけで処理し、サーバーには送信されません。'
+      },
+      'compress-image': {
+        title: '画像圧縮（JPG・PNG・WebP）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を、画質や目標サイズを指定して軽くできる無料の画像圧縮ツールです。圧縮前後を比べて、ZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-100kb': {
+        title: '画像を100KB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を100KB以下に自動で圧縮できる無料ツールです。圧縮前後の見た目を比べて、1枚ずつまたはZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-200kb': {
+        title: '画像を200KB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を200KB以下に自動で圧縮できる無料ツールです。圧縮前後の見た目を比べて、1枚ずつまたはZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。'
+      },
+      'compress-image-500kb': {
+        title: '画像を500KB以下に圧縮（JPG・PNG対応）｜SMART TOOLS',
+        description: 'JPG・PNG・WebPの画像を500KB以下に自動で圧縮できる無料ツールです。圧縮前後の見た目を比べて、1枚ずつまたはZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。'
       }
     }
   },
@@ -69,8 +97,8 @@ const TEXT = {
     noscriptTool: 'Please enable JavaScript to use this tool.',
     pages: {
       hub: {
-        title: 'Free Online Calculators, Counters & QR Code Generator',
-        description: 'Free online tools: percentage, date and loan calculators, a character and word counter, and a QR code generator. No sign-up; your input stays in your browser.'
+        title: 'Free Online Tools: Image Compressor, Image to PDF & Calculators',
+        description: 'Free online tools: image compressor, image to PDF, calculators, character counter and QR code generator. No sign-up; your files stay in your browser.'
       },
       percent: {
         title: 'Percentage Calculator (Discount & Percent Change) | SMART TOOLS',
@@ -91,9 +119,29 @@ const TEXT = {
       'qr-code': {
         title: 'QR Code Generator (URL, Text & Wi-Fi) | SMART TOOLS',
         description: 'Free QR code generator for URLs, text and Wi-Fi. Change colors and size, then save as PNG or SVG. Codes never expire, and nothing you enter is stored or sent.'
+      },
+      'image-to-pdf': {
+        title: 'Image to PDF Converter (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free image to PDF converter for JPG, PNG and WebP. Reorder pages, pick A4, Letter or image size, and set margins. Images never leave your browser.'
+      },
+      'compress-image': {
+        title: 'Image Compressor (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free image compressor for JPG, PNG and WebP. Set quality or a target size, compare before and after, and save as ZIP. Images never leave your browser.'
+      },
+      'compress-image-100kb': {
+        title: 'Compress Image to 100KB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to compress JPG, PNG and WebP images to 100 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.'
+      },
+      'compress-image-200kb': {
+        title: 'Compress Image to 200KB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to compress JPG, PNG and WebP images to 200 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.'
+      },
+      'compress-image-500kb': {
+        title: 'Compress Image to 500KB (JPG, PNG, WebP) | SMART TOOLS',
+        description: 'Free tool to compress JPG, PNG and WebP images to 500 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.'
       }
     }
   }
 };
 
-module.exports = { ORIGIN, TOOLS, LANG_BASE, TEXT };
+module.exports = { ORIGIN, TOOLS, VARIANTS, LANG_BASE, TEXT };
