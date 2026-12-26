@@ -26,7 +26,11 @@
   <meta property="og:description" content="JPG・PNG・WebPの画像を、画質や目標サイズを指定して軽くできる無料の画像圧縮ツールです。圧縮前後を比べて、ZIPでまとめて保存できます。登録不要で、画像はブラウザ内だけで処理し、送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,51 @@
             "position": 2,
             "name": "画像圧縮",
             "item": "https://tools.quanteraonline.com/compress-image/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "画像はサーバーに送られますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "送られません。圧縮はすべてお使いのブラウザの中で行います。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "PNG はどうなりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "「自動」では WebP に変換します。WebP を作れないブラウザでは、透明な部分がなければ JPG にし、透明な部分があれば PNG のまま縦横を縮めて調整します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "目標サイズに届かないことはありますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ごく小さい目標では届かないことがあります。その場合は、できるだけ小さくした結果を表示して知らせます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "圧縮すると元の画像は変わりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "変わりません。圧縮した画像は、名前の末尾に -min を付けた別のファイルとして保存します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "縦横の大きさは変わりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "目標サイズに画質の調整だけで届かないときと、約 1,600 万画素を超える画像のときは縮小します。一覧に大きさを表示します。"
+            }
           }
         ]
       }

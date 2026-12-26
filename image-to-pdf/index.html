@@ -26,7 +26,11 @@
   <meta property="og:description" content="JPG・PNG・WebPの画像を、並べ替えて1つのPDFにまとめられる無料ツールです。A4・レター・画像サイズ、向きと余白を選べます。登録不要で、画像はブラウザ内だけで処理し、サーバーには送信されません。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-ja.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS：無料で使えるオンラインツール集">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,51 @@
             "position": 2,
             "name": "画像→PDF 変換",
             "item": "https://tools.quanteraonline.com/image-to-pdf/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "画像はサーバーに送られますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "送られません。PDF の作成はすべてお使いのブラウザの中で行います。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "PDF にすると画質は落ちますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "JPG は圧縮し直さずに入れます。PNG は画質を落とさずに入れ、WebP は高画質の JPG に変換します。大きな PNG と WebP は縮小します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "iPhone の HEIC 写真は使えますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "HEIC のままでは使えません。写真を選ぶときに自動で JPG に変換される場合があります。できないときは、先に JPG に変換してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "何枚までまとめられますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "一度に 50 枚、合計 200 MB までです。端末のメモリが少ないときは、枚数を分けてください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "作った PDF はどこに保存されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "端末のダウンロード先に images.pdf という名前で保存されます。iPhone と iPad では「ファイル」アプリで確認できます。"
+            }
           }
         ]
       }

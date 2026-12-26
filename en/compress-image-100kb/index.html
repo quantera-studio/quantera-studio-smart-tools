@@ -26,7 +26,11 @@
   <meta property="og:description" content="Free tool to compress JPG, PNG and WebP images to 100 KB or less. Compare before and after, save one or all as ZIP. Images never leave your browser.">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ja_JP">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tools.quanteraonline.com/assets/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SMART TOOLS: free online tools">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/style.css">
@@ -70,6 +74,35 @@
             "position": 2,
             "name": "Compress Images to 100 KB",
             "item": "https://tools.quanteraonline.com/en/compress-image-100kb/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How much quality is lost at 100 KB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on the picture and its original size. The image may also be resized, so check the result with “Compare” before saving."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many bytes is 100 KB here?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "100,000 bytes. The result also fits sites that allow 102,400 bytes (100 KiB)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can PNG screenshots be brought under 100 KB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. “Automatic” may change the format to make the file smaller. Check that the text is still easy to read."
+            }
           }
         ]
       }
@@ -281,14 +314,29 @@
     <div class="guide">
       <section class="panel guide-section" id="preset-100" aria-labelledby="preset-100-title">
         <h2 class="guide-title" id="preset-100-title" data-i18n="preset.100.head">Tips for compressing to 100 KB</h2>
-        <dl class="faq">
-          <div class="faq-item">
+        <dl class="guide-examples">
+          <div class="guide-example">
             <dt data-i18n="preset.100.0.q">For tight limits such as ID photos</dt>
             <dd data-i18n="preset.100.0.a">100 KB is a tight limit, so large photos are also resized automatically. If the image contains text, check it with “Show at original size”.</dd>
           </div>
-          <div class="faq-item">
+          <div class="guide-example">
             <dt data-i18n="preset.100.1.q">Crop first for a sharper result</dt>
             <dd data-i18n="preset.100.1.a">Cropping away unneeded background in your photo app first keeps more detail within the same 100 KB.</dd>
+          </div>
+        </dl>
+        <h3 class="guide-heading" data-i18n="preset.faq">FAQ</h3>
+        <dl class="faq">
+          <div class="faq-item">
+            <dt data-i18n="preset.100.faq.0.q">How much quality is lost at 100 KB?</dt>
+            <dd data-i18n="preset.100.faq.0.a">It depends on the picture and its original size. The image may also be resized, so check the result with “Compare” before saving.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.100.faq.1.q">How many bytes is 100 KB here?</dt>
+            <dd data-i18n="preset.100.faq.1.a">100,000 bytes. The result also fits sites that allow 102,400 bytes (100 KiB).</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.100.faq.2.q">Can PNG screenshots be brought under 100 KB?</dt>
+            <dd data-i18n="preset.100.faq.2.a">Yes. “Automatic” may change the format to make the file smaller. Check that the text is still easy to read.</dd>
           </div>
         </dl>
       </section>

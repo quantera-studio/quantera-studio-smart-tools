@@ -130,9 +130,8 @@ test('OGP / Twitter Card: title・description・URL・言語がページと一�
     assert.equal(meta(html, 'property', 'og:site_name'), 'SMART TOOLS');
     assert.equal(meta(html, 'property', 'og:locale'), p.lang === 'ja' ? 'ja_JP' : 'en_US', p.file);
     assert.equal(meta(html, 'property', 'og:locale:alternate'), p.lang === 'ja' ? 'en_US' : 'ja_JP', p.file);
-    const image = /compress-image|image-to-pdf/.test(p.file);
-    assert.equal(meta(html, 'name', 'twitter:card'), image ? 'summary' : 'summary_large_image', p.file);
-    assert.equal(meta(html, 'property', 'og:image'), image ? null : 'https://tools.quanteraonline.com/assets/og-' + p.lang + '.png', p.file);
+    assert.equal(meta(html, 'name', 'twitter:card'), 'summary_large_image', p.file);
+    assert.equal(meta(html, 'property', 'og:image'), 'https://tools.quanteraonline.com/assets/og-' + p.lang + '.png', p.file);
     assert.equal(meta(html, 'name', 'robots'), 'index,follow');
     for (const k of ['title', 'description']) {
       const tw = meta(html, 'name', 'twitter:' + k);
@@ -141,7 +140,7 @@ test('OGP / Twitter Card: title・description・URL・言語がページと一�
   }
 });
 
-test('JSON-LD（構造化データ）: 構文が正しく、ページの内容と一致（ツールは WebApplication + BreadcrumbList（画像ツール以外は FAQPage も）、トップは WebSite）', () => {
+test('JSON-LD（構造化データ）: 構文が正しく、ページの内容と一致（ツールは WebApplication + BreadcrumbList+ FAQPage、トップは WebSite）', () => {
   for (const p of PAGES) {
     const html = read(p.file);
     const blocks = jsonLd(html);
@@ -164,15 +163,15 @@ test('JSON-LD（構造化データ）: 構文が正しく、ページの内容�
     const app = ld['@graph'].find((x) => x['@type'] === 'WebApplication');
     const bc = ld['@graph'].find((x) => x['@type'] === 'BreadcrumbList');
     const faq = ld['@graph'].find((x) => x['@type'] === 'FAQPage');
-    if (/compress-image|image-to-pdf/.test(p.file)) assert.equal(faq, undefined, p.file);
-    else {
+    {
       // FAQPage は画面の「よくある質問」と同じ内容
       const shown = [...html.slice(html.indexOf('<dl class="faq">')).matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)]
         .map((m) => [unesc(m[1].replace(/<[^>]+>/g, '')), unesc(m[2].replace(/<[^>]+>/g, ''))]);
-      assert.ok(shown.length >= 3, p.file);
+      assert.ok(shown.length >= 3 && shown.length <= 7, p.file);
+      if (/kb\//.test(p.file)) assert.ok(shown.length <= 5, p.file);
       assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), shown, p.file);
     }
-    assert.equal(ld['@graph'].length, faq ? 3 : 2);
+    assert.equal(ld['@graph'].length, 3);
     assert.equal(app.url, p.url);
     assert.equal(app.description, desc);
     assert.equal(app.inLanguage, p.lang);

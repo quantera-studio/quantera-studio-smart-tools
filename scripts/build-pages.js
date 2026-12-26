@@ -151,7 +151,6 @@ const IMAGE_CSP = CSP.replace("img-src 'self'", "img-src 'self' blob:");
 const PAGE_IDS = TOOLS.map((x) => x.id).concat(VARIANTS.map((x) => x.id));
 const variantOf = (id) => VARIANTS.find((x) => x.id === id);
 const baseOf = (id) => (variantOf(id) ? variantOf(id).base : id);
-const isImagePage = (id) => IMAGE_TOOLS.indexOf(baseOf(id)) >= 0;
 
 const KEYWORDS = {
   'image-to-pdf': { ja: '画像 PDF 変換,JPG PDF,PNG PDF,写真をPDFにする,無料', en: 'image to pdf,jpg to pdf,png to pdf,combine images into pdf' },
@@ -178,9 +177,10 @@ const SCRIPTS = {
   'compress-image': ['consent', 'analytics', 'i18n', 'image-core', 'image-files', 'compress-image', 'lang-links', 'tools-nav']
 };
 
-/** 画面の「よくある質問」と同じ内容の構造化データ（FAQPage）。質問と回答は src/partials/guide-*.tpl から取る */
+/** 画面の「よくある質問」と同じ内容の構造化データ（FAQPage）。質問と回答は src/partials/guide-*.tpl・preset-*.tpl から取る */
 function faqPage(lang, toolId) {
-  const guide = translate(partial('guide-' + toolId), lang, false);
+  const variant = variantOf(toolId);
+  const guide = translate(partial(variant ? 'preset-' + variant.preset : 'guide-' + toolId), lang, false);
   const list = guide.slice(guide.indexOf('<dl class="faq">'));
   const plain = (s) => decode(s.replace(/<[^>]+>/g, ''));
   const items = [...list.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)];
@@ -229,8 +229,7 @@ function jsonLd(lang, toolId) {
         }
       ]
     };
-    // 画像ツールのページは対象外
-    if (!isImagePage(toolId)) data['@graph'].push(faqPage(lang, toolId));
+    data['@graph'].push(faqPage(lang, toolId));
   }
   return JSON.stringify(data, null, 2).replace(/</g, '\\u003c');
 }
@@ -271,16 +270,12 @@ function head(lang, toolId) {
     '<meta property="og:description" content="' + escapeAttr(page.description) + '">',
     '<meta property="og:locale" content="' + text.ogLocale + '">',
     '<meta property="og:locale:alternate" content="' + TEXT[other].ogLocale + '">',
-    // SNS で共有したときの画像（scripts/make-og-images.js で作成）。画像ツールのページは対象外
-    ...(isImagePage(toolId)
-      ? ['<meta name="twitter:card" content="summary">']
-      : [
-        '<meta property="og:image" content="' + abs('/assets/og-' + lang + '.png') + '">',
-        '<meta property="og:image:width" content="1200">',
-        '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="' + escapeAttr(text.ogImageAlt) + '">',
-        '<meta name="twitter:card" content="summary_large_image">'
-      ]),
+    // SNS で共有したときの画像（scripts/make-og-images.js で作成）
+    '<meta property="og:image" content="' + abs('/assets/og-' + lang + '.png') + '">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="' + escapeAttr(text.ogImageAlt) + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '',
     '<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">',
     '<link rel="stylesheet" href="/css/style.css">',
