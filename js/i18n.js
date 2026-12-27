@@ -186,7 +186,7 @@
       'about.percent': '<strong>割合：</strong>1000 の 20% → 200',
       'about.discount': '<strong>割引：</strong>5000 円の 30% 引き → 3500 円',
       'about.change': '<strong>増減率：</strong>800 → 1000 は +25%、1000 → 800 は −20%',
-      'about.note': '小数（例：12.5）や負の数（割合・増減率）にも対応しています。全角数字や「1,000」のようなカンマ区切りも入力できます。',
+      'about.note': '小数（例：12.5）や負の数（割合・増減率）にも対応しています。全角数字や「1,000」のようなカンマ区切り、「¥1000」「1,000円」「20%」のような単位付きも入力できます。',
 
       // ローン計算機・QRコード作成
       'nav.loan': 'ローン計算',
@@ -199,6 +199,9 @@
       'loan.principal': '借入金額',
       'loan.unit': ' 円',
       'loan.unitLabel': '円',
+      'loan.principalHint': '「3000万」「1億2000万」のような入力もできます。',
+      'loan.principalRead': '{amount} として計算します。',
+      'loan.err.principalInvalid': '金額を入力してください（例：3000000、3,000万、1億2000万）。',
       'loan.rate': '年利',
       'loan.term': '返済期間',
       'loan.years': '返済期間（年）',
@@ -890,7 +893,7 @@
       'about.percent': '<strong>Percent:</strong> 20% of 1000 → 200',
       'about.discount': '<strong>Discount:</strong> 5000 with 30% off → 3500',
       'about.change': '<strong>Change:</strong> 800 → 1000 is +25%, 1000 → 800 is −20%',
-      'about.note': 'Decimals (e.g. 12.5) and negative numbers (for percent and change) are supported. Thousands separators like “1,000” are accepted too.',
+      'about.note': 'Decimals (e.g. 12.5) and negative numbers (for percent and change) are supported. Thousands separators like “1,000” and units such as “20%” or “¥1000” are accepted too.',
 
       // ローン計算機・QRコード作成
       'nav.loan': 'Loan',
@@ -903,6 +906,9 @@
       'loan.principal': 'Loan amount',
       'loan.unit': '',
       'loan.unitLabel': '',
+      'loan.principalHint': '',
+      'loan.principalRead': 'Read as {amount}.',
+      'loan.err.principalInvalid': 'Please enter a number (e.g. 3000000 or 3,000,000).',
       'loan.rate': 'Annual interest rate',
       'loan.term': 'Loan term',
       'loan.years': 'Term (years)',

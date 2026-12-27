@@ -130,3 +130,36 @@ test('境界値: 上限ちょうどと超過', () => {
   assert.equal(C.parseNumber('0.0000000000000000000001').ok, true);
   ['1..2', '1.2.3', '..', '1.', '.'].forEach((s) => assert.equal(C.parseNumber(s).ok, s === '1.', s));
 });
+
+test('parseInput: 単位付きの入力（割合・金額・借入金額）', () => {
+  const ok = (s, kind, v) => assert.deepEqual(C.parseInput(s, kind), { ok: true, value: v }, kind + ' ' + s);
+  ['20%', '20％', '２０％', ' 20 % ', '20'].forEach((s) => ok(s, 'percent', 20));
+  ok('1.5%', 'percent', 1.5);
+  ok('-5%', 'percent', -5);
+  ['¥1000', '￥1000', '1000円', '1,000円', '１，０００円', '¥ 1,000', '1000'].forEach((s) => ok(s, 'amount', 1000));
+  ok('-¥500', 'amount', -500);
+  ok('¥-500', 'amount', -500);
+  ok('3000万', 'principal', 30000000);
+  ok('3,000万円', 'principal', 30000000);
+  ok('３０００万', 'principal', 30000000);
+  ok('¥3,000万', 'principal', 30000000);
+  ok('1億2000万', 'principal', 120000000);
+  ok('1億2,000万円', 'principal', 120000000);
+  ok('1.5億', 'principal', 150000000);
+  ok('1.1億', 'principal', 110000000);
+  ok('3000万5000円', 'principal', 30005000);
+  ok('1億5000円', 'principal', 100005000);
+  ok('30,000,000', 'principal', 30000000);
+});
+
+test('parseInput: 誤った入力はエラー', () => {
+  const bad = (s, kind) => assert.deepEqual(C.parseInput(s, kind), { ok: false, error: 'invalid' }, kind + ' ' + s);
+  ['1,0,0', 'abc', '%', '円', '¥', '20%%', '%20', '円1000', '¥1000円', '¥¥1'].forEach((s) => ['percent', 'amount', 'principal'].forEach((k) => bad(s, k)));
+  ['20%', '20％'].forEach((s) => { bad(s, 'amount'); bad(s, 'principal'); });
+  ['20円', '¥20'].forEach((s) => bad(s, 'percent'));
+  bad('3000万', 'amount');
+  ['万', '億', '3千万', '1億2000', '1.5億2000万', '1億20000万', '3000万20000', '1,0,0万', '2000万1億', '-3000万', '3000万%'].forEach((s) => bad(s, 'principal'));
+  assert.equal(C.parseInput('', 'percent').error, 'empty');
+  assert.equal(C.parseInput(null, 'principal').error, 'empty');
+  assert.equal(C.parseInput('99999999999億', 'principal').error, 'tooLarge');
+});

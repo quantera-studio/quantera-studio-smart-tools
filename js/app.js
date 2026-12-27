@@ -34,6 +34,7 @@
   var CALCS = {
     percent: {
       fields: ['value', 'rate'],
+      kinds: { value: 'amount', rate: 'percent' },
       run: function (v) {
         var r = Calc.percentOf(v.value, v.rate);
         return { ok: true, result: r.result };
@@ -48,6 +49,7 @@
     },
     discount: {
       fields: ['price', 'rate'],
+      kinds: { price: 'amount', rate: 'percent' },
       run: function (v) { return Calc.discount(v.price, v.rate); },
       view: function (v, r) {
         var main = fmt(r.result);
@@ -59,6 +61,7 @@
     },
     change: {
       fields: ['before', 'after'],
+      kinds: { before: 'amount', after: 'amount' },
       run: function (v) { return Calc.changeRate(v.before, v.after); },
       view: function (v, r) {
         var main = fmt(r.result, { signed: true }) + '%';
@@ -164,7 +167,7 @@
     var errors = {};
 
     def.fields.forEach(function (name) {
-      var parsed = Calc.parseNumber(state.el.elements[name].value);
+      var parsed = Calc.parseInput(state.el.elements[name].value, def.kinds[name]);
       if (parsed.ok) values[name] = parsed.value;
       else errors[name] = parsed.error;
     });

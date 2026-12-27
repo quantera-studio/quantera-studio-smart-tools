@@ -17,6 +17,7 @@
   // 日本語版は 1 円未満を切り捨て、英語版は通貨を決めずに 0.01 未満を四捨五入
   var MONEY = lang === 'ja' ? { decimals: 0, rounding: 'floor' } : { decimals: 2, rounding: 'round' };
   var FIELDS = ['principal', 'rate', 'years', 'months'];
+  var KINDS = { principal: 'principal', rate: 'percent' }; // 年・か月は数値のみ
   var FIRST_ROWS = 12; // 予定表で最初に表示する回数
 
   var box = form.querySelector('.result');
@@ -55,12 +56,25 @@
       var raw = form.elements[name].value;
       // 年・か月は片方だけの入力でもよい（空欄は 0）
       if ((name === 'years' || name === 'months') && raw.trim() === '') { values[name] = 0; return; }
-      var parsed = Calc.parseNumber(raw);
+      var parsed = KINDS[name] ? Calc.parseInput(raw, KINDS[name]) : Calc.parseNumber(raw);
       if (parsed.ok) values[name] = parsed.value;
-      else errors[name] = 'err.' + parsed.error;
+      else errors[name] = name === 'principal' && parsed.error === 'invalid' ? 'loan.err.principalInvalid' : 'err.' + parsed.error;
     });
     if (form.elements.years.value.trim() === '' && form.elements.months.value.trim() === '') errors.years = 'loan.err.termEmpty';
     return { values: values, errors: errors };
+  }
+
+  // 借入金額をどう読み取ったかを欄の下に表示する（「万」「億」やけたの間違いに気づけるように）
+  var principal = form.elements.principal;
+  var readEl = document.getElementById('loan-principal-read');
+  var readNf = new Intl.NumberFormat(lang === 'ja' ? 'ja-JP' : 'en-US', { maximumFractionDigits: 2 });
+  if (lang === 'ja') principal.setAttribute('inputmode', 'text'); // 数字キーボードでは「万」「億」を打てない
+  function showRead() {
+    var parsed = Calc.parseInput(principal.value, 'principal');
+    readEl.textContent = parsed.ok && parsed.value > 0
+      ? t('loan.principalRead', { amount: readNf.format(parsed.value) + t('loan.unit') })
+      : t('loan.principalHint');
+    readEl.hidden = readEl.textContent === '';
   }
 
   function renderRows() {
@@ -145,6 +159,7 @@
 
   // 入力を変えたら、その欄のエラーを消し、古い結果と予定表が今の入力の結果に見えないようにする
   form.addEventListener('input', function (e) {
+    if (e.target === principal) showRead();
     if (e.target.name) {
       e.target.removeAttribute('aria-invalid');
       document.getElementById('loan-' + e.target.name + '-err').textContent = '';
@@ -160,7 +175,7 @@
     result = null;
     expanded = false;
     showErrors({});
-    setTimeout(function () { render(); form.elements.principal.focus(); }, 0);
+    setTimeout(function () { showRead(); render(); principal.focus(); }, 0);
   });
 
   moreBtn.addEventListener('click', function () {
@@ -169,5 +184,6 @@
     if (!expanded) moreBtn.scrollIntoView({ block: 'nearest' });
   });
 
+  showRead();
   render();
 })();

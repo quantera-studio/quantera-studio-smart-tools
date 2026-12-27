@@ -16,9 +16,10 @@
         <div class="field">
           <label for="loan-principal" data-i18n="loan.principal">借入金額</label>
           <div class="input-wrap has-unit">
-            <input id="loan-principal" name="principal" type="text" inputmode="decimal" placeholder="3000000" aria-describedby="loan-principal-err">
+            <input id="loan-principal" name="principal" type="text" inputmode="decimal" placeholder="3000000" aria-describedby="loan-principal-read loan-principal-err">
             <span class="unit" aria-hidden="true" data-i18n="loan.unitLabel">円</span>
           </div>
+          <p class="hint field-read" id="loan-principal-read" data-i18n="loan.principalHint">「3000万」「1億2000万」のような入力もできます。</p>
           <p class="field-error" id="loan-principal-err" role="alert"></p>
         </div>
         <div class="field">
