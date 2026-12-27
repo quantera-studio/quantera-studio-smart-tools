@@ -1394,7 +1394,7 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   }
   .consent .container { padding: 0; }
   .consent-inner {
-    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
     border: 0;
     border-top: 1px solid rgba(34, 211, 238, 0.35);
     border-radius: 0;
@@ -1413,22 +1413,22 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .consent-text { font-size: 0.8rem; line-height: 1.55; }
-  .consent-actions { margin-top: 10px; gap: 8px; }
+  .consent-text { font-size: 0.75rem; line-height: 1.5; }
+  .consent-actions { margin-top: 6px; gap: 8px; }
   /* 2つのボタンは同じ見た目・同じ幅。収まる幅ではプライバシーポリシーへのリンクも同じ行に置く */
   .consent-btn { flex: 1 1 0; min-width: max-content; padding: 0 10px; font-size: 0.92rem; letter-spacing: 0.02em; }
   .consent-link { flex: 0 0 auto; margin-left: auto; min-height: 44px; padding: 0 2px; font-size: 0.8rem; }
   /* 帯が出ている間は、ページの最後（フッター）や、フォーカスした入力欄が帯の下に隠れないようにする */
   /* :has() に対応していないブラウザでは常に余白が付く（帯に隠れない側に倒す）。対応ブラウザでは帯が非表示の間だけ外す */
-  body { padding-bottom: 220px; }
-  html { scroll-padding-bottom: 220px; }
+  body { padding-bottom: 150px; }
+  html { scroll-padding-bottom: 150px; }
   body:has(#consent-banner[hidden]) { padding-bottom: 0; }
   html:has(#consent-banner[hidden]) { scroll-padding-bottom: 0; }
 }
-/* 幅 374px 以下では帯の文章が折り返して高くなる（最大 約 290px） */
+/* 幅 374px 以下では帯の文章とボタンが折り返して高くなる */
 @media (max-width: 374px) and (min-height: 480px) {
-  body { padding-bottom: 300px; }
-  html { scroll-padding-bottom: 300px; }
+  body { padding-bottom: 210px; }
+  html { scroll-padding-bottom: 210px; }
   body:has(#consent-banner[hidden]) { padding-bottom: 0; }
   html:has(#consent-banner[hidden]) { scroll-padding-bottom: 0; }
 }

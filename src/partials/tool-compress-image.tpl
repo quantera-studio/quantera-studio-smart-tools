@@ -47,7 +47,7 @@
       </div>
       <div class="field" data-custom hidden>
         <label for="cmp-custom" data-i18n="cmp.custom">目標サイズ（KB）</label>
-        <div class="input-wrap"><input id="cmp-custom" type="number" inputmode="numeric" min="10" max="30000" step="1" value="300" aria-describedby="cmp-custom-err"></div>
+        <div class="input-wrap"><input id="cmp-custom" type="text" inputmode="numeric" value="300" aria-describedby="cmp-custom-err"></div>
         <p class="field-error" id="cmp-custom-err" role="alert"></p>
       </div>
     </div>

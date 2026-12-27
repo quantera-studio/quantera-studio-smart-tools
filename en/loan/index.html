@@ -174,7 +174,7 @@
     <div class="container">
       <div class="consent-inner">
         <p id="consent-title" class="consent-title" data-i18n="consent.title">Analytics cookies</p>
-        <p class="consent-text" data-i18n="consent.body">To improve this site, we would like to use Google Analytics to measure usage (such as pages viewed, which tool you used and the display language). This uses cookies. The text, numbers and dates you enter and your results are never sent. Every feature works whether or not you accept.</p>
+        <p class="consent-text" data-i18n="consent.body">If you accept, Google Analytics cookies measure how the site is used. What you enter is never sent.</p>
         <p class="consent-status">
           <span data-consent-state="granted" hidden data-i18n="consent.stateGranted">Current setting: accepted</span>
           <span data-consent-state="denied" hidden data-i18n="consent.stateDenied">Current setting: declined</span>
@@ -250,9 +250,10 @@
             <div class="field">
               <label for="loan-principal" data-i18n="loan.principal">Loan amount</label>
               <div class="input-wrap has-unit">
-                <input id="loan-principal" name="principal" type="text" inputmode="decimal" placeholder="3000000" aria-describedby="loan-principal-err">
+                <input id="loan-principal" name="principal" type="text" inputmode="decimal" placeholder="3000000" aria-describedby="loan-principal-read loan-principal-err">
                 <span class="unit" aria-hidden="true" data-i18n="loan.unitLabel"></span>
               </div>
+              <p class="hint field-read" id="loan-principal-read" data-i18n="loan.principalHint"></p>
               <p class="field-error" id="loan-principal-err" role="alert"></p>
             </div>
             <div class="field">

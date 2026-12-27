@@ -180,7 +180,7 @@ const SCRIPTS = {
   loan: ['consent', 'analytics', 'calc', 'i18n', 'loan-calc', 'loan', 'lang-links', 'tools-nav'],
   'qr-code': ['consent', 'analytics', 'i18n', 'vendor/qrcode-generator', 'qr-content', 'qr-code', 'lang-links', 'tools-nav'],
   'image-to-pdf': ['consent', 'analytics', 'i18n', 'image-core', 'image-files', 'image-to-pdf', 'lang-links', 'tools-nav'],
-  'compress-image': ['consent', 'analytics', 'i18n', 'image-core', 'image-files', 'compress-image', 'lang-links', 'tools-nav']
+  'compress-image': ['consent', 'analytics', 'calc', 'i18n', 'image-core', 'image-files', 'compress-image', 'lang-links', 'tools-nav']
 };
 
 /** 画面の「よくある質問」と同じ内容の構造化データ（FAQPage）。質問と回答は src/partials/guide-*.tpl・preset-*.tpl から取る */
