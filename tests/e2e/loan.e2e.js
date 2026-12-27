@@ -81,6 +81,9 @@ const T = {
     }
 
     // HTML を入力しても実行・挿入されない
+    // 単位付きの入力と、読み取った金額の表示
+    await calc(lang === 'ja' ? '3,000万円' : '30,000,000', '１％', '35', '');
+    check(`${lang}: amount with units is read and shown`, (await page.textContent('#loan-principal-read')).includes('30,000,000') && (await out('main')).startsWith(lang === 'ja' ? '84,685' : '84,685.'), [await page.textContent('#loan-principal-read'), await out('main')]);
     await calc('<img src=x onerror=window.__xss=1>', '1', '1', '');
     check(`${lang}: no HTML injection`, (await page.evaluate(() => window.__xss)) === undefined && (await page.$$('#tool-loan img')).length === 0);
 

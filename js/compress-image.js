@@ -35,6 +35,7 @@
   var zoom = el('cmp-zoom');
 
   var EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  var TIMEOUT_MS = 60000; // 1 枚の圧縮をこれ以上待たない
   var items = [];
   var selected = null;
   var run = 0;          // 設定を変えたら増やし、古い圧縮の結果は使わない
@@ -116,15 +117,25 @@
       return work.then(function (w) {
         var r = w.result;
         var sameType = type === 'image/' + item.type;
-        // 圧縮しても小さくならないときは、元のファイルをそのまま使う
-        if (sameType && item.size <= r.size && (!o.target || item.size <= o.target)) {
-          return { blob: item.file, size: item.size, width: item.width, height: item.height, kept: true, reached: true, type: type };
+        var fits = !o.target || item.size <= o.target;
+        // 小さくならないときは元のファイルを使う。「自動」は形式が変わる場合も同じ。
+        // 利用者が別の形式を指定した場合は指定どおり変換し、大きくなったことを表示する
+        if (item.size <= r.size && (o.format === 'auto' || (sameType && fits))) {
+          return { blob: item.file, size: item.size, width: item.width, height: item.height, kept: true, larger: r.size > item.size, reached: fits, type: 'image/' + item.type };
         }
         return {
-          blob: r.blob, size: r.size, width: r.width, height: r.height, quality: w.quality,
+          blob: r.blob, size: r.size, width: r.width, height: r.height, quality: w.quality, larger: r.size > item.size,
           reached: w.reached, type: type, resized: r.width !== item.width || r.height !== item.height
         };
       });
+    });
+  }
+
+  /** 一定時間で終わらなければ失敗にする（次の画像に進めるように） */
+  function withTimeout(promise) {
+    return new Promise(function (resolve, reject) {
+      var id = setTimeout(function () { reject(new Error('timeout')); }, TIMEOUT_MS);
+      promise.then(function (v) { clearTimeout(id); resolve(v); }, function (e) { clearTimeout(id); reject(e); });
     });
   }
 
@@ -136,7 +147,7 @@
       item.busy = true;
       update(item);
       progress();
-      return compressOne(item, o).then(function (r) {
+      return withTimeout(compressOne(item, o)).then(function (r) {
         item.busy = false;
         if (id !== run || items.indexOf(item) < 0) return;
         r.url = URL.createObjectURL(r.blob);
@@ -146,10 +157,10 @@
         item.error = false;
         update(item);
         if (selected === item || !selected) select(item);
-      }, function () {
+      }, function (e) {
         item.busy = false;
         if (id !== run) return;
-        item.error = true;
+        item.error = e && e.message === 'timeout' ? 'cmp.err.timeout' : 'cmp.err.failed';
         update(item);
       }).then(progress);
     });
@@ -225,17 +236,20 @@
     var r = item.result;
     var original = Img.formatBytes(item.size);
     item.view.disabled = item.download.disabled = !r;
-    item.row.classList.toggle('is-warn', !!(item.error || (r && !r.reached)));
-    if (item.error) { item.sizes.textContent = original; item.note.textContent = t('cmp.err.failed'); return; }
+    item.row.classList.toggle('is-warn', !!(item.error || (r && (!r.reached || (r.larger && !r.kept)))));
+    if (item.error) { item.sizes.textContent = original; item.note.textContent = t(item.error); return; }
     if (!r) { item.sizes.textContent = original; item.note.textContent = item.busy ? t('cmp.working') : t('cmp.waiting'); return; }
     var rate = Math.round((1 - r.size / item.size) * 100);
     item.sizes.textContent = original + ' → ' + Img.formatBytes(r.size) + '（' + (rate >= 0 ? '−' + rate : '+' + -rate) + '%）';
     var notes = [r.width + ' × ' + r.height, EXT[r.type].toUpperCase()];
-    if (r.kept) notes.push(t('cmp.kept'));
-    else {
+    if (r.kept) {
+      notes.push(t(r.larger ? 'cmp.keptLarger' : 'cmp.kept'));
+      if (!r.reached) notes.push(t('cmp.notReached'));
+    } else {
       if (r.quality) notes.push(t('cmp.qualityUsed', { q: r.quality }));
       if (r.resized) notes.push(t('cmp.resized'));
       if (!r.reached) notes.push(t('cmp.notReached'));
+      if (r.larger) notes.push(t('cmp.larger'));
     }
     item.note.textContent = notes.join(' / ');
   }

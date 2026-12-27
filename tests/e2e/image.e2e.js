@@ -252,6 +252,38 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     check(`${lang} compress: remove all`, await page.isHidden('#tool-compress-image [data-panel]'));
     await ctx.close();
 
+    /* ---------- 圧縮すると大きくなる場合 ---------- */
+    ({ ctx, page } = await open(at(prefix + 'compress-image/'), errors, requests));
+    // 1px ごとの市松模様: PNG はとても小さいが、JPG にすると大きくなる
+    const tiny = Buffer.from((await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 800; c.height = 600;
+      const g = c.getContext('2d'); const d = g.createImageData(800, 600);
+      for (let i = 0; i < d.data.length; i += 4) { const v = ((i / 4) % 800 + Math.floor(i / 3200)) % 2 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+      g.putImageData(d, 0, 0); return c.toDataURL('image/png').split(',')[1];
+    })), 'base64');
+    const note = () => page.textContent('.cmp-note');
+    const done = () => page.waitForFunction(() => !document.querySelector('[data-zip]').disabled, null, { timeout: 60000 });
+    await page.setInputFiles('[data-file-input]', [{ name: 'tiny.png', mimeType: 'image/png', buffer: tiny }]);
+    await done();
+    const kept = await download(page, '.cmp-actions .btn-copy >> nth=1');
+    check(`${lang} larger: automatic keeps the original file and says so`, kept.name === 'tiny.png' && kept.data.equals(tiny) && (await note()).includes(lang === 'ja' ? '大きくなるため、元のファイルのまま' : 'would make it larger'), [kept.name, kept.data.length, await note()]);
+    await page.selectOption('#cmp-format', 'image/jpeg');
+    await done();
+    const forced = await download(page, '.cmp-actions .btn-copy >> nth=1');
+    check(`${lang} larger: a chosen format is converted with a warning`, forced.name === 'tiny-min.jpg' && forced.data[0] === 0xFF && forced.data.length > tiny.length && (await note()).includes(lang === 'ja' ? '元のファイルより大きくなりました' : 'larger than the original'), [forced.name, forced.data.length, tiny.length, await note()]);
+    await ctx.close();
+
+    /* ---------- 圧縮が終わらない場合は時間切れを表示する ---------- */
+    ({ ctx, page } = await open(at(prefix + 'compress-image-100kb/'), errors, requests));
+    await page.clock.install();
+    await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = function () {}; });
+    await page.setInputFiles('[data-file-input]', [F.noise]);
+    await page.waitForFunction(() => /圧縮しています|Compressing/.test(document.querySelector('.cmp-note')?.textContent || ''));
+    await page.clock.fastForward(61000);
+    await page.waitForFunction(() => /時間内|in time/.test(document.querySelector('.cmp-note').textContent), null, { timeout: 10000 }).catch(() => {});
+    check(`${lang} timeout: an error replaces “compressing”`, /時間内|in time/.test(await page.textContent('.cmp-note')), await page.textContent('.cmp-note'));
+    await ctx.close();
+
     /* ---------- 目標サイズ別ページ ---------- */
     for (const [size, kb] of [['100kb', '100'], ['200kb', '200'], ['500kb', '500'], ['1mb', '1000'], ['2mb', '2000'], ['3mb', '3000']]) {
       ({ ctx, page } = await open(at(prefix + `compress-image-${size}/`), errors, requests));
