@@ -84,6 +84,13 @@ const T = {
     // 単位付きの入力と、読み取った金額の表示
     await calc(lang === 'ja' ? '3,000万円' : '30,000,000', '１％', '35', '');
     check(`${lang}: amount with units is read and shown`, (await page.textContent('#loan-principal-read')).includes('30,000,000') && (await out('main')).startsWith(lang === 'ja' ? '84,685' : '84,685.'), [await page.textContent('#loan-principal-read'), await out('main')]);
+    // 返済期間は単位を付けても読み、欄と合わない単位はエラー
+    await calc('30000000', '1', lang === 'ja' ? '３５年' : '35 years', lang === 'ja' ? '0か月' : '0 months');
+    check(`${lang}: term with units is read`, (await out('main')).startsWith('84,685') && (await err('years')) === '' && (await err('months')) === '', [await out('main'), await err('years'), await err('months')]);
+    await calc('30000000', '1', lang === 'ja' ? '6か月' : '6 months', '');
+    check(`${lang}: a month unit in the years field is an error`, (await err('years')).includes(L.invalid) && (await out('main')) === '—', await err('years'));
+    await calc('30000000', '1', '', lang === 'ja' ? '1年' : '1 year');
+    check(`${lang}: a year unit in the months field is an error`, (await err('months')).includes(L.invalid) && (await out('main')) === '—', await err('months'));
     await calc('<img src=x onerror=window.__xss=1>', '1', '1', '');
     check(`${lang}: no HTML injection`, (await page.evaluate(() => window.__xss)) === undefined && (await page.$$('#tool-loan img')).length === 0);
 

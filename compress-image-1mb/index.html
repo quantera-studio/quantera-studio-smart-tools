@@ -263,7 +263,7 @@
           </div>
           <div class="field" data-custom hidden>
             <label for="cmp-custom" data-i18n="cmp.custom">目標サイズ（KB）</label>
-            <div class="input-wrap"><input id="cmp-custom" type="number" inputmode="numeric" min="10" max="30000" step="1" value="300" aria-describedby="cmp-custom-err"></div>
+            <div class="input-wrap"><input id="cmp-custom" type="text" inputmode="numeric" value="300" aria-describedby="cmp-custom-err"></div>
             <p class="field-error" id="cmp-custom-err" role="alert"></p>
           </div>
         </div>
@@ -374,6 +374,7 @@
   <!-- consent / analytics は他より先に読み込み、表示中のツールの通知を受け取る -->
   <script src="/js/consent.js" defer></script>
   <script src="/js/analytics.js" defer></script>
+  <script src="/js/calc.js" defer></script>
   <script src="/js/i18n.js" defer></script>
   <script src="/js/image-core.js" defer></script>
   <script src="/js/image-files.js" defer></script>

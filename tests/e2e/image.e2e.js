@@ -241,6 +241,9 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     await finished();
     const c50 = await download(page, '.cmp-item:nth-child(1) .cmp-actions .btn-copy >> nth=1');
     check(`${lang} compress: custom 50 KB`, c50.data.length <= 50000, c50.data.length);
+    await page.fill('#cmp-custom', '60 KB');
+    await finished();
+    check(`${lang} compress: custom size may include the unit`, (await page.textContent('#cmp-custom-err')) === '' && (await download(page, '.cmp-item:nth-child(1) .cmp-actions .btn-copy >> nth=1')).data.length <= 60000, await page.textContent('#cmp-custom-err'));
 
     await page.setInputFiles('[data-file-input]', [F.text, F.heic]);
     await page.waitForFunction(() => document.querySelectorAll('[data-file-errors] li').length === 2);

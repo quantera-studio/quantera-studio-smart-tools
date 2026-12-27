@@ -17,7 +17,7 @@
   // 日本語版は 1 円未満を切り捨て、英語版は通貨を決めずに 0.01 未満を四捨五入
   var MONEY = lang === 'ja' ? { decimals: 0, rounding: 'floor' } : { decimals: 2, rounding: 'round' };
   var FIELDS = ['principal', 'rate', 'years', 'months'];
-  var KINDS = { principal: 'principal', rate: 'percent' }; // 年・か月は数値のみ
+  var KINDS = { principal: 'principal', rate: 'percent', years: 'years', months: 'months' };
   var FIRST_ROWS = 12; // 予定表で最初に表示する回数
 
   var box = form.querySelector('.result');
@@ -56,7 +56,7 @@
       var raw = form.elements[name].value;
       // 年・か月は片方だけの入力でもよい（空欄は 0）
       if ((name === 'years' || name === 'months') && raw.trim() === '') { values[name] = 0; return; }
-      var parsed = KINDS[name] ? Calc.parseInput(raw, KINDS[name]) : Calc.parseNumber(raw);
+      var parsed = Calc.parseInput(raw, KINDS[name]);
       if (parsed.ok) values[name] = parsed.value;
       else errors[name] = name === 'principal' && parsed.error === 'invalid' ? 'loan.err.principalInvalid' : 'err.' + parsed.error;
     });

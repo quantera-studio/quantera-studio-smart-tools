@@ -7,6 +7,7 @@
   'use strict';
 
   var Img = window.SmartImage;
+  var Calc = window.SmartCalc;
   var F = window.SmartFiles;
   var root = document.getElementById('tool-compress-image');
   if (!root || !Img || !F) return;
@@ -58,7 +59,8 @@
   function targetBytes() {
     if (target.value === 'none') return 0;
     if (target.value !== 'custom') return Number(target.value) * 1000;
-    var n = Math.floor(Number(custom.value));
+    var parsed = Calc.parseInput(custom.value, 'kb');
+    var n = parsed.ok ? Math.floor(parsed.value) : 0;
     return n >= 10 && n <= 30000 ? n * 1000 : -1;
   }
 

@@ -77,7 +77,7 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
     loan: ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/loan-calc.js', 'js/loan.js', 'js/lang-links.js', 'js/tools-nav.js'],
     'qr-code': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/vendor/qrcode-generator.js', 'js/qr-content.js', 'js/qr-code.js', 'js/lang-links.js', 'js/tools-nav.js'],
     'image-to-pdf': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/image-core.js', 'js/image-files.js', 'js/image-to-pdf.js', 'js/lang-links.js', 'js/tools-nav.js'],
-    'compress-image': ['js/consent.js', 'js/analytics.js', 'js/i18n.js', 'js/image-core.js', 'js/image-files.js', 'js/compress-image.js', 'js/lang-links.js', 'js/tools-nav.js']
+    'compress-image': ['js/consent.js', 'js/analytics.js', 'js/calc.js', 'js/i18n.js', 'js/image-core.js', 'js/image-files.js', 'js/compress-image.js', 'js/lang-links.js', 'js/tools-nav.js']
   };
   SITE_PAGES.forEach((p) => {
     const html = read(p);

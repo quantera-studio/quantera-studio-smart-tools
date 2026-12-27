@@ -50,13 +50,25 @@
     return { ok: true, value: n === 0 ? 0 : n }; // -0 を 0 に正規化
   }
 
+  /** 欄の末尾に書ける単位 */
+  var SUFFIXES = {
+    percent: /\s*%$/,
+    years: /\s*(?:年|years?|yrs?)$/i,
+    months: /\s*(?:(?:か|ヶ|カ|ヵ|箇)月|months?|mos?)$/i,
+    kb: /\s*(?:KB|ＫＢ)$/i
+  };
+
   /**
    * 単位の付いた入力を数値にする（割合計算とローン計算の共通の解析）。
    * @param {string} raw 入力文字列
-   * @param {'percent'|'amount'|'principal'} kind 欄の意味
+   * @param {'percent'|'amount'|'principal'|'years'|'months'|'kb'} kind 欄の意味
    *   percent   : 末尾の「%」を取り除く
    *   amount    : 「¥」「円」を取り除く（「%」は誤り）
    *   principal : amount に加えて「3,000万」「1億2000万」を読む
+   *   years     : 末尾の「年」「year(s)」「yr(s)」を取り除く
+   *   months    : 末尾の「か月」などと「month(s)」「mo(s)」を取り除く
+   *   kb        : 末尾の「KB」を取り除く
+   *   欄と合わない単位は、取り除かないので誤りになる
    * @returns parseNumber と同じ形
    */
   function parseInput(raw, kind) {
@@ -65,8 +77,8 @@
     if (s === '') return { ok: false, error: 'empty' };
     var invalid = { ok: false, error: 'invalid' };
 
-    if (kind === 'percent') {
-      s = s.replace(/\s*%$/, '');
+    if (SUFFIXES[kind]) {
+      s = s.replace(SUFFIXES[kind], '');
       return s === '' ? invalid : parseNumber(s);
     }
 

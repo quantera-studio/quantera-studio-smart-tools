@@ -163,3 +163,17 @@ test('parseInput: 誤った入力はエラー', () => {
   assert.equal(C.parseInput(null, 'principal').error, 'empty');
   assert.equal(C.parseInput('99999999999億', 'principal').error, 'tooLarge');
 });
+
+test('parseInput: 返済期間と目標サイズの単位', () => {
+  const ok = (s, kind, v) => assert.deepEqual(C.parseInput(s, kind), { ok: true, value: v }, kind + ' ' + s);
+  ['35', '35年', '３５年', '35 年', '35years', '35 Years', '35yr', '35 yrs'].forEach((s) => ok(s, 'years', 35));
+  ok('1 year', 'years', 1);
+  ['6', '6か月', '6ヶ月', '6カ月', '6ヵ月', '6箇月', '６か月', '6 months', '6mo', '6 mos'].forEach((s) => ok(s, 'months', 6));
+  ok('1 month', 'months', 1);
+  ['300', '300KB', '300 kb', '３００ＫＢ'].forEach((s) => ok(s, 'kb', 300));
+  ok('1,000KB', 'kb', 1000);
+  const bad = (s, kind) => assert.deepEqual(C.parseInput(s, kind), { ok: false, error: 'invalid' }, kind + ' ' + s);
+  ['6か月', '6 months', '6mo', '35%', '35円', '年', 'years', '35年年', '1年6', '年35'].forEach((s) => bad(s, 'years'));
+  ['1年', '1 year', '1yr', '6%', '6月', 'か月', '1年6か月'].forEach((s) => bad(s, 'months'));
+  ['1MB', 'KB', '300%', '300年'].forEach((s) => bad(s, 'kb'));
+});
