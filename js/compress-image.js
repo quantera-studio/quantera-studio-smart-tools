@@ -141,12 +141,19 @@
 
   function drop(result) { if (result && result.url) URL.revokeObjectURL(result.url); }
 
+  /** 画面の表示を更新する。表示で失敗しても圧縮は続ける */
+  function refresh(item) {
+    try { update(item); } catch (e) {
+      try { update(item); } catch (e2) { item.note.textContent = t('cmp.err.failed'); }
+    }
+    try { progress(); } catch (e) { /* 次の更新で表示し直す */ }
+  }
+
   function process(item, o, id) {
     chain = chain.then(function () {
       if (id !== run || items.indexOf(item) < 0) return;
       item.busy = true;
-      update(item);
-      progress();
+      refresh(item);
       return withTimeout(compressOne(item, o)).then(function (r) {
         item.busy = false;
         if (id !== run || items.indexOf(item) < 0) return;
@@ -155,14 +162,20 @@
         drop(item.result);
         item.result = r;
         item.error = false;
-        update(item);
+        refresh(item);
         if (selected === item || !selected) select(item);
       }, function (e) {
         item.busy = false;
         if (id !== run) return;
         item.error = e && e.message === 'timeout' ? 'cmp.err.timeout' : 'cmp.err.failed';
-        update(item);
-      }).then(progress);
+        refresh(item);
+      });
+    }).catch(function () {
+      // 想定外のエラーでも列を止めない（止まると後の画像が「順番を待っています」のままになる）
+      item.busy = false;
+      if (id !== run || items.indexOf(item) < 0) return;
+      if (!item.result) item.error = 'cmp.err.failed';
+      refresh(item);
     });
   }
 
@@ -245,6 +258,7 @@
     if (r.kept) {
       notes.push(t(r.larger ? 'cmp.keptLarger' : 'cmp.kept'));
       if (!r.reached) notes.push(t('cmp.notReached'));
+      notes.push(t('cmp.keptExif'));
     } else {
       if (r.quality) notes.push(t('cmp.qualityUsed', { q: r.quality }));
       if (r.resized) notes.push(t('cmp.resized'));

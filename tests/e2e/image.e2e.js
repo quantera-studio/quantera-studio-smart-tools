@@ -267,8 +267,11 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     await done();
     const kept = await download(page, '.cmp-actions .btn-copy >> nth=1');
     check(`${lang} larger: automatic keeps the original file and says so`, kept.name === 'tiny.png' && kept.data.equals(tiny) && (await note()).includes(lang === 'ja' ? '大きくなるため、元のファイルのまま' : 'would make it larger'), [kept.name, kept.data.length, await note()]);
+    const exif = lang === 'ja' ? '位置情報など）が含まれる場合は、そのまま残ります' : 'any location or camera data stays';
+    check(`${lang} larger: the kept result says camera data remains`, (await note()).includes(exif), await note());
     await page.selectOption('#cmp-format', 'image/jpeg');
     await done();
+    check(`${lang} larger: a recompressed result has no camera-data warning`, !(await note()).includes(exif), await note());
     const forced = await download(page, '.cmp-actions .btn-copy >> nth=1');
     check(`${lang} larger: a chosen format is converted with a warning`, forced.name === 'tiny-min.jpg' && forced.data[0] === 0xFF && forced.data.length > tiny.length && (await note()).includes(lang === 'ja' ? '元のファイルより大きくなりました' : 'larger than the original'), [forced.name, forced.data.length, tiny.length, await note()]);
     await ctx.close();
@@ -282,6 +285,22 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
     await page.clock.fastForward(61000);
     await page.waitForFunction(() => /時間内|in time/.test(document.querySelector('.cmp-note').textContent), null, { timeout: 10000 }).catch(() => {});
     check(`${lang} timeout: an error replaces “compressing”`, /時間内|in time/.test(await page.textContent('.cmp-note')), await page.textContent('.cmp-note'));
+    await ctx.close();
+
+    /* ---------- 画面の更新でエラーが起きても、後の画像は圧縮する ---------- */
+    const faults = [];
+    ({ ctx, page } = await open(at(prefix + 'compress-image/'), faults, requests));
+    // 1 枚目の大きさの表示が、追加と圧縮開始のあと（圧縮の完了時から）失敗し続けるようにする
+    await page.evaluate((size) => {
+      const original = window.SmartImage.formatBytes;
+      let calls = 0;
+      window.SmartImage.formatBytes = (n) => { if (n === size && ++calls > 2) throw new Error('injected'); return original(n); };
+    }, F.noise.buffer.length);
+    await page.setInputFiles('[data-file-input]', [F.noise, F.alpha]);
+    await page.waitForFunction(() => /→/.test(document.querySelectorAll('.cmp-sizes')[1]?.textContent || ''), null, { timeout: 30000 }).catch(() => {});
+    const rows = await page.$$eval('.cmp-item', (l) => l.map((e) => e.querySelector('.cmp-sizes').textContent + ' | ' + e.querySelector('.cmp-note').textContent));
+    check(`${lang} fault: the next image is still compressed`, rows[1].includes('→'), rows);
+    check(`${lang} fault: the failed row does not stay “compressing”`, !/圧縮しています|順番を待って|Compressing|Waiting/.test(rows[0]), rows);
     await ctx.close();
 
     /* ---------- 目標サイズ別ページ ---------- */
