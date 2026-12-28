@@ -1463,3 +1463,13 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
   /* QR コードは選んだ色のまま表示する */
   .qr-preview svg { forced-color-adjust: none; }
 }
+
+/* ガイドの早見表（営業日数・割引） */
+.biz-table, .calc-table { margin-top: 8px; font-variant-numeric: tabular-nums; }
+.biz-table th:first-child { width: 16%; }
+.biz-table th:nth-child(2), .biz-table th:nth-child(3) { width: 18%; }
+.biz-table td:nth-child(2), .biz-table td:nth-child(3), .calc-table td, .calc-table thead th { text-align: right; }
+@media (max-width: 420px) {
+  .biz-table, .calc-table { font-size: 0.76rem; }
+  .biz-table th, .biz-table td, .calc-table th, .calc-table td { padding: 8px 4px; }
+}

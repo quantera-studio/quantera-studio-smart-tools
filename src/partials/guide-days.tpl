@@ -39,6 +39,9 @@
       <dd data-i18n-html="guide.days.5.6.a"><strong>9営業日</strong>（祝日は元日だけ。12月29日〜31日は平日として数えます）</dd>
     </div>
   </dl>
+  <h3 class="guide-heading" data-i18n="guide.days.8">2027年の営業日数（月別）</h3>
+  <p class="alt-note" data-i18n="guide.days.9">土曜・日曜と、内閣府が公表している祝日（振替休日・国民の休日を含む）を除いた日数です。年末年始やお盆などの会社の休みは引いていません。</p>
+{{businessDayTable}}
   <h3 class="guide-heading" data-i18n="guide.days.6">よくある質問</h3>
   <dl class="faq">
     <div class="faq-item">

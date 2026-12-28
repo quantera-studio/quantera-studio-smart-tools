@@ -5,6 +5,7 @@
  * ガイドと FAQ は、それぞれのツールのページ（/percent/ /text-counter/ /days/ /loan/ /qr-code/ と英語の /en/…）に載せる。
  */
 'use strict';
+const TABLE_GUIDES = ['percent', 'days']; // 早見表の見出しが 1 つ多いガイド
 const { chromium, devices } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -60,7 +61,7 @@ const noSkip = (list) => list.every((h, i) => i === 0 ? h.level === 1 : h.level 
           };
         }, id);
         check(`noJS ${lang} ${id}: guide exists, visible, only this tool's guide`, s && s.visible && s.others === 0, s);
-        check(`noJS ${lang} ${id}: guide has h2 + 3 h3 (how to / examples / FAQ)`, s && s.h2 === 1 && s.h3.length === 3 && s.h3[0] === I18N[lang]['guide.' + id + '.2'] && s.h3[2] === I18N[lang]['guide.' + id + '.6'], s);
+        check(`noJS ${lang} ${id}: guide headings (how to / examples / table / FAQ)`, s && s.h2 === 1 && s.h3.length === (TABLE_GUIDES.includes(id) ? 4 : 3) && s.h3[0] === I18N[lang]['guide.' + id + '.2'] && s.h3[s.h3.length - 1] === I18N[lang]['guide.' + id + '.6'] && (!TABLE_GUIDES.includes(id) || s.h3[2] === I18N[lang]['guide.' + id + '.8']), s);
         check(`noJS ${lang} ${id}: steps, >=4 examples, >=5 FAQ with answers`, s && s.steps >= 3 && s.examples >= 4 && s.faq >= 5, s);
         // 表示文言はそのページの言語（JavaScript なしでも）
         const pairs = await page.$$eval('[data-i18n],[data-i18n-html]', (e) => e.map((x) => [x.getAttribute('data-i18n') || x.getAttribute('data-i18n-html'), x.hasAttribute('data-i18n-html') ? x.innerHTML : x.textContent]));
