@@ -19,6 +19,14 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { ORIGIN, TOOLS, VARIANTS, ALTERNATIVES, LANG_BASE, TEXT } = require('../src/site.js');
+const DC = require('../js/date-calc.js');
+const Calc = require('../js/calc.js');
+const HOLIDAYS = require('../js/holidays-jp.js');
+
+/** 営業日数の表の年。祝日データに収録されている年だけを指定する */
+const TABLE_YEAR = 2027;
+const DISCOUNT_PRICES = [1000, 3000, 5000, 10000];
+const DISCOUNT_RATES = [10, 20, 30, 40, 50];
 
 const ROOT = path.join(__dirname, '..');
 const LANGS = ['ja', 'en'];
@@ -392,6 +400,51 @@ function toolCards(lang) {
   ].join('\n');
 }
 
+/** 月ごとの営業日数の表（土日と祝日を除く。祝日データと日数計算の関数から作る） */
+function businessDayTable(lang) {
+  const ja = lang === 'ja';
+  const cal = DC.createHolidayCalendar(HOLIDAYS);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const sum = { business: 0, weekend: 0, holidays: 0 };
+  const rows = months.map((name, i) => {
+    const r = DC.businessDays(DC.toDayNumber(TABLE_YEAR, i + 1, 1), DC.toDayNumber(TABLE_YEAR, i + 1, DC.daysInMonth(TABLE_YEAR, i + 1)), cal);
+    sum.business += r.businessDays; sum.weekend += r.weekendDays; sum.holidays += r.holidays.length;
+    const list = r.holidays.map((h) => {
+      const d = Number(DC.toISO(h.day).slice(8));
+      return ja ? d + '日 ' + h.name[0] : name + ' ' + d + ' ' + h.name[1];
+    });
+    return '<tr><th scope="row">' + (ja ? (i + 1) + '月' : name) + '</th><td>' + r.businessDays + '</td><td>' + r.weekendDays + '</td><td>' + (escapeText(list.join(ja ? '、' : ', ')) || '—') + '</td></tr>';
+  });
+  const head = ja ? ['月', '営業日数', '土日', '平日の祝日'] : ['Month', 'Business days', 'Weekend days', 'Weekday holidays'];
+  return [
+    '<table class="alt-table biz-table">',
+    '  <thead><tr>' + head.map((h) => '<th scope="col">' + h + '</th>').join('') + '</tr></thead>',
+    '  <tbody>',
+    ...rows.map((r) => '    ' + r),
+    '    <tr><th scope="row">' + (ja ? '合計' : 'Total') + '</th><td>' + sum.business + '</td><td>' + sum.weekend + '</td><td>' + (ja ? sum.holidays + '日' : sum.holidays + ' days') + '</td></tr>',
+    '  </tbody>',
+    '</table>'
+  ].join('\n');
+}
+
+/** 割引早見表（割引後の価格。計算は「割引」タブと同じ関数） */
+function discountTable(lang) {
+  const n = (v) => Calc.format(v, lang === 'ja' ? 'ja-JP' : 'en-US');
+  return [
+    '<table class="alt-table calc-table">',
+    '  <thead><tr><th scope="col">' + (lang === 'ja' ? '割引率' : 'Off') + '</th>' + DISCOUNT_PRICES.map((p) => '<th scope="col">' + n(p) + '</th>').join('') + '</tr></thead>',
+    '  <tbody>',
+    ...DISCOUNT_RATES.map((r) => '    <tr><th scope="row">' + r + '%</th>' + DISCOUNT_PRICES.map((p) => '<td>' + n(Calc.discount(p, r).result) + '</td>').join('') + '</tr>'),
+    '  </tbody>',
+    '</table>'
+  ].join('\n');
+}
+
+/** ガイドの表の差し込み */
+const guidePartial = (lang, name) => partial(name)
+  .replace('{{businessDayTable}}', () => indent(businessDayTable(lang), 2))
+  .replace('{{discountTable}}', () => indent(discountTable(lang), 2));
+
 /** 画像圧縮の画面（見出し・説明・初期値・目標サイズ別ページへのリンク）を組み立てる */
 function toolPartial(lang, toolId) {
   const base = baseOf(toolId);
@@ -456,7 +509,7 @@ function mainContent(lang, toolId) {
     ...(alternativeOf(toolId) ? [] : [
       '  <!-- 使い方ガイド・よくある質問（文言は js/i18n.js の guide.* と同じ内容） -->',
       '  <div class="guide">',
-      indent(partial(variantOf(toolId) ? 'preset-' + variantOf(toolId).preset : 'guide-' + toolId), 4),
+      indent(guidePartial(lang, variantOf(toolId) ? 'preset-' + variantOf(toolId).preset : 'guide-' + toolId), 4),
       '  </div>'
     ]),
     '</main>'

@@ -339,3 +339,22 @@ test('画像ツール: 案内の上限・単位が実装と一致し、ポリシ
     for (const w of words) assert.ok(h.slice(a, h.indexOf('<h2', a + 1)).includes(w), f + ': ' + w);
   }
 });
+
+test('早見表: 2027年の月別営業日数が日数計算と一致する（日本語・英語）', () => {
+  const cells = (html) => [...html.match(/<table class="alt-table biz-table">[\s\S]*?<\/table>/)[0].matchAll(/<tr><th scope="row">[^<]+<\/th><td>(\d+)<\/td>/g)].map((m) => Number(m[1]));
+  const expected = [];
+  for (let m = 1; m <= 12; m++) expected.push(DC.businessDays(DC.toDayNumber(2027, m, 1), DC.toDayNumber(2027, m, DC.daysInMonth(2027, m)), CAL).businessDays);
+  expected.push(DC.businessDays(day('2027-01-01'), day('2027-12-31'), CAL).businessDays);
+  for (const f of ['days/index.html', 'en/days/index.html']) assert.deepEqual(cells(read(f)), expected, f);
+});
+
+test('早見表: 割引後の価格が割引計算と一致する（日本語・英語）', () => {
+  for (const f of ['percent/index.html', 'en/percent/index.html']) {
+    const table = read(f).match(/<table class="alt-table calc-table">[\s\S]*?<\/table>/)[0];
+    const rows = [...table.matchAll(/<tr><th scope="row">(\d+)%<\/th>(.*?)<\/tr>/g)];
+    assert.equal(rows.length, 5, f);
+    for (const [, rate, tds] of rows) {
+      assert.deepEqual([...tds.matchAll(/<td>([^<]+)<\/td>/g)].map((m) => m[1]), [1000, 3000, 5000, 10000].map((p) => fmt(Calc.discount(p, Number(rate)).result)), f + ' ' + rate);
+    }
+  }
+});

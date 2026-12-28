@@ -103,6 +103,14 @@
               "@type": "Answer",
               "text": "Recompressed images do not. Images marked “original file kept” still contain their camera data."
             }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the “quality” number in the list?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is the compression quality used to fit the target. Lower numbers mean smaller, rougher images. If quality 30 is still too large, the image is scaled down."
+            }
           }
         ]
       }
@@ -333,6 +341,10 @@
             <dt data-i18n="preset.200.1.q">Each file is adjusted separately</dt>
             <dd data-i18n="preset.200.1.a">When you add several files, each one is brought under 200 KB. The limit is not for the total.</dd>
           </div>
+          <div class="guide-example">
+            <dt data-i18n="preset.200.2.q">Check the final dimensions</dt>
+            <dd data-i18n="preset.200.2.a">If an image is scaled down to fit, small text can become hard to read. The list shows the final width and height in pixels.</dd>
+          </div>
         </dl>
         <h3 class="guide-heading" data-i18n="preset.faq">FAQ</h3>
         <dl class="faq">
@@ -347,6 +359,10 @@
           <div class="faq-item">
             <dt data-i18n="preset.200.faq.2.q">Does the compressed image keep location data?</dt>
             <dd data-i18n="preset.200.faq.2.a">Recompressed images do not. Images marked “original file kept” still contain their camera data.</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="preset.200.faq.3.q">What is the “quality” number in the list?</dt>
+            <dd data-i18n="preset.200.faq.3.a">It is the compression quality used to fit the target. Lower numbers mean smaller, rougher images. If quality 30 is still too large, the image is scaled down.</dd>
           </div>
         </dl>
       </section>

@@ -35,6 +35,9 @@
       <dd data-i18n-html="guide.percent.5.5.a"><strong>−20%</strong>（差分 −200。−200 ÷ 1,000 × 100）</dd>
     </div>
   </dl>
+  <h3 class="guide-heading" data-i18n="guide.percent.8">割引早見表（割引後の価格）</h3>
+  <p class="alt-note" data-i18n="guide.percent.9">元の価格ごとの、割引後の価格です。「割引」タブと同じ計算で、ほかの価格や割引率も計算できます。</p>
+{{discountTable}}
   <h3 class="guide-heading" data-i18n="guide.percent.6">よくある質問</h3>
   <dl class="faq">
     <div class="faq-item">

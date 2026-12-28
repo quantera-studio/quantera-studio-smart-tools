@@ -342,8 +342,9 @@ git push -u origin main
 2. `js/holidays-jp.js` の `to` を新しい年の 12 月 31 日にし、`years` に新しい年の行を追加する（形式は `'MMDD:名前番号'` をスペース区切り）。
 3. 祝日法の改正（祝日の新設・移動）があった場合は、`tests/jp-holiday-rules.js` も同じように修正する。
 4. `tests/date-calc.test.js` の収録範囲（`HOLIDAYS.to` の確認と、照合する年の上限）と、この README の「1970〜2027 年」「2028 年以降」を新しい年に直す。
-5. `npm test` を実行し、同梱データと規則の照合テストを含めて合格することを確認する。
-6. 作業用ブランチで Pull Request を作り、確認してからマージする。
+5. 日数計算のページの「月別営業日数」の表の年を変える場合は、`scripts/build-pages.js` の `TABLE_YEAR` と `js/i18n.js` の `guide.days.8` を直して `npm run build` する。
+6. `npm test` を実行し、同梱データと規則の照合テストを含めて合格することを確認する。
+7. 作業用ブランチで Pull Request を作り、確認してからマージする。
 
 ### 2028 年分を追加するとき
 
