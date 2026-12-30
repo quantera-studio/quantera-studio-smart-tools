@@ -42,6 +42,18 @@ const LANG_BASE = { ja: '/', en: '/en/' };
 const TEXT = {
   ja: {
     langName: '日本語',
+    // 関係の深いツールへの案内（{…} はリンク先のページ ID とリンクの文字）
+    related: {
+      heading: 'あわせて使えるページ',
+      'compress-image': [
+        '複数の画像を 1 つのファイルで提出したいときは、{image-to-pdf|画像→PDF変換}でまとめられます。',
+        '料金や扱える枚数の違いは、{alternatives-tinypng|TinyPNG と比べた表}で確認できます。'
+      ],
+      'image-to-pdf': [
+        'PDF を小さくしたいときは、JPG の写真を先に{compress-image|画像圧縮}で軽くしてから、PDF にしてください。',
+        'ファイルの扱いの違いは、{alternatives-ilovepdf|iLovePDF と比べた表}で確認できます。'
+      ]
+    },
     ogLocale: 'ja_JP',
     ogImageAlt: 'SMART TOOLS：無料で使えるオンラインツール集',
     privacyHref: '/privacy',
@@ -119,6 +131,11 @@ const TEXT = {
   },
   en: {
     langName: 'EN',
+    related: {
+      heading: 'Related tools',
+      'compress-image': ['Need to send several images as one file? Combine them with {image-to-pdf|Image to PDF}.'],
+      'image-to-pdf': ['To get a smaller PDF, shrink your JPG photos with the {compress-image|image compressor} first.']
+    },
     ogLocale: 'en_US',
     ogImageAlt: 'SMART TOOLS: free online tools',
     privacyHref: '/privacy-en',

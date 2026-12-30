@@ -474,6 +474,21 @@ function compressPartial(lang, toolId) {
     .replace('{{presets}}', links.join('\n'));
 }
 
+/** 関係の深いツールへのリンク（画像ツールの本体ページだけ） */
+function relatedLinks(lang, toolId) {
+  const lines = TEXT[lang].related[toolId];
+  if (!lines) return [];
+  const link = (all, id, label) => '<a href="' + pagePath(lang, id) + '">' + escapeText(label) + '</a>';
+  return [
+    '  <nav class="panel guide-section related" aria-labelledby="related-title">',
+    '    <h2 class="guide-title" id="related-title">' + escapeText(TEXT[lang].related.heading) + '</h2>',
+    '    <ul>',
+    ...lines.map((line) => '      <li>' + escapeText(line).replace(/\{([a-z-]+)\|([^}]+)\}/g, link) + '</li>'),
+    '    </ul>',
+    '  </nav>'
+  ];
+}
+
 function mainContent(lang, toolId) {
   if (!toolId) {
     return [
@@ -513,6 +528,7 @@ function mainContent(lang, toolId) {
       indent(guidePartial(lang, variantOf(toolId) ? 'preset-' + variantOf(toolId).preset : 'guide-' + toolId), 4),
       '  </div>'
     ]),
+    ...relatedLinks(lang, toolId),
     '</main>'
   ].join('\n');
 }
