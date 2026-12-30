@@ -4,7 +4,7 @@
  * - Cookie の利用に同意した場合だけ Google のタグ（gtag.js）を読み込みます。
  *   同意前・拒否時は Google への通信も Cookie の保存も一切行いません。
  * - 送信するのは「どのツールを使ったか」「表示言語」などの一般的な情報だけです。
- *   入力した文章・数値・日付・計算結果は送信しません（イベントの値はすべてこのファイル内の固定値）。
+ *   入力した文章・数値・日付・計算結果、画像やファイル名は送信しません（イベントの値はすべてこのファイル内の固定値）。
  * - 各ツールの画面は次のイベントを document に通知するだけで、GA4 のことは知りません。
  *     smart:toolview  { tool }                        … ツールを表示した
  *     smart:tooluse   { tool, mode?, action?, settle? } … 計算・操作が成功した
@@ -18,9 +18,9 @@
   var THROTTLE_MS = 1000; // 同じ操作の連続送信をまとめる間隔
 
   // 送信してよい値の一覧（これ以外の値は送らない）
-  var TOOL_NAMES = { 'percent': 'percent', 'text-counter': 'text_counter', 'days': 'days', 'loan': 'loan', 'qr-code': 'qr_code' };
+  var TOOL_NAMES = { 'percent': 'percent', 'text-counter': 'text_counter', 'days': 'days', 'loan': 'loan', 'qr-code': 'qr_code', 'image-to-pdf': 'image_to_pdf', 'compress-image': 'compress_image' };
   var MODES = { percent: 1, discount: 1, change: 1, between: 1, until: 1, since: 1, business: 1, text: 1, wifi: 1 };
-  var ACTIONS = { input: 1, copy: 1, clear: 1, download_png: 1, download_svg: 1 };
+  var ACTIONS = { input: 1, copy: 1, clear: 1, download_png: 1, download_svg: 1, compress: 1, download: 1, download_zip: 1, create_pdf: 1 };
   var LANGS = { ja: 1, en: 1 };
 
   var lang = LANGS[document.documentElement.lang] ? document.documentElement.lang : 'ja';

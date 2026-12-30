@@ -647,6 +647,53 @@ function parseHits(raw) {
   }
 
   // ------------------------------------------------------------------
+  // 9c. 画像圧縮・画像→PDF：同意した場合だけ、ツール名と操作だけを送る（画像・ファイル名は送らない）
+  // ------------------------------------------------------------------
+  {
+    const NAME = 'SecretPhotoQq7';
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC', 'base64');
+    const file = { name: NAME + '.png', mimeType: 'image/png', buffer: png };
+    const useImageTools = async (page, prefix) => {
+      await page.goto(withLang(prefix, 'compress-image-100kb/'));
+      await page.setInputFiles('[data-file-input]', [file]);
+      await page.waitForFunction(() => !document.querySelector('[data-zip]').disabled);
+      await sleep(1300);
+      for (const sel of ['.cmp-actions .btn-copy >> nth=1', '[data-zip]']) await Promise.all([page.waitForEvent('download'), page.click(sel)]);
+      const compress = await layerEvents(page);
+      await sleep(300);
+      await page.goto(withLang(prefix, 'image-to-pdf/'));
+      await page.setInputFiles('[data-file-input]', [file]);
+      await page.waitForSelector('.thumb');
+      await Promise.all([page.waitForEvent('download'), page.click('[data-create]')]);
+      await sleep(300);
+      return { compress, pdf: await layerEvents(page) };
+    };
+    for (const lang of ['ja', 'en']) {
+      const { ctx, page, rec } = await setup({ ctx: { acceptDownloads: true } });
+      await useImageTools(page, lang);
+      check(`image tools ${lang}: zero external requests before choosing`, rec.google.length === 0, rec.google);
+      await page.click('#consent-banner [data-consent-reject]');
+      await useImageTools(page, lang);
+      check(`image tools ${lang}: zero external requests after declining`, rec.google.length === 0, rec.google);
+      await page.click('.site-footer [data-consent-open]');
+      await page.click('#consent-banner [data-consent-accept]');
+      rec.raw.length = 0;
+      const r = await useImageTools(page, lang);
+      await rec.waitFor(() => false, 3000);
+      const list = (evs) => evs.filter((e) => e.name === 'tool_view' || e.name === 'tool_use').map((e) => [e.name, e.params.tool_name, e.params.action || '', e.params.site_language].join('/'));
+      check(`image tools ${lang}: compress events`, JSON.stringify(list(r.compress)) === JSON.stringify([`tool_view/compress_image//${lang}`, `tool_use/compress_image/compress/${lang}`, `tool_use/compress_image/download/${lang}`, `tool_use/compress_image/download_zip/${lang}`]), list(r.compress));
+      check(`image tools ${lang}: pdf events`, JSON.stringify(list(r.pdf)) === JSON.stringify([`tool_view/image_to_pdf//${lang}`, `tool_use/image_to_pdf/create_pdf/${lang}`]), list(r.pdf));
+      check(`image tools ${lang}: hits received for both tools`, ['compress_image', 'image_to_pdf'].every((t) => rec.events('tool_use').some((e) => e['ep.tool_name'] === t)), rec.hits().map((e) => [e.en, e['ep.tool_name']]));
+      const everything = [JSON.stringify(rec.raw), JSON.stringify(rec.google), JSON.stringify(await layerEvents(page))].join('\n');
+      check(`image tools ${lang}: no file name in hits or events`, !everything.includes(NAME));
+      const custom = [...new Set(rec.hits().flatMap((e) => Object.keys(e).filter((k) => /^epn?\./.test(k)).map((k) => k.replace(/^epn?\./, ''))))];
+      check(`image tools ${lang}: only allowed params`, custom.every((k) => ALLOWED_PARAMS.includes(k)), custom);
+      check(`image tools ${lang}: no unexpected external requests / errors`, rec.blocked.length === 0 && rec.errors.length === 0, [rec.blocked, rec.errors]);
+      await rec.close();
+    }
+  }
+
+  // ------------------------------------------------------------------
   // 10. スマートフォン：はみ出し・押しやすさ
   // ------------------------------------------------------------------
   for (const [name, path] of [['index', ''], ['index en', 'en/'], ['percent', 'percent/'], ['text en', 'en/text-counter/'], ['days', 'days/'], ['loan', 'loan/'], ['loan en', 'en/loan/'], ['qr', 'qr-code/'], ['qr en', 'en/qr-code/'], ['policy', 'privacy.html'], ['policy en', 'privacy-en.html']]) {

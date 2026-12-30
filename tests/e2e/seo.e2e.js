@@ -68,7 +68,7 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   const ALTERNATIVES = ['alternatives/ilovepdf/', 'alternatives/tinypng/']; // 日本語のみ（hreflang なし）
   const PAGES = TOOL_PAGES.concat(ALTERNATIVES, ['privacy', 'privacy-en']);
   check('sitemap.xml lists exactly the 32 public pages', parsed.urls && parsed.urls.length === PAGES.length && parsed.urls.every((u, i) => u.name === 'url' && u.loc === SITE + PAGES[i]), parsed.urls && parsed.urls.map((u) => u.loc));
-  check('sitemap.xml <url> has only <loc> and hreflang links (no unfounded lastmod)', parsed.urls && parsed.urls.every((u) => u.children.every((c) => c === 'loc' || c === 'xhtml:link') && u.children[0] === 'loc'), parsed.urls);
+  check('sitemap.xml <url> has <loc>, one <lastmod> and hreflang links only', parsed.urls && parsed.urls.every((u) => u.children[0] === 'loc' && u.children[1] === 'lastmod' && u.children.slice(2).every((c) => c === 'xhtml:link')), parsed.urls);
 
   // 登録 URL が実際に公開されているページで、canonical・hreflang がサイトマップと一致すること
   const I18N = (() => { const g = {}; new Function('self', fs.readFileSync(path.join(ROOT, 'js/i18n.js'), 'utf8')).call(g, g); return g.SmartI18n; })();

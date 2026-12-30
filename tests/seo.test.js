@@ -218,7 +218,7 @@ test('sitemap.xml: XML 宣言・名前空間・UTF-8', () => {
   assert.equal(xml.charCodeAt(0), 0x3C, 'BOM なし');
 });
 
-test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL を絶対 URL で登録し、hreflang はページと一致。根拠のない lastmod 等は無い', () => {
+test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL を絶対 URL で登録し、hreflang はページと一致。lastmod は src/lastmod.json の日付', () => {
   const xml = read('sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
   const expected = [];
@@ -226,7 +226,16 @@ test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL
   expected.push(...ALTERNATIVES.map((a) => SITE + a), SITE + 'privacy', SITE + 'privacy-en');
   assert.deepEqual(locs, expected);
   assert.equal((xml.match(/<url>/g) || []).length, 32);
-  assert.doesNotMatch(xml, /<lastmod>|<changefreq>|<priority>/);
+  assert.doesNotMatch(xml, /<changefreq>|<priority>/);
+  // 全 URL に 1 つずつ lastmod（YYYY-MM-DD の実在する日付）があり、記録と一致する
+  const dates = JSON.parse(read('src/lastmod.json'));
+  const entries = [...xml.matchAll(/<loc>https:\/\/tools\.quanteraonline\.com([^<]*)<\/loc>\s*<lastmod>([^<]*)<\/lastmod>/g)];
+  assert.equal(entries.length, 32);
+  for (const [, url, date] of entries) {
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/, url);
+    assert.equal(new Date(date + 'T00:00:00Z').toISOString().slice(0, 10), date, url);
+    assert.equal(date, dates[url].date, url);
+  }
   for (const block of xml.split('<url>').slice(1)) {
     const loc = block.match(/<loc>([^<]*)<\/loc>/)[1];
     const p = PAGES.find((x) => x.url === loc);
@@ -236,7 +245,7 @@ test('sitemap.xml: 28 ページ + プライバシーポリシー日英の 32 URL
     const pageAlts = Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
     assert.deepEqual(alts, pageAlts, loc);
   }
-  const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>|<xhtml:link [^>]*\/>/g, '');
+  const rest = xml.replace(/<\?xml[^>]*\?>/, '').replace(/<urlset [^>]*>|<\/urlset>|<\/?url>|<\/?loc>|<lastmod>[\d-]+<\/lastmod>|<xhtml:link [^>]*\/>/g, '');
   assert.doesNotMatch(rest, /[<>&]/, '想定外の要素や未エスケープ文字が無い');
   for (const f of PAGES.map((p) => p.file).concat('privacy.html', 'privacy-en.html')) assert.ok(fs.existsSync(path.join(root, f)), f);
 });

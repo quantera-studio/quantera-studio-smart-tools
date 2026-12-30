@@ -18,6 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const crypto = require('crypto');
 const { ORIGIN, TOOLS, VARIANTS, ALTERNATIVES, LANG_BASE, TEXT } = require('../src/site.js');
 const DC = require('../js/date-calc.js');
 const Calc = require('../js/calc.js');
@@ -562,15 +563,41 @@ function buildPage(lang, toolId) {
   return html;
 }
 
+/*
+ * sitemap.xml の lastmod（ページを最後に変えた日）。
+ * src/lastmod.json に、ページごとの本文などの要約値と日付を記録する。
+ * 本文・タイトル・説明が変わったページだけ、ビルドした日（日本時間）に更新する。
+ */
+const LASTMOD_FILE = path.join(ROOT, 'src', 'lastmod.json');
+
+/** 日付を変えるかどうかを決める部分（ヘッダー・フッター・Cookie の案内の変更は含めない） */
+function significant(html) {
+  return [/<title>[\s\S]*?<\/title>/, /<meta name="description"[^>]*>/, /<main\b[\s\S]*<\/main>/]
+    .map((re) => (html.match(re) || [''])[0]).join('\n');
+}
+
+function lastmods(entries, stored, today) {
+  const out = {};
+  for (const { path: url, html } of entries) {
+    const hash = crypto.createHash('sha256').update(significant(html)).digest('hex').slice(0, 16);
+    const prev = stored[url];
+    out[url] = { date: prev && prev.hash === hash ? prev.date : today, hash };
+  }
+  return out;
+}
+
+const todayInJapan = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
+
 /** sitemap.xml（22ページ + プライバシーポリシー2ページ。各ページの言語版も記載） */
-function sitemap() {
+function sitemap(dates) {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
   ];
+  const urlLines = (p) => ['    <loc>' + abs(p) + '</loc>', '    <lastmod>' + dates[p].date + '</lastmod>'];
   [null].concat(PAGE_IDS).forEach((toolId) => {
     LANGS.forEach((lang) => {
-      lines.push('  <url>', '    <loc>' + abs(pagePath(lang, toolId)) + '</loc>');
+      lines.push('  <url>', ...urlLines(pagePath(lang, toolId)));
       LANGS.concat('x-default').forEach((alt) => {
         const target = alt === 'x-default' ? 'ja' : alt;
         lines.push('    <xhtml:link rel="alternate" hreflang="' + alt + '" href="' + abs(pagePath(target, toolId)) + '"/>');
@@ -578,8 +605,8 @@ function sitemap() {
       lines.push('  </url>');
     });
   });
-  ALTERNATIVES.forEach((x) => lines.push('  <url>', '    <loc>' + abs(pagePath('ja', x.id)) + '</loc>', '  </url>'));
-  ['/privacy', '/privacy-en'].forEach((p) => lines.push('  <url>', '    <loc>' + abs(p) + '</loc>', '  </url>'));
+  ALTERNATIVES.forEach((x) => lines.push('  <url>', ...urlLines(pagePath('ja', x.id)), '  </url>'));
+  ['/privacy', '/privacy-en'].forEach((p) => lines.push('  <url>', ...urlLines(p), '  </url>'));
   lines.push('</urlset>', '');
   return lines.join('\n');
 }
@@ -592,7 +619,12 @@ function allPages() {
     });
   });
   ALTERNATIVES.forEach((x) => pages.push({ lang: 'ja', toolId: x.id, file: outFile('ja', x.id), path: pagePath('ja', x.id), html: buildPage('ja', x.id) }));
-  pages.push({ file: path.join(ROOT, 'sitemap.xml'), html: sitemap() });
+  // プライバシーポリシーは手書きの HTML
+  const policies = ['/privacy', '/privacy-en'].map((p) => ({ path: p, html: fs.readFileSync(path.join(ROOT, p.slice(1) + '.html'), 'utf8') }));
+  const stored = fs.existsSync(LASTMOD_FILE) ? JSON.parse(fs.readFileSync(LASTMOD_FILE, 'utf8')) : {};
+  const dates = lastmods(pages.concat(policies), stored, todayInJapan());
+  pages.push({ file: LASTMOD_FILE, html: JSON.stringify(dates, null, 2) + '\n' });
+  pages.push({ file: path.join(ROOT, 'sitemap.xml'), html: sitemap(dates) });
   return pages;
 }
 

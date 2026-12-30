@@ -1,0 +1,130 @@
+{
+  "/": {
+    "date": "2026-12-26",
+    "hash": "2501e589f4db8de9"
+  },
+  "/percent/": {
+    "date": "2026-12-29",
+    "hash": "74ffeb1084a53809"
+  },
+  "/text-counter/": {
+    "date": "2026-12-26",
+    "hash": "7e3f37fffe2a84bb"
+  },
+  "/days/": {
+    "date": "2026-12-29",
+    "hash": "c3038a58ad034a26"
+  },
+  "/loan/": {
+    "date": "2026-12-28",
+    "hash": "b3b6aa4500aae862"
+  },
+  "/qr-code/": {
+    "date": "2026-12-26",
+    "hash": "5e5ea097575b762d"
+  },
+  "/image-to-pdf/": {
+    "date": "2026-12-26",
+    "hash": "4c8884007173451e"
+  },
+  "/compress-image/": {
+    "date": "2026-12-28",
+    "hash": "d1358b594f2782e9"
+  },
+  "/compress-image-100kb/": {
+    "date": "2026-12-29",
+    "hash": "63683c40548e819c"
+  },
+  "/compress-image-200kb/": {
+    "date": "2026-12-29",
+    "hash": "fdb334607551aa08"
+  },
+  "/compress-image-500kb/": {
+    "date": "2026-12-29",
+    "hash": "81d1634594924a39"
+  },
+  "/compress-image-1mb/": {
+    "date": "2026-12-29",
+    "hash": "d87591dd3234bf07"
+  },
+  "/compress-image-2mb/": {
+    "date": "2026-12-29",
+    "hash": "821e15e5136dce64"
+  },
+  "/compress-image-3mb/": {
+    "date": "2026-12-29",
+    "hash": "cd0d2da59a8a976e"
+  },
+  "/en/": {
+    "date": "2026-12-26",
+    "hash": "0a3a8fefb6b23bba"
+  },
+  "/en/percent/": {
+    "date": "2026-12-29",
+    "hash": "08f70f324c72fdc7"
+  },
+  "/en/text-counter/": {
+    "date": "2026-12-26",
+    "hash": "fa3c09830293266d"
+  },
+  "/en/days/": {
+    "date": "2026-12-29",
+    "hash": "33ffba02ae09dd10"
+  },
+  "/en/loan/": {
+    "date": "2026-12-28",
+    "hash": "33c7a84b9abe3779"
+  },
+  "/en/qr-code/": {
+    "date": "2026-12-26",
+    "hash": "9bdf8bc865160fc2"
+  },
+  "/en/image-to-pdf/": {
+    "date": "2026-12-26",
+    "hash": "a27f7c442b08f69d"
+  },
+  "/en/compress-image/": {
+    "date": "2026-12-28",
+    "hash": "dd607fe0ddb29980"
+  },
+  "/en/compress-image-100kb/": {
+    "date": "2026-12-29",
+    "hash": "45489ff350809900"
+  },
+  "/en/compress-image-200kb/": {
+    "date": "2026-12-29",
+    "hash": "4c0d787e496f1bdb"
+  },
+  "/en/compress-image-500kb/": {
+    "date": "2026-12-29",
+    "hash": "fcbc8edc2af1e359"
+  },
+  "/en/compress-image-1mb/": {
+    "date": "2026-12-29",
+    "hash": "77ae039d294d9002"
+  },
+  "/en/compress-image-2mb/": {
+    "date": "2026-12-29",
+    "hash": "d6f2e1b8fca08866"
+  },
+  "/en/compress-image-3mb/": {
+    "date": "2026-12-29",
+    "hash": "af0c8ba05f75be12"
+  },
+  "/alternatives/ilovepdf/": {
+    "date": "2026-12-26",
+    "hash": "fcaff8cc36ca2be6"
+  },
+  "/alternatives/tinypng/": {
+    "date": "2026-12-28",
+    "hash": "d143450885c0a610"
+  },
+  "/privacy": {
+    "date": "2026-12-27",
+    "hash": "a57435a92b12a2de"
+  },
+  "/privacy-en": {
+    "date": "2026-12-27",
+    "hash": "37703dcae445ab54"
+  }
+}
