@@ -29,6 +29,9 @@ test('公開フォルダ: サイトマップの全ページと参照ファイル
       }
     }
     for (const p of ['404.html', '_headers', 'robots.txt']) assert.ok(has(p), p);
+    // IndexNow の確認用ファイル: 中身はファイル名と同じ文字列だけ（改行・空白なし）
+    const key = 'ed204055930d424e999b7de5401d1609';
+    assert.equal(fs.readFileSync(path.join(out, key + '.txt'), 'utf8'), key);
     for (const p of ['README.md', 'docs', 'src', 'scripts', 'tests', 'package.json', 'package-lock.json', 'CNAME', '.github', 'node_modules']) assert.ok(!has(p), p);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });

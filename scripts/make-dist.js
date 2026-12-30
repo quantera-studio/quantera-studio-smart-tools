@@ -12,6 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const top = (slug) => slug.split('/')[0];
 const PUBLIC = [...new Set([
   'index.html', 'privacy.html', 'privacy-en.html', '404.html', 'robots.txt', 'sitemap.xml', '_headers',
+  'ed204055930d424e999b7de5401d1609.txt', // IndexNow の確認用ファイル（検索エンジンへの更新通知）
   'assets', 'css', 'js',
   ...TOOLS.concat(VARIANTS, ALTERNATIVES).map((x) => top(x.slug)),
   ...Object.values(LANG_BASE).map((base) => top(base.slice(1))).filter(Boolean)
