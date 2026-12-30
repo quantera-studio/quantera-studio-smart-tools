@@ -42,6 +42,12 @@
   var run = 0;          // 設定を変えたら増やし、古い圧縮の結果は使わない
   var chain = Promise.resolve();
   var timer = 0;
+  var compressed = false; // 圧縮に成功して、まだ通知していない
+
+  // アクセス解析用の通知（操作の種類だけ。画像・ファイル名・大きさは含めない）
+  function notify(action, settle) {
+    document.dispatchEvent(new CustomEvent('smart:tooluse', { detail: { tool: 'compress-image', action: action, settle: settle } }));
+  }
 
   // このブラウザがキャンバスから WebP を作れるか（Safari は作れない）
   var webp = (function () {
@@ -164,6 +170,7 @@
         drop(item.result);
         item.result = r;
         item.error = false;
+        compressed = true;
         refresh(item);
         if (selected === item || !selected) select(item);
       }, function (e) {
@@ -234,7 +241,11 @@
     item.download = make('button', 'btn-copy', t('cmp.download'));
     item.download.type = 'button';
     item.download.setAttribute('aria-label', t('cmp.downloadLabel', { name: item.name }));
-    item.download.addEventListener('click', function () { if (item.result) F.save(item.result.blob, item.result.name); });
+    item.download.addEventListener('click', function () {
+      if (!item.result) return;
+      F.save(item.result.blob, item.result.name);
+      notify('download');
+    });
     var del = make('button', 'thumb-btn thumb-btn--remove', '×');
     del.type = 'button';
     del.setAttribute('aria-label', t('img.remove', { name: item.name }));
@@ -274,6 +285,8 @@
     var done = items.filter(function (i) { return i.result; });
     var pending = items.length - done.length - items.filter(function (i) { return i.error; }).length;
     zipButton.disabled = pending > 0 || !done.length;
+    // まとめて読み込んだ画像がすべて終わったら 1 回だけ（画質を動かしている間は送らない）
+    if (compressed && pending === 0 && done.length) { compressed = false; notify('compress', true); }
     clearButton.disabled = !items.length;
     panel.hidden = !items.length;
     if (!items.length) { summary.textContent = ''; status.textContent = ''; return; }
@@ -363,6 +376,7 @@
     })).then(function (entries) {
       F.save(new Blob(Img.buildZip(entries), { type: 'application/zip' }), 'images-compressed.zip');
       status.textContent = t('cmp.zipped', { n: entries.length });
+      notify('download_zip');
     }).catch(function () {
       status.textContent = t('img.err.failed');
     }).then(function () { zipButton.disabled = false; });

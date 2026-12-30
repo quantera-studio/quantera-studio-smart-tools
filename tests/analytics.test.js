@@ -108,11 +108,13 @@ test('ページごとの読み込み：ツールのページは tools-nav.js（t
   assert.match(read('js/legacy-redirect.js'), /window\.SmartRedirecting = true;[\s\S]*location\.replace\(/);
 });
 
-test('画像ツール：通信・保存の処理が無く、アクセス解析へ画像の情報を渡さない', () => {
+test('画像ツール：通信・保存の処理が無く、アクセス解析へはツール名と操作の種類だけを渡す', () => {
   ['js/image-core.js', 'js/image-files.js', 'js/image-to-pdf.js', 'js/compress-image.js'].forEach((f) => {
     const js = read(f);
     assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|console\./, f);
-    assert.doesNotMatch(js, /smart:tool/, f);
+    for (const m of js.matchAll(/new CustomEvent\('smart:[a-z]+', \{([\s\S]*?)\}\)\)/g)) {
+      assert.match(m[1].trim(), /^detail: \{ tool: '(compress-image|image-to-pdf)', action: (action, settle: settle|'create_pdf') \}$/, f);
+    }
   });
 });
 
@@ -267,4 +269,12 @@ test('プライバシーポリシー：表の列名・第三者提供の対象�
     const measures = rights.slice(rights.indexOf('安全管理のために講じた措置') + 1 || rights.indexOf('Security measures'));
     assert.ok(!notSecurity.test(measures.slice(0, measures.indexOf('</dd>'))), f + ': 安全管理措置');
   });
+});
+
+test('画像ツールの通知: ツール名と操作は送信してよい値の一覧にある', () => {
+  const js = read('js/analytics.js');
+  assert.match(js, /'image-to-pdf': 'image_to_pdf', 'compress-image': 'compress_image'/);
+  const actions = [...read('js/compress-image.js').matchAll(/notify\('([a-z_]+)'/g)].map((m) => m[1]).concat('create_pdf');
+  assert.deepStrictEqual(actions.sort(), ['compress', 'create_pdf', 'download', 'download_zip']);
+  for (const a of actions) assert.ok(new RegExp('var ACTIONS = \\{[^}]*\\b' + a + ': 1').test(js), a);
 });

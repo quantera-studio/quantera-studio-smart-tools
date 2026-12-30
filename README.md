@@ -324,7 +324,7 @@ git push -u origin main
 
 - SNS 共有用の画像は `assets/og-ja.png`・`og-en.png`（`node scripts/make-og-images.js` で作り直せます）。構造化データの FAQPage は、各ツールのページの「よくある質問」から自動で作ります。
 - `sitemap.xml` は `npm run build` で生成します（直接編集しない）。登録しているのは 32 ページです：日本語・英語の 28 ページ（トップ、7 つのツール、画像圧縮の目標サイズ別 6 ページと、それぞれの `/en/` 版。もう一方の言語のページを `xhtml:link` で記載）、日本語のみの比較 2 ページと、プライバシーポリシー `privacy.html`・`privacy-en.html`。以前の URL（`/#days`・`/?lang=en` など）は登録しません。
-- `lastmod`（最終更新日）は、内容を実際に更新した日付が分かる場合だけ追加します。
+- `lastmod`（最終更新日）は、ページのタイトル・説明文・本文（`<main>`）が変わったときだけ、`npm run build` した日（日本時間）に変わります。記録は `src/lastmod.json` です（手で直さない）。`privacy.html` などを直接編集したあとも `npm run build` を実行してください。
 - Search Console では「サイトマップ」に `https://tools.quanteraonline.com/sitemap.xml` を送信します。
 
 ## 新しいツールを追加するには（開発者向け）

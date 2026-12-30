@@ -198,6 +198,8 @@
       var blob = new Blob(Img.buildPdf(pages), { type: 'application/pdf' });
       F.save(blob, 'images.pdf');
       status.textContent = t('pdf.done', { n: pages.length, size: Img.formatBytes(blob.size) });
+      // アクセス解析用の通知（操作の種類だけ。画像・ファイル名・枚数は含めない）
+      document.dispatchEvent(new CustomEvent('smart:tooluse', { detail: { tool: 'image-to-pdf', action: 'create_pdf' } }));
     }).catch(function (e) {
       status.textContent = t('pdf.err', { name: e && e.message ? e.message : '' });
     }).then(function () {
