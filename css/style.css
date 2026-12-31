@@ -1165,6 +1165,9 @@ a.lang-btn { display: inline-flex; align-items: center; justify-content: center;
 .guide { display: grid; gap: 20px; margin: 0 0 56px; }
 .guide-section { padding: 28px; font-size: 0.95rem; line-height: 1.8; color: var(--text-muted); }
 .guide-title { font-size: 1.25rem; line-height: 1.45; color: var(--text); margin-bottom: 10px; }
+.related { margin-top: 24px; }
+.related ul { padding-left: 1.2em; }
+.related a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .guide-heading {
   margin: 26px 0 12px;
   padding-left: 12px;

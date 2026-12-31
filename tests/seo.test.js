@@ -318,7 +318,9 @@ test('比較ページ（日本語のみ）: タイトル・canonical・hreflang 
     assert.doesNotMatch(html, /<img[^>]+(ilovepdf|tinypng)/i, dir);
     const graph = jsonLd(html)[0]['@graph'];
     assert.equal(graph.find((x) => x['@type'] === 'FAQPage').mainEntity.length, 3, dir);
-    for (const other of ['index.html', 'en/index.html', tool + '/index.html']) assert.ok(!read(other).includes('/alternatives/'), other);
+    // トップページからはリンクしない。関係するツールの本体ページ（日本語）からだけリンクする
+    for (const other of ['index.html', 'en/index.html', 'en/' + tool + '/index.html']) assert.ok(!read(other).includes('/alternatives/'), other);
+    assert.ok(read(tool + '/index.html').includes('href="/' + dir + '"'), tool + ' -> ' + dir);
   }
 });
 
@@ -345,4 +347,14 @@ test('無料の表示: トップページの 1 行、追加したサイズ別ペ
   for (const file of PAGES.map((p) => p.file).concat(ALTERNATIVES.map((a) => a + 'index.html'))) {
     assert.doesNotMatch(read(file), /広告なし|広告は表示|ad-free|no ads/i, file);
   }
+});
+
+test('内部リンク: サイトマップの全ページに、ほかのページからのリンクがある', () => {
+  const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].slice(SITE.length - 1));
+  const fileOf = (p) => (p.endsWith('/') ? p + 'index.html' : p + '.html').slice(1);
+  const linked = new Set();
+  for (const p of locs) {
+    for (const m of read(fileOf(p)).matchAll(/<a\b[^>]*\shref="([^"#?]+)/g)) if (m[1] !== p) linked.add(m[1]);
+  }
+  assert.deepEqual(locs.filter((p) => !linked.has(p)), []);
 });
