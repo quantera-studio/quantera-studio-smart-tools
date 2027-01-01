@@ -1,5 +1,5 @@
 # 自動テスト（単体テスト + Playwright による画面テスト）
-# Pull Request と main への push で実行。サイトの公開（GitHub Pages）には影響しません。
+# Pull Request と main への push で実行。サイトの公開（Cloudflare Pages）には影響しません。
 name: Tests
 
 on:

@@ -12,7 +12,7 @@ const { BASE_URL, createChecker } = require('./lib');
 const C = createChecker('seo');
 const check = C.check;
 const ROOT = path.join(__dirname, '..', '..');
-const SITE = 'https://' + fs.readFileSync(path.join(ROOT, 'CNAME'), 'utf8').trim() + '/';
+const SITE = require('../../src/site.js').ORIGIN + '/';
 const isLive = new URL(BASE_URL).origin + '/' === SITE;
 
 (async () => {
@@ -126,7 +126,7 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   check('28 pages have 28 different titles', titles.size === 28, [...titles]);
   check('hub ja title matches i18n.js', [...titles][0] === I18N.ja['meta.title'], [...titles][0]);
 
-  // ディレクトリの URL は末尾の / へ転送される（GitHub Pages と同じ。ローカルのテストサーバーも同じ動作）
+  // ディレクトリの URL は末尾の / へ転送される（Cloudflare Pages と同じ。ローカルのテストサーバーも同じ動作）
   const noSlash = await get((isLive ? SITE : root) + 'percent');
   check('/percent (no slash) redirects to /percent/', noSlash.redirected && noSlash.url === (isLive ? SITE : root) + 'percent/' && noSlash.status === 200, [noSlash.url, noSlash.status]);
 
@@ -138,15 +138,6 @@ const isLive = new URL(BASE_URL).origin + '/' === SITE;
   check('robots.txt content', robots.split('\n').filter(Boolean).join('|') === ['User-agent: *', 'Allow: /', 'Sitemap: ' + SITE + 'sitemap.xml'].join('|'), robots);
   check('robots.txt sitemap URL points to sitemap location', robots.includes('Sitemap: ' + SITE + 'sitemap.xml'));
 
-  if (isLive) {
-    // 独自ドメイン設定（CNAME）が有効なまま: github.io の URL は独自ドメインへ転送される
-    const gh = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/');
-    check('github.io URL redirects (301) to custom domain', gh.firstStatus === 301 && gh.firstLocation === SITE && gh.url === SITE && gh.status === 200, [gh.firstStatus, gh.firstLocation, gh.url]);
-    const ghp = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/en/days/');
-    check('github.io /en/days/ redirects to custom domain', ghp.url === SITE + 'en/days/' && ghp.status === 200, [ghp.url, ghp.status]);
-    const ghs = await get('https://quantera-studio.github.io/quantera-studio-smart-tools/sitemap.xml');
-    check('github.io sitemap.xml redirects to custom-domain sitemap', ghs.url === SITE + 'sitemap.xml' && ghs.status === 200, [ghs.url, ghs.status]);
-  }
   await browser.close();
   C.done();
 })();
