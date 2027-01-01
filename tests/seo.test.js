@@ -14,8 +14,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
-const domain = read('CNAME').trim();          // 独自ドメイン（GitHub Pages の CNAME）
-const SITE = 'https://' + domain + '/';
+const SITE = require('../src/site.js').ORIGIN + '/'; // 独自ドメイン（Cloudflare Pages の Custom domains）
 
 const TOOLS = ['percent', 'text-counter', 'days', 'loan', 'qr-code', 'image-to-pdf', 'compress-image',
   'compress-image-100kb', 'compress-image-200kb', 'compress-image-500kb',
@@ -38,9 +37,8 @@ const title = (html) => html.match(/<title>([^<]*)<\/title>/)[1];
 const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
-test('CNAME は独自ドメイン 1 行だけ', () => {
-  assert.equal(domain, 'tools.quanteraonline.com');
-  assert.match(read('CNAME'), /^[a-z0-9.-]+\s*$/);
+test('サイトの URL は独自ドメイン', () => {
+  assert.equal(SITE, 'https://tools.quanteraonline.com/');
 });
 
 test('生成したページ・sitemap.xml は最新（node scripts/build-pages.js --check）', () => {
@@ -256,8 +254,7 @@ test('robots.txt: 指定どおりの内容で、サイトマップは同じ独�
   assert.doesNotMatch(read('robots.txt'), /Disallow/);
 });
 
-test('sitemap.xml / robots.txt は公開ルートにあり、Jekyll に除外されない', () => {
-  assert.ok(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll によりファイルがそのまま公開される');
+test('sitemap.xml / robots.txt は公開ルートにある', () => {
   for (const f of ['sitemap.xml', 'robots.txt']) assert.ok(fs.statSync(path.join(root, f)).isFile());
 });
 

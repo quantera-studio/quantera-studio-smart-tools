@@ -98,7 +98,7 @@ URL・テキスト、または Wi-Fi の接続情報から QRコードを作り�
 
 - `location.replace` で移動するので、履歴は増えません（「戻る」で以前の URL に戻りません）。`lang` 以外のクエリはそのまま引き継ぎます。
 - 移動するページではアクセス解析を開始しません。page_view と tool_view は移動先のページで 1 回ずつだけ送ります。
-- 移動は JavaScript で行います（`#…` の部分はサーバーに送られず、GitHub Pages ではサーバー側の 301 リダイレクトも設定できないため）。JavaScript が無効の場合はトップページがそのまま表示され、各ツールへのリンクから移動できます。
+- 移動は JavaScript で行います（`#…` の部分はサーバーに送られないため）。JavaScript が無効の場合はトップページがそのまま表示され、各ツールへのリンクから移動できます。
 
 ## 特長
 
@@ -181,8 +181,10 @@ smart-tools/
 ├── package.json        … テスト用コマンドの定義（サイトの公開には不要）
 ├── robots.txt          … 検索エンジン向け設定（サイトマップの場所も記載）
 ├── sitemap.xml         … XML サイトマップ（Google Search Console に送信する）※ 生成
-├── CNAME               … 独自ドメイン（tools.quanteraonline.com）の設定。削除・変更しないこと
-└── .nojekyll           … GitHub Pages にファイルをそのまま公開させるための空ファイル
+├── 404.html            … 存在しない URL の表示
+├── _headers            … Cloudflare Pages の設定（仮の URL を検索結果に載せない）
+├── scripts/make-dist.js … 公開するファイルだけを dist/ にコピー（Cloudflare Pages の Build command）
+└── ed204055930d424e999b7de5401d1609.txt … IndexNow の確認用ファイル
 ```
 
 ## 手元で動かす
@@ -233,75 +235,43 @@ npm run test:e2e
 
 ---
 
-## GitHub Pages で公開する手順（初心者向け）
+## 公開の仕組み（Cloudflare Pages）
 
-> 公開済みのサイトを更新するときの流れ（作業ブランチ → Pull Request → マージで自動公開）、公開前後の確認、問題が起きたときの戻し方、GA4 の確認方法、定期的な保守は [運用手順書（docs/OPERATIONS.md）](docs/OPERATIONS.md) にまとめています。この章は最初に公開するときの説明です。
+> 公開前後の確認、問題が起きたときの戻し方、GA4 の確認方法、定期的な保守は [運用手順書（docs/OPERATIONS.md）](docs/OPERATIONS.md) にまとめています。
 
-GitHub Pages を使うと、無料でこのサイトをインターネットに公開できます。
-ここではコマンドを使わず、ブラウザだけで公開する方法を説明します。
+- このサイトは **Cloudflare Pages** で公開しています。`main` ブランチに変更がマージされると、Cloudflare Pages が自動で公開します。
+- 独自ドメイン `tools.quanteraonline.com` は、Cloudflare Pages の **Custom domains** で設定しています。
+- GitHub は、コードの置き場所、プルリクエスト、自動テストに使います。GitHub Pages は使っていません（停止済み）。
 
-### 1. GitHub アカウントを作る
+### 内容を更新するとき
 
-1. <https://github.com> を開き、右上の **Sign up** をクリックします。
-2. メールアドレス・パスワード・ユーザー名を入力して登録します。
-   ユーザー名は公開 URL の一部になります（例：`https://ユーザー名.github.io/...`）。
+1. `main` から作業用のブランチを作ります。
+2. ファイルを直します（ページは直接編集せず、下の「ページを変更するとき」の方法で生成します）。
+3. プルリクエストを作り、自動テスト（`Tests`）の成功を確認します。
+4. プルリクエストをマージします。**マージがそのまま本番公開です。**
+5. 数分待ってから、公開サイトを開いて確認します。
 
-### 2. リポジトリ（ファイルの置き場所）を作る
+### Cloudflare Pages の設定
 
-1. ログイン後、右上の **＋** → **New repository** をクリックします。
-2. **Repository name** に `smart-tools` と入力します（好きな名前で OK。URL の一部になります）。
-3. **Public**（公開）を選びます。※無料プランで GitHub Pages を使うには Public が必要です。
-4. 他の項目はそのままで、**Create repository** をクリックします。
+| 項目 | 値 |
+| --- | --- |
+| Production branch | `main` |
+| Build command | `node scripts/make-dist.js` |
+| Build output directory | `dist` |
+| 環境変数 | `SKIP_DEPENDENCY_INSTALL=1` |
 
-### 3. ファイルをアップロードする
+- `dist/` には公開するファイルだけが入ります（`README.md`・`docs/`・`src/`・`scripts/`・`tests/` は公開されません）。新しい公開フォルダは `src/site.js` から自動で含まれます。それ以外の公開ファイルを増やすときは `scripts/make-dist.js` に足してください。
+- `_headers` は仮の URL（`*.pages.dev`）を検索結果に載せないための設定です。現在の仮の URL は `smart-tools-ebw.pages.dev` です。プロジェクトを作り直して URL が変わったら直してください。
+- `404.html` は存在しない URL の表示です。
+- プライバシーポリシーの URL は `/privacy`・`/privacy-en` です（`.html` 付きの URL はこちらへ転送されます）。
 
-1. 作成したリポジトリの画面で **uploading an existing file** というリンクをクリックします。
-   （見つからない場合は **Add file** → **Upload files**）
-2. この `smart-tools` フォルダの **中身** をすべて選んで、画面にドラッグ＆ドロップします。
-   - `index.html` がリポジトリの一番上の階層に来るようにしてください（フォルダごと入れて `smart-tools/index.html` にならないよう注意）。
-   - `css` `js` `assets` `percent` `text-counter` `days` `loan` `qr-code` `image-to-pdf` `compress-image` `compress-image-100kb` `compress-image-200kb` `compress-image-500kb` `compress-image-1mb` `compress-image-2mb` `compress-image-3mb` `alternatives` `en` のフォルダもそのままドラッグすれば中身ごとアップロードされます（ツールのページはこれらのフォルダの中にあります。`src` `scripts` `tests` はページ生成・テスト用で、公開には不要です）。
-   - `.nojekyll` は「隠しファイル」なので見えない場合があります。
-     Mac は Finder で `Command + Shift + .`、Windows はエクスプローラーの「表示」→「隠しファイル」で表示できます。
-     アップロードできなくてもこのサイトは動作します。
-3. 下の **Commit changes** をクリックします。
+### 公開に失敗していないか確かめる
 
-### 4. GitHub Pages を有効にする
+Cloudflare のダッシュボードで **Workers & Pages** → このサイトのプロジェクトを開き、**デプロイの一覧**を見ます。失敗した場合は、そのデプロイのログで原因を確認します。
 
-1. リポジトリ画面の上部メニューから **Settings**（歯車アイコン）をクリックします。
-2. 左のメニューから **Pages** をクリックします。
-3. **Build and deployment** の **Source** を **Deploy from a branch** にします。
-4. **Branch** で `main`、フォルダは `/ (root)` を選び、**Save** をクリックします。
+### 公開する URL を変える場合
 
-### 5. 公開されたサイトを確認する
-
-1. 1〜2 分ほど待ってから、同じ **Pages** 画面を再読み込みします。
-2. 上部に **Your site is live at https://ユーザー名.github.io/smart-tools/** と表示されたら公開完了です。
-3. URL をクリックしてサイトが表示されれば成功です 🎉
-
-### 6. 内容を更新するとき
-
-ファイルを修正したら、手順 3 と同じように **Add file** → **Upload files** で上書きアップロードし、**Commit changes** します。数分後にサイトへ反映されます。
-（反映されないときはブラウザのキャッシュが原因のことがあります。`Ctrl + Shift + R`／Mac は `Command + Shift + R` で再読み込みしてください。）
-
-### （上級者向け）git コマンドで公開する場合
-
-```bash
-cd smart-tools
-git init
-git add .
-git commit -m "Initial release of SMART TOOLS"
-git branch -M main
-git remote add origin https://github.com/ユーザー名/smart-tools.git
-git push -u origin main
-```
-
-その後、手順 4 の GitHub Pages 設定を行います。
-
-### 公開後にやるとよいこと（任意・SEO）
-
-各ページの canonical・hreflang・og:url と `sitemap.xml` は、`src/site.js` の `ORIGIN`（現在は `https://tools.quanteraonline.com`）をもとに `npm run build` で生成しています。公開する URL を変える場合は `ORIGIN` と `robots.txt` のサイトマップの場所を変更して、`npm run build` を実行してください（ページを直接編集しない）。
-
-さらに [Google Search Console](https://search.google.com/search-console) にサイトを登録すると、検索結果に表示されやすくなります。
+各ページの canonical・hreflang・og:url と `sitemap.xml` は、`src/site.js` の `ORIGIN`（現在は `https://tools.quanteraonline.com`）をもとに `npm run build` で生成しています。URL を変える場合は `ORIGIN` と `robots.txt` のサイトマップの場所を変更して、`npm run build` を実行してください（ページを直接編集しない）。
 
 ---
 
@@ -310,15 +280,6 @@ git push -u origin main
 - 各ツールのページの下にある「使い方・計算例・よくある質問」は、`src/partials/guide-*.tpl`（日本語の部品）と `js/i18n.js` の `guide.*`（日本語・英語）に同じ文章があります。文章を直すときは両方を同じ内容にして `npm run build` を実行してください。日本語・英語のページには生成時に文章が入るので、JavaScript 無しでも表示されます（部品と `js/i18n.js` の日本語が違うと生成がエラーになり、`tests/content.test.js` も一致を確認します）。
 - 計算例や FAQ に書いた数値は、`tests/content.test.js` が実際の計算ロジックで再計算して照合します。仕様を変えたら文章も更新してください。
 - FAQ は開閉式（`<details>`）にせず、常に表示しています。閉じた `<details>` があると、長文を入力したときの全選択・削除が極端に遅くなることを確認したためです。
-
-## Cloudflare Pages への移行の準備
-
-公開先を Cloudflare Pages に移すためのファイルです。切り替えるまで、公開は GitHub Pages（`main` をそのまま配信）のままです。
-
-- Build command は `node scripts/make-dist.js`、Build output directory は `dist`、環境変数 `SKIP_DEPENDENCY_INSTALL=1`。`dist/` には公開するファイルだけが入ります（新しい公開フォルダは `src/site.js` から自動で含まれます。それ以外の公開ファイルを増やすときは `scripts/make-dist.js` に足してください）。
-- `_headers` は仮の URL（`*.pages.dev`）を検索結果に載せないための設定です。現在の仮の URL は `smart-tools-ebw.pages.dev` です。プロジェクトを作り直して URL が変わったら直してください。
-- `404.html` は存在しない URL の表示です（GitHub Pages でも使われます）。
-- プライバシーポリシーの URL は `/privacy`・`/privacy-en` です（以前の `.html` 付きの URL でも開けます）。
 
 ## サイトマップと Google Search Console
 

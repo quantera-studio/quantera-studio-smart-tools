@@ -28,11 +28,14 @@ test('公開フォルダ: サイトマップの全ページと参照ファイル
         assert.ok(resolves(ref), u + ' → ' + m[1]);
       }
     }
-    for (const p of ['404.html', '_headers', 'robots.txt']) assert.ok(has(p), p);
+    // 検索エンジン・計測・配信の設定に必要なファイルは、中身を変えずに入る
+    for (const p of ['404.html', '_headers', 'robots.txt', 'sitemap.xml', 'js/analytics.js']) {
+      assert.deepEqual(fs.readFileSync(path.join(out, p)), fs.readFileSync(path.join(__dirname, '..', p)), p);
+    }
     // IndexNow の確認用ファイル: 中身はファイル名と同じ文字列だけ（改行・空白なし）
     const key = 'ed204055930d424e999b7de5401d1609';
     assert.equal(fs.readFileSync(path.join(out, key + '.txt'), 'utf8'), key);
-    for (const p of ['README.md', 'docs', 'src', 'scripts', 'tests', 'package.json', 'package-lock.json', 'CNAME', '.github', 'node_modules']) assert.ok(!has(p), p);
+    for (const p of ['README.md', 'docs', 'src', 'scripts', 'tests', 'package.json', 'package-lock.json', '.github', 'node_modules']) assert.ok(!has(p), p);
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }

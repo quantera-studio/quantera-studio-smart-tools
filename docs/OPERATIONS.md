@@ -3,7 +3,7 @@
 公開中のサイト（https://tools.quanteraonline.com/）を安全に更新・運用するための手順です。
 ツールの仕様、ページの生成方法、テストの中身、GA4 のイベント仕様は [README](../README.md) にあります。ここでは、それらを使った「作業の流れ」と「確認・復旧・保守」だけをまとめます。
 
-> この文書は公開サイトからも閲覧できます（GitHub Pages がリポジトリ全体を配信するため）。アカウント名・認証情報・個人情報は書かないでください。
+> このリポジトリは公開されているため、この文書は誰でも読めます。アカウント名・認証情報・個人情報は書かないでください。
 
 ---
 
@@ -11,14 +11,15 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 公開元 | GitHub Pages。`main` ブランチの最上位フォルダをそのまま配信 |
-| 公開のタイミング | **`main` に変更が入ると自動で公開**（GitHub の `pages build and deployment` が数十秒〜数分で実行）。手動の公開作業はない |
-| 独自ドメイン | `tools.quanteraonline.com`（`CNAME` ファイル）。DNS は `quantera-studio.github.io` への CNAME |
+| 公開元 | Cloudflare Pages。Build command は `node scripts/make-dist.js`、出力先は `dist`（公開するファイルだけが入る） |
+| 公開のタイミング | **`main` に変更が入ると Cloudflare Pages が自動で公開**。手動の公開作業はない |
+| 独自ドメイン | `tools.quanteraonline.com`（Cloudflare Pages の Custom domains で設定） |
 | `quanteraonline.com` / `www` | Cloudflare で `https://tools.quanteraonline.com/` へ 301 転送（パスとクエリはそのまま引き継ぐ） |
+| GitHub の役割 | コードの置き場所、プルリクエスト、自動テスト。GitHub Pages は停止済み |
 | 自動テスト | `.github/workflows/test.yml`（Pull Request と `main` への push で実行）。**テストが失敗しても公開は止まらない** |
-| キャッシュ | 本番の応答は `Cache-Control: max-age=600`。公開後 10 分ほどは古いファイルが表示されることがある |
+| キャッシュ | 本番の応答は `Cache-Control: max-age=0, must-revalidate`（ブラウザは毎回、更新を確認する） |
 
-このため、**`main` へ直接変更しない**こと、**Pull Request のマージ＝本番公開**と考えることが基本です。README の「GitHub Pages で公開する手順（初心者向け）」は最初の公開のための説明で、現在の更新作業は次の 2 章の流れで行います。
+このため、**`main` へ直接変更しない**こと、**Pull Request のマージ＝本番公開**と考えることが基本です。更新作業は次の 2 章の流れで行います。
 
 ## 2. 更新作業の手順
 
@@ -58,19 +59,20 @@
 
 ## 5. 公開後の確認
 
-1. GitHub の **Actions** で、マージしたコミットの `pages build and deployment` と `Tests` が成功していること。
-2. https://tools.quanteraonline.com/ を開き、変更したページを表示する（古い表示のときは 10 分ほど待つか、強制再読み込み：Windows `Ctrl + Shift + R`、Mac `Command + Shift + R`）。
-3. 余裕があれば `npm run test:e2e:live` を実行する。
-4. 計測に関わる変更をした場合は 7 章の方法で GA4 を確認する。
+1. Cloudflare のダッシュボードの **Workers & Pages** → このサイトのプロジェクト → **デプロイの一覧**で、マージしたコミットの公開が成功していること。
+2. GitHub の **Actions** で、`Tests` が成功していること。
+3. https://tools.quanteraonline.com/ を開き、変更したページを表示する（古い表示のときは強制再読み込み：Windows `Ctrl + Shift + R`、Mac `Command + Shift + R`）。
+4. 余裕があれば `npm run test:e2e:live` を実行する。
+5. 計測に関わる変更をした場合は 7 章の方法で GA4 を確認する。
 
 ## 6. 問題が起きたときの復旧
 
 | 症状 | まず行うこと | 復旧方法 |
 | --- | --- | --- |
-| 公開後に表示や計算がおかしい | 原因の Pull Request を特定する（Actions の公開記録のコミット） | GitHub の該当 Pull Request の **Revert** ボタンで「元に戻す PR」を作り、テスト成功を確認してマージする（＝元の状態が公開される）。`main` への直接の変更や強制 push はしない |
-| `pages build and deployment` が失敗 | Actions のログを確認する（多くは一時的な障害） | 「Re-run jobs」で再実行。続く場合は GitHub Status（https://www.githubstatus.com/）を確認。公開中のサイトは直前の版のまま動く |
+| 公開後に表示や計算がおかしい | 原因の Pull Request を特定する（Cloudflare のデプロイ一覧にコミットが出る） | GitHub の該当 Pull Request の **Revert** ボタンで「元に戻す PR」を作り、テスト成功を確認してマージする（＝元の状態が公開される）。急ぐ場合は、デプロイ一覧で以前の成功したデプロイに **Rollback** してから、Revert も行う。`main` への直接の変更や強制 push はしない |
+| 公開（デプロイ）が失敗 | Cloudflare の **Workers & Pages** のデプロイ一覧で、失敗したデプロイのログを確認する | 一時的な障害なら再実行（Retry deployment）。コードが原因なら修正の PR を作る。公開中のサイトは直前に成功した版のまま動く |
 | `Tests` が `main` で失敗 | 失敗したテスト名を確認する | 公開は止まらないので、サイトに影響があるかをまず確認する。テストだけの問題なら修正 PR、サイトの不具合なら上の Revert |
-| サイトにつながらない | ブラウザで https://tools.quanteraonline.com/ と https://quantera-studio.github.io/ を確認する | GitHub Pages の設定（Settings → Pages の Custom domain と Enforce HTTPS）と、Cloudflare の DNS の `tools` レコードを確認する。MX・SPF・DKIM・DNSSEC・Google の確認用 TXT は変更しない |
+| サイトにつながらない | ブラウザで https://tools.quanteraonline.com/ を開き、Cloudflare のデプロイ一覧と https://www.cloudflarestatus.com/ を確認する | Cloudflare Pages の Custom domains と、Cloudflare の DNS の `tools` レコードを確認する。MX・SPF・DKIM・DNSSEC・Google の確認用 TXT は変更しない |
 | `quanteraonline.com` が転送されない | `https://quanteraonline.com/` を開いて転送先を確認する | Cloudflare の DNS（`@` / `www` のレコード）と転送ルールを確認する |
 | GA4 に計測が出ない | 7 章の手順で、同意したうえで確認する | ブラウザの広告ブロッカーやトラッキング防止で止まることがある。コード側は `npm run test:e2e` の analytics テストで確認できる |
 
@@ -97,6 +99,7 @@
 
 ## 9. 既知の制約
 
-- GitHub Pages では HTTP ヘッダーを設定できないため、CSP はページ内の `<meta>` で指定しています。HSTS・`X-Frame-Options`（`frame-ancestors`）・`X-Content-Type-Options` などのヘッダーは付けられません。
-- リポジトリの最上位をそのまま配信するため、README・`package.json`・`src/`・`tests/` などもサイト上の URL で閲覧できます（秘密情報は含めないこと）。
+- CSP はページ内の `<meta>` で指定しています。HSTS・`X-Frame-Options`（`frame-ancestors`）などのヘッダーは設定していません（追加する場合は `_headers` で指定できます）。
+- 公開されるのは `dist/` に入るファイルだけです。ただしリポジトリは公開されているため、秘密情報は含めないこと。
 - 存在しない URL では `404.html` が表示されます。
+- 以前の `github.io` の URL は、GitHub Pages を停止したため開けません（404）。
